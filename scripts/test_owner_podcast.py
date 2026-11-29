@@ -33,7 +33,7 @@ QUESTIONS = [
 ]
 
 
-def dialogue(pairs: int = 14, answer_words: int = 60) -> str:
+def dialogue(pairs: int = 14, answer_words: int = 40) -> str:
     out = []
     for index in range(pairs):
         answer = f"هذه إجابة رقم {index} مفصلة بما يكفي. " + " ".join(["كلمة"] * answer_words) + "."
@@ -78,9 +78,14 @@ class ParseTests(unittest.TestCase):
             owner_podcast.parse_podcast_message(no_title)
         with self.assertRaisesRegex(owner_pack.OwnerPackError, "قصير"):
             owner_podcast.parse_podcast_message("بودكاست جاهز\nعنوان: x\nA: سؤال؟\nB: جواب.")
-        long_questions = MESSAGE.replace("وهل هذا خطأ دائمًا؟", "وهل هذا خطأ دائمًا " + "كلمة " * 30 + "؟")
-        with self.assertRaisesRegex(owner_pack.OwnerPackError, "أطول من 20"):
+        long_questions = MESSAGE.replace("وهل هذا خطأ دائمًا؟", " ".join(["سؤال"] * 46) + "؟")
+        with self.assertRaisesRegex(owner_pack.OwnerPackError, "45 كلمة"):
             owner_podcast.parse_podcast_message(long_questions)
+
+    def test_multi_paragraph_turn_is_rejected(self) -> None:
+        malformed = MESSAGE.replace("A: لماذا نشعر", "A: فقرة أولى.\\n\\nفقرة ثانية. A: لماذا نشعر", 1)
+        with self.assertRaisesRegex(owner_pack.OwnerPackError, "فقرات متعددة"):
+            owner_podcast.parse_podcast_message(malformed)
 
     def test_bad_cta_is_rejected_and_good_one_kept(self) -> None:
         with self.assertRaisesRegex(owner_pack.OwnerPackError, "الدعوة"):
