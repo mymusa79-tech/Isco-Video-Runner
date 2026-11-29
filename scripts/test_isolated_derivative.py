@@ -74,7 +74,9 @@ class DerivativeTests(unittest.TestCase):
         from scripts.test_production_package import imported_pack
         doc = manifest("podcast")
         question, answer = [t["text"] for t in doc["script"]["sections"][1]["turns"]]
-        end = answer.split(". ")[-1]
+        # Versioned Podcast derivatives must include the complete adjacent B reply,
+        # not only its final sentence; the fixture intentionally exercises that contract.
+        end = answer
         doc["derivative"] = {"start_text": question, "end_text": end}
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary); voice = LocalVoice()
