@@ -575,7 +575,7 @@ def _merge_dialogue_qa_b_turn_after_prayer(text: str, template: str) -> str:
     """Keep the bridge and post-prayer answer inside one alternating B turn."""
     if template != "dialogue_qa":
         return text
-    pattern = re.escape(PRAYER_SENTENCE) + r"\s+B:s*"
+    pattern = re.escape(PRAYER_SENTENCE) + r"\s+B:\s*"
     return re.sub(pattern, f"{PRAYER_SENTENCE} ", str(text or ""), count=1)
 
 
