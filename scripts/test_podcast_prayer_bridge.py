@@ -29,7 +29,8 @@ def _run(narration, extra=None):
 class BridgeInjectionTests(unittest.TestCase):
     def test_podcast_identity_intro_is_shortened_to_two_point_five_seconds(self):
         timing = identity_timing_profile("podcast")
-        self.assertEqual(timing["intro_silence_seconds"], 2.5)
+        self.assertEqual(timing["intro_silence_seconds"], 0.0)
+        self.assertEqual(timing["intro_duration_seconds"], 2.5)
     def test_multisentence_a_question_is_complete_before_prayer(self):
         listener = "A: الساعة الواحدة وأربعون دقيقة. أغلقت الهاتف ثلاث مرات. لماذا أرفض النوم؟"
         out = _run(f"{listener} B: سأوضح السبب. {PODCAST_PRAYER_MARKER} {ANSWER}")[0]["narration"]
