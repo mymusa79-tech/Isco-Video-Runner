@@ -463,9 +463,9 @@ def _film_opening_hook(text: str) -> str:
     return compact[: ends[min(len(ends), FILM_HOOK_MAX_SENTENCES) - 1]].strip()
 
 
-def _opening_hook_for(fmt: str, text: str) -> str:
+def _opening_hook_for(fmt: str, text: str, template: str = "") -> str:
     if fmt == "podcast":
-        return _podcast_opening_hook(text)
+        return _podcast_opening_hook(text, template=template)
     if fmt == "short":
         return _short_opening_hook(text)
     if fmt == "film":
@@ -492,13 +492,29 @@ def _podcast_first_a_turn(text: str) -> str:
     return compact[:min(boundaries)].strip() if boundaries else compact
 
 
-def _podcast_opening_hook(text: str) -> str:
-    """Owner order (29 Nov 2026): complete A hook -> identity card/prayer -> B answer.
+def _podcast_opening_hook(text: str, *, template: str = "") -> str:
+    """Choose the podcast hook boundary without changing the alternate podcast template."""
+    if template == "dialogue_qa":
+        # Outside the Text: A's complete hook, then identity, B bridge, prayer, B answer.
+        return _podcast_first_a_turn(text)
 
-    Keep the whole first A turn as the opening hook. The first substantive B answer
-    remains in the dialogue after the identity/prayer break; never absorb it into A's hook.
-    """
-    return _podcast_first_a_turn(text)
+    # Legacy/Ala Mahl behavior: preserve the opening A/B exchange before the prayer.
+    first = _podcast_first_a_turn(text)
+    compact = " ".join(str(text or "").split()).strip()
+    if not compact.startswith("A:"):
+        return first
+    rest = compact[len(first):].lstrip()
+    if not re.match(r"B:\\s+\\S", rest):
+        return first
+    boundaries = [
+        marker.start() for marker in (
+            re.search(r"(?<!\\S)A:\\s+", rest),
+            re.search(re.escape(PRAYER_SENTENCE), rest),
+            re.search(re.escape(PODCAST_PRAYER_MARKER), rest),
+        ) if marker is not None and marker.start() > 2
+    ]
+    b_turn = rest[:min(boundaries)].strip() if boundaries else rest
+    return f"{first} {b_turn}".strip()
 
 
 def channel_definition(fmt: str, opener: str = "") -> str:
@@ -561,6 +577,7 @@ def inject_spoken_identity(
     opener: str = "",
     closer: str = "",
     prayer_enabled: bool = True,
+    template: str = "",
 ) -> None:
     """Insert host-owned identity without breaking the approved format-specific order.
 
@@ -599,7 +616,7 @@ def inject_spoken_identity(
         return
 
     first = str(sections[0].get("narration") or "").strip()
-    hook = _opening_hook_for(fmt, first)
+    hook = _opening_hook_for(fmt, first, template=template)
     if not hook:
         raise RuntimeError("identity sequence requires a non-empty opening hook")
     if bridge_in_place:
