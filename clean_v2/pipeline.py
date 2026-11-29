@@ -287,7 +287,7 @@ _PODCAST_FIXED_PROFILE = {
         "Let the episode usually unfold through 6-8 distinct reasoning beats inside the existing locked sections: deepen the same "
         "central question through a mechanism, concrete example, listener doubt/objection, useful distinction, consequence, and earned "
         "resolution as naturally relevant. These are thinking beats, not extra schema fields or forced alternation. "
-        "A opens with one charged, self-contained question or observation. Place the brief identity card and prayer after A's hook; B's first answer then responds directly and carries the first real insight. "
+        "A opens with one charged, self-contained question or observation. B's short bridge (4-12 words) is spoken under the 2.5-second identity card, then the prayer follows; B's first substantive answer after prayer responds directly and carries the first real insight. "
         "no greeting, no channel definition, no rephrasing A's question, and no generic warm-up sentence. "
         "Questions must sound like something a real listener would ask, not prompts written to feed an answer. "
         "After an answer, A can voice only the next genuine uncertainty or objection created by THAT answer, "
