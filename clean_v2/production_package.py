@@ -650,7 +650,13 @@ def podcast_dialogue_import_report(doc: Mapping[str, Any]) -> dict[str, Any]:
         f"speaker_{speaker}_share_outside_30_60_percent"
         for speaker in ("A", "B") if shares[speaker] < 0.30 or shares[speaker] > 0.60
     ]
-    return {"word_counts": counts, "shares": shares, "warnings": warnings}
+    return {
+        "word_counts": counts,
+        "shares": shares,
+        "warnings": warnings,
+        "contract_version": doc.get("dialogue_contract_version"),
+        "legacy_contract": doc.get("dialogue_contract_version") != 1,
+    }
 
 
 def import_message(message: Mapping[str, Any], download) -> dict[str, Any]:
