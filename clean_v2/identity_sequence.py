@@ -493,29 +493,12 @@ def _podcast_first_a_turn(text: str) -> str:
 
 
 def _podcast_opening_hook(text: str) -> str:
-    """Owner order (27 Oct 2026): A asks, B's first reply lands, THEN the branded intro.
+    """Owner order (29 Nov 2026): complete A hook -> identity card/prayer -> B answer.
 
-    The opening unit is the complete first A turn plus the host's first B turn, so the
-    listener hears a real exchange before the intro card and the prayer. The B turn ends
-    at the next A label (or at the prayer / marker if one already sits there). Scripts
-    where B does not directly follow A keep the previous A-only boundary.
+    Keep the whole first A turn as the opening hook. The first substantive B answer
+    remains in the dialogue after the identity/prayer break; never absorb it into A's hook.
     """
-    first = _podcast_first_a_turn(text)
-    compact = " ".join(str(text or "").split()).strip()
-    if not compact.startswith("A:"):
-        return first
-    rest = compact[len(first):].lstrip()
-    if not re.match(r"B:\s+\S", rest):
-        return first
-    boundaries = [
-        marker.start() for marker in (
-            re.search(r"(?<!\S)A:\s+", rest),
-            re.search(re.escape(PRAYER_SENTENCE), rest),
-            re.search(re.escape(PODCAST_PRAYER_MARKER), rest),
-        ) if marker is not None and marker.start() > 2
-    ]
-    b_turn = rest[:min(boundaries)].strip() if boundaries else rest
-    return f"{first} {b_turn}".strip()
+    return _podcast_first_a_turn(text)
 
 
 def channel_definition(fmt: str, opener: str = "") -> str:
