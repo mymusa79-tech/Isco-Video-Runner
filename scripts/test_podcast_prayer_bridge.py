@@ -22,7 +22,7 @@ ANSWER = "B: لأن الدماغ يفضل الراحة الآن على المك�
 
 def _run(narration, extra=None):
     sections = [{"narration": narration}] + (extra or [])
-    inject_spoken_identity(sections, fmt="podcast")
+    inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
     return sections
 
 
