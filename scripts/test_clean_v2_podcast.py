@@ -504,7 +504,7 @@ class PodcastListenerProxyQuestionRescueTests(unittest.TestCase):
     def test_multi_paragraph_turn_is_rejected(self) -> None:
         with self.assertRaisesRegex(RuntimeError, "podcast_listener_proxy_mult_paragraph_turn"):
             _validate_podcast_listener_proxy_script({
-                "sections": [{"narration": "A: لماذا؟ B: فقرة أولى.\\n\\nفقرة ثانية."}]
+                "sections": [{"narration": "A: لماذا؟ B: فقرة أولى.\n\nفقرة ثانية."}]
             })
 
 
