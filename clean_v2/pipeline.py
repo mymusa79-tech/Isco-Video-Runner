@@ -286,7 +286,7 @@ _PODCAST_FIXED_PROFILE = {
         "Let the episode usually unfold through 6-8 distinct reasoning beats inside the existing locked sections: deepen the same "
         "central question through a mechanism, concrete example, listener doubt/objection, useful distinction, consequence, and earned "
         "resolution as naturally relevant. These are thinking beats, not extra schema fields or forced alternation. "
-        "The FIRST B answer must enter the central mechanism or claim immediately after the opening hook/identity/prayer sequence: "
+        "B's first answer must respond directly to A's opening question and carry the first real insight; the opening A/B exchange is the hook before identity and prayer. "
         "no greeting, no channel definition, no rephrasing A's question, and no generic warm-up sentence. "
         "Questions must sound like something a real listener would ask, not prompts written to feed an answer. "
         "After an answer, A can voice only the next genuine uncertainty or objection created by THAT answer, "
