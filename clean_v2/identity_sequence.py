@@ -70,7 +70,7 @@ _TIMING_PROFILES = {
     "podcast": {
         # Outside the Text has its own deliberate podcast rhythm:
         # Owner retention decision (29 Nov 2026): A's hook comes first,
-        # then a brief 2.5s visual identity card, prayer, B's first answer, and dialogue.
+        # then a brief 2.5s visual identity card, B's short bridge, prayer, B's first answer, and dialogue.
         # Keep the identity beat short; do not front-load the episode with branding.
         "post_hook_silence_seconds": 0.25,
         "intro_silence_seconds": 2.50,
@@ -564,7 +564,7 @@ def inject_spoken_identity(
 ) -> None:
     """Insert host-owned identity without breaking the approved format-specific order.
 
-    Podcast: A hook -> brief visual identity card -> prayer -> B's first answer -> dialogue.
+    Podcast: A hook -> brief visual identity card -> B's short bridge -> prayer -> B's first answer.
     Film/Short retain their existing hook -> prayer/channel-definition -> topic contracts.
     Visual identity is timed from measured voice-unit boundaries inside Timeline First.
     """
