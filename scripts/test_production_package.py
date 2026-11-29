@@ -152,6 +152,15 @@ class ImportTests(unittest.TestCase):
         ).split(". ")[0]
         package.validate_manifest(doc)
 
+    def test_versioned_derivative_counts_question_and_answer_excerpts_within_turns(self):
+        question = " ".join(["سؤال"] * 15) + "؟"
+        answer = " ".join(["جواب"] * 45) + "."
+        package._validate_podcast_derivative_window(
+            {"s1": f"A: تمهيد قصير. {question} B: بداية الرد. {answer} نهاية."},
+            {"start_text": question, "end_text": answer},
+            "derivative",
+        )
+
     def test_podcast_import_rejects_multi_paragraph_turn(self):
         doc = manifest("podcast")
         doc["script"]["sections"][0]["turns"][1]["text"] = "فقرة أولى.\n\nفقرة ثانية."
