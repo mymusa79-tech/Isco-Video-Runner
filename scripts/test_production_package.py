@@ -110,6 +110,36 @@ class ImportTests(unittest.TestCase):
         with self.assertRaises(Exception):
             package._stock(dup, "short", "micro_story")
 
+    def test_podcast_import_report_warns_on_speaker_share_without_blocking(self):
+        doc = {"format": "podcast", "script": {"sections": [
+            {"turns": [{"speaker": "A", "text": " ".join(["سؤال"] * 40) + "؟"},
+                       {"speaker": "B", "text": " ".join(["جواب"] * 20) + "."}]}
+        ]}}
+        report = package.podcast_dialogue_import_report(doc)
+        self.assertGreater(report["shares"]["A"], 0.60)
+        self.assertTrue(report["warnings"])
+
+    def test_podcast_derivative_requires_question_and_adjacent_answer_word_bands(self):
+        question = " ".join(["سؤال"] * 20) + "؟"
+        answer = " ".join(["جواب"] * 45) + "."
+        package._validate_podcast_derivative_window(
+            {"s1": f"A: {question} B: {answer}"},
+            {"start_text": question, "end_text": answer},
+            "derivative",
+        )
+        with self.assertRaises(owner_pack.OwnerPackError):
+            package._validate_podcast_derivative_window(
+                {"s1": f"A: {question} B: {answer}"},
+                {"start_text": "سؤال؟", "end_text": answer},
+                "derivative",
+            )
+
+    def test_podcast_import_rejects_multi_paragraph_turn(self):
+        doc = manifest("podcast")
+        doc["script"]["sections"][0]["turns"][1]["text"] = "فقرة أولى.\\n\\nفقرة ثانية."
+        with self.assertRaisesRegex(owner_pack.OwnerPackError, "فقرات متعددة"):
+            package.validate_manifest(doc)
+
     def test_podcast_multiple_approved_images_and_optional_stock(self):
         doc = manifest("podcast")
         doc["scenes"][1]["asset"] = "assets/scene_02.png"
