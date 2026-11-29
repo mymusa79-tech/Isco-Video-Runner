@@ -170,6 +170,18 @@ class ImportTests(unittest.TestCase):
             self.assertNotIn("scene_review", request)
             self.assertEqual(request["owner_pack"]["production"], manifest())
 
+    def test_podcast_zip_import_displays_nonblocking_speaker_share_warning(self):
+        data = archive_bytes(manifest("podcast"))
+        update = {"message": {"document": {"file_id": "podcast", "file_name": "podcast.zip", "file_size": len(data)}}}
+        state = control.default_state()
+        with tempfile.TemporaryDirectory() as temporary, mock.patch.object(control, "authorized", return_value=True), \\
+             mock.patch.object(control, "_download_telegram_file", return_value=data), mock.patch.object(control, "send_telegram") as send:
+            control.handle_update(state, update, Path(temporary) / "dispatch.json")
+        message = send.call_args.args[0]
+        self.assertIn("توزيع الحوار", message)
+        self.assertIn("تنبيه توازن غير حاجب", message)
+        self.assertFalse((Path(temporary) / "dispatch.json").exists())
+
     def test_corrupt_zip_missing_json_images_and_bad_json_are_rejected(self):
         for data in (b"not a zip", archive_bytes(missing="assets/scene_02.png"),
                      archive_bytes(extra={"unknown.exe": b"code"}), b""):
