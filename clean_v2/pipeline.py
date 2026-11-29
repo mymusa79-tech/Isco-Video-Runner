@@ -7888,7 +7888,7 @@ class CleanV2Pipeline:
                 _apply_brand_signature(
                     script["sections"], fmt, identity["opener"], identity["closer"],
                     prayer_enabled=not _monoclip,
-                    template=str(_ready_document(output_dir).get("template") or ""),
+                    template=str(_ready_document(output_dir).get("template") or ("dialogue_qa" if fmt == "podcast" else "")),
                 )
                 from clean_v2.contextual_cta import bind_contextual_cta_to_script
 
