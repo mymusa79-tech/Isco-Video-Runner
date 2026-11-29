@@ -584,12 +584,12 @@ def _merge_dialogue_qa_b_turn_after_prayer(text: str, template: str) -> str:
     before, separator, tail = source.partition(PRAYER_SENTENCE)
     if not separator:
         return source
-    next_a = re.search(r"(?<!\\S)A:\\s+", tail)
+    next_a = re.search(r"(?<!\S)A:\s+", tail)
     if next_a is None:
         b_continuation, rest = tail, ""
     else:
         b_continuation, rest = tail[:next_a.start()], tail[next_a.start():]
-    b_continuation = re.sub(r"(?<!\\S)B:\\s*", "", b_continuation)
+    b_continuation = re.sub(r"(?<!\S)B:\s*", "", b_continuation)
     return f"{before}{PRAYER_SENTENCE}{b_continuation}{rest}"
 
 
