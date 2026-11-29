@@ -204,7 +204,7 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
                 if turn["speaker"] not in ("A", "B"):
                     _error("أدوار البودكاست محصورة في A وB.")
                 _text(turn["text"], "turn.text", 20000)
-                if "\\n\\n" in turn["text"].strip():
+                if "\n\n" in turn["text"].strip():
                     _error("لا يُسمح بتقسيم مداخلة البودكاست إلى فقرات متعددة.")
                 if re.search(r"(?<!\S)[AB]:", turn["text"]):
                     _error("ضع المتحدث في speaker فقط، دون تسميات متداخلة داخل النص.")
