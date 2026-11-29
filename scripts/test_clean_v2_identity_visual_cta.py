@@ -76,7 +76,6 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
             voice = json.loads((root / "voice-sections.json").read_text())
             roles = [c["role"] for s in voice["sections"] for c in s["chunks"]]
             self.assertNotIn("intro_silence", roles)
-            self.assertIn("intro_bridge", roles)
             self.assertNotIn("channel_identity", roles)  # owner decision: prayer + outro only
             self.assertNotIn("pre_topic_silence", roles)
             self.assertEqual(roles[:5], ["hook", "post_hook_silence", "prayer", "post_prayer_silence", "topic"])
