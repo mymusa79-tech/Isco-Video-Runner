@@ -112,6 +112,7 @@ class BridgePromptTests(unittest.TestCase):
         prompt = _script_prompt(self._brief("podcast"), self._plan())
         self.assertIn(PODCAST_BRIDGE_GUIDANCE, prompt)
         self.assertIn(PODCAST_PRAYER_MARKER, PODCAST_BRIDGE_GUIDANCE)
+        self.assertIn("after A's hook and the brief visual identity card", PODCAST_BRIDGE_GUIDANCE)
         self.assertNotIn(PRAYER_SENTENCE, PODCAST_BRIDGE_GUIDANCE)
 
     def test_word_count_ignores_marker(self):
