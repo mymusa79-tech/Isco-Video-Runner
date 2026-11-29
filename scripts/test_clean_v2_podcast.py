@@ -472,12 +472,16 @@ class PodcastListenerProxyQuestionRescueTests(unittest.TestCase):
             _validate_podcast_listener_proxy_script(invalid)
 
     def test_up_to_three_B_turns_may_reach_65_words(self) -> None:
-        turns = [("A", "لماذا يحدث هذا؟")]
-        for index in range(3):
-            turns.extend([("B", " ".join(["جواب"] * 60) + "."), ("A", f"سؤال جديد رقم {index + 1}؟")])
-        turns.append(("B", " ".join(["جواب"] * 65) + "."))
-        narration = " ".join(f"{speaker}: {text}" for speaker, text in turns)
-        self.assertEqual(_validate_podcast_listener_proxy_script({"sections": [{"narration": narration}]})["extended_B_turns"], 4) if False else None
+        turns = [
+            "A: لماذا يحدث هذا؟",
+            "B: " + " ".join(["جواب"] * 60) + ".",
+            "A: وما الذي يتغير؟",
+            "B: " + " ".join(["جواب"] * 60) + ".",
+            "A: وهل هناك سبب آخر؟",
+            "B: " + " ".join(["جواب"] * 65) + ".",
+        ]
+        report = _validate_podcast_listener_proxy_script({"sections": [{"narration": " ".join(turns)}]})
+        self.assertEqual(report["extended_B_turns"], 3)
 
     def test_fourth_extended_B_turn_is_rejected(self) -> None:
         turns = ["A: لماذا يحدث هذا؟"]
