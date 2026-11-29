@@ -166,10 +166,13 @@ def spoken_text(text: str) -> str:
 
 def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str, Any]:
     doc = _object(value, {"schema_version", "format", "template", "title", "approval", "script", "performance",
-                          "scenes", "editing", "captions", "cover", "publishing"}, {"derivative", "extra_derivatives", "roles", "stock_policy", "visual_style"}, field="production.json")
+                          "scenes", "editing", "captions", "cover", "publishing"}, {"derivative", "extra_derivatives", "roles", "stock_policy", "visual_style", "dialogue_contract_version"}, field="production.json")
     if type(doc["schema_version"]) is not int or doc["schema_version"] != 1:
         _error("schema_version يجب أن يساوي 1.")
     fmt = doc["format"]
+    if "dialogue_contract_version" in doc:
+        if fmt != "podcast" or doc["dialogue_contract_version"] != 1:
+            _error("dialogue_contract_version: القيمة 1 متاحة لحزم البودكاست فقط.")
     if "stock_policy" in doc and doc["stock_policy"] != THREE_LINK_STOCK_POLICY:
         _error("stock_policy: استخدم three_urls_per_scene أو احذف الحقل للحزم القديمة.")
     three_per_scene = doc.get("stock_policy") == THREE_LINK_STOCK_POLICY
@@ -230,7 +233,12 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
             validator = (_validate_ala_mahl_podcast_dialogue_script
                          if doc["template"] == "ala_mahl_dialogue"
                          else _validate_podcast_listener_proxy_script)
-            validator({"sections": [{"narration": t} for t in texts.values()]})
+            validator(
+                {"sections": [{"narration": t} for t in texts.values()]},
+                **({"enforce_turn_limits": True} if doc.get("dialogue_contract_version") == 1 else {"enforce_turn_limits": False})
+            ) if doc["template"] == "dialogue_qa" else validator(
+                {"sections": [{"narration": t} for t in texts.values()]}
+            )
         except RuntimeError as exc:
             _error("ترتيب حوار البودكاست غير صالح: " + str(exc)[:180])
     elif "roles" in doc:
@@ -449,10 +457,7 @@ MAX_EXTRA_DERIVATIVES = 4  # one primary derivative + up to four extra Shorts pe
 
 def _validate_derivative(doc: Mapping[str, Any], texts: Mapping[str, str], fmt: str,
                          derivative: Any, field: str, assets: set) -> None:
-    _object(derivative, {"start_text", "end_text"}, {"cover", "publishing", "hook", "dialogue_window_version"}, field=field)
-    if "dialogue_window_version" in derivative:
-        if fmt != "podcast" or derivative["dialogue_window_version"] != 1:
-            _error(f"{field}.dialogue_window_version: القيمة 1 متاحة لمشتقات البودكاست فقط.")
+    _object(derivative, {"start_text", "end_text"}, {"cover", "publishing", "hook"}, field=field)
     if fmt == "short":
         _error("المشتق متاح للفيلم والبودكاست فقط.")
     for key in ("start_text", "end_text"):
@@ -469,7 +474,7 @@ def _validate_derivative(doc: Mapping[str, Any], texts: Mapping[str, str], fmt: 
         if len(dcover["text"].split()) > 6:
             _error("نص غلاف المشتق لا يتجاوز 6 كلمات.")
         assets.add(_asset(dcover["asset"]))
-    if fmt == "podcast" and derivative.get("dialogue_window_version") == 1:
+    if fmt == "podcast" and doc.get("dialogue_contract_version") == 1:
         _validate_podcast_derivative_window(texts, derivative, field)
     if "publishing" in derivative:
         _publishing(derivative["publishing"], f"{field}.publishing")
