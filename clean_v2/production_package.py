@@ -449,7 +449,10 @@ MAX_EXTRA_DERIVATIVES = 4  # one primary derivative + up to four extra Shorts pe
 
 def _validate_derivative(doc: Mapping[str, Any], texts: Mapping[str, str], fmt: str,
                          derivative: Any, field: str, assets: set) -> None:
-    _object(derivative, {"start_text", "end_text"}, {"cover", "publishing", "hook"}, field=field)
+    _object(derivative, {"start_text", "end_text"}, {"cover", "publishing", "hook", "dialogue_window_version"}, field=field)
+    if "dialogue_window_version" in derivative:
+        if fmt != "podcast" or derivative["dialogue_window_version"] != 1:
+            _error(f"{field}.dialogue_window_version: القيمة 1 متاحة لمشتقات البودكاست فقط.")
     if fmt == "short":
         _error("المشتق متاح للفيلم والبودكاست فقط.")
     for key in ("start_text", "end_text"):
@@ -466,7 +469,7 @@ def _validate_derivative(doc: Mapping[str, Any], texts: Mapping[str, str], fmt: 
         if len(dcover["text"].split()) > 6:
             _error("نص غلاف المشتق لا يتجاوز 6 كلمات.")
         assets.add(_asset(dcover["asset"]))
-    if fmt == "podcast":
+    if fmt == "podcast" and derivative.get("dialogue_window_version") == 1:
         _validate_podcast_derivative_window(texts, derivative, field)
     if "publishing" in derivative:
         _publishing(derivative["publishing"], f"{field}.publishing")
