@@ -5790,7 +5790,7 @@ def _run_audio_mastering_stage(
         [
             "listener_A_question",
             "post_hook_silence_on_story_frame",
-            "v8_intro_with_signature_sfx",
+            "v8_intro_overlay_on_B_bridge",
             "listener_B_bridge_before_prayer",
             "prayer_sentence_with_fully_opaque_visual",
             "post_prayer_silence",
@@ -6918,7 +6918,7 @@ PODCAST_MIN_ESTIMATED_WORDS = int(PODCAST_MIN_ESTIMATED_SECONDS * PODCAST_ESTIMA
 # 8-minute floor expressed in words; the range is the 10-20 minute
 # editorial range. Neither is a padding target.
 PODCAST_BRIDGE_GUIDANCE = (
-    "BRIDGE INTO THE PRAYER: after A's hook and the brief visual identity card, Charon's first turn is one short natural "
+    "BRIDGE INTO THE PRAYER: after A's hook, Charon's first short bridge is spoken under the 2.5s visual identity card "
     "sentence of about 4-12 words that acknowledges THIS episode's question and says the answer comes after a brief pause "
     "(in the spirit of: I will answer you, but first). Word it freshly for this topic and tone; never reuse a stock phrase "
     "across episodes, never ask a question in it, and never start the actual answer inside it. Write it as `B: <bridge>.` and "
