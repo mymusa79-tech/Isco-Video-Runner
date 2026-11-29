@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from .identity_sequence import ALA_MAHL_OUTRO_SECONDS
+from .identity_sequence import ALA_MAHL_OUTRO_SECONDS, identity_timing_profile
 from .media import probe_duration
 
 CONTRACT_ID = "clean-v2-timeline-first-v1"
@@ -344,9 +344,11 @@ def _identity_events(
             }
         )
     if fmt == "podcast":
+        intro_start = float(intro_bridge["start"])
+        intro_duration = float(identity_timing_profile("podcast")["intro_duration_seconds"])
         events.append({
             "kind": "intro", "source": "measured_B_bridge_voice",
-            "start": float(intro_bridge["start"]), "end": float(intro_bridge["end"]),
+            "start": intro_start, "end": intro_start + intro_duration,
         })
     events.extend(
         [
