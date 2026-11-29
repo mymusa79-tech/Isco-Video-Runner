@@ -181,8 +181,8 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
                 path.write_bytes(b"fixture" * 300)
             timeline = {"voice_seconds_measured": 30.0, "identity_events": [
                 {"kind": "intro", "start": 5.0, "end": 7.5},
-                {"kind": "prayer", "start": 7.5, "end": 9.5},
-                {"kind": "post_prayer_silence", "start": 9.5, "end": 10.15},
+                {"kind": "prayer", "start": 8.25, "end": 10.25},
+                {"kind": "post_prayer_silence", "start": 10.25, "end": 10.9},
                 {"kind": "outro", "start": 23.5, "end": 25.0},
                 {"kind": "final_silence", "start": 25.0, "end": 30.0},
             ]}
@@ -198,7 +198,7 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
             self.assertIn("[1:a]atrim=duration=2.500", filters)
             self.assertIn("[3:a]atrim", filters)
             self.assertIn("[0:a][aintro][aoutro]amix", filters)
-            self.assertIn("gte(t,7.500)*lt(t,10.150)", filters)
+            self.assertIn("gte(t,8.250)*lt(t,10.900)", filters)
             self.assertIn("[aout]", command)
             self.assertEqual(command[command.index("-t") + 1], "30.000")
 
