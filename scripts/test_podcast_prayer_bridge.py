@@ -15,7 +15,7 @@ from clean_v2.identity_sequence import (
 )
 from clean_v2.media import GeminiOnlyVoiceSynthesizer
 from clean_v2.pipeline import _synthesize_sectioned_voice
-from clean_v2.pipeline import PODCAST_BRIDGE_GUIDANCE, _podcast_script_word_count, _script_prompt
+from clean_v2.pipeline import PODCAST_BRIDGE_GUIDANCE, _podcast_listener_proxy_turns, _podcast_script_word_count, _script_prompt
 
 HOOK = "A: لماذا نؤجل ما نعرف أنه صحيح؟"
 ANSWER = "B: لأن الدماغ يفضل الراحة الآن على المكسب لاحقاً."
@@ -59,6 +59,7 @@ class BridgeInjectionTests(unittest.TestCase):
         self.assertEqual(out.count(PRAYER_SENTENCE), 1)
         self.assertIn(PODCAST_FALLBACK_BRIDGE, out)
         self.assertEqual(out.count("B:"), 1)  # bridge + answer remain one B turn
+        self.assertEqual([speaker for speaker, _ in _podcast_listener_proxy_turns(out)], ["A", "B"])
         self.assertLess(out.index("لماذا نؤجل"), out.index(PRAYER_SENTENCE))
         self.assertLess(out.index(PRAYER_SENTENCE), out.index("لأن الدماغ"))
 
