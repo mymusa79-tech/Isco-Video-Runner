@@ -62,8 +62,8 @@ class BridgeInjectionTests(unittest.TestCase):
     def test_dialogue_continues_with_a_after_the_prayer(self):
         out = _run(f"{HOOK} {ANSWER} A: وماذا أفعل الآن؟ B: ابدأ بخطوة صغيرة.")[0]["narration"]
         self.assertEqual(out.count(PRAYER_SENTENCE), 1)
-        self.assertLess(out.index("لأن الدماغ"), out.index(PRAYER_SENTENCE))
-        self.assertLess(out.index(PRAYER_SENTENCE), out.index("وماذا أفعل الآن؟"))
+        self.assertLess(out.index(PRAYER_SENTENCE), out.index("لأن الدماغ"))
+        self.assertLess(out.index("لأن الدماغ"), out.index("وماذا أفعل الآن؟"))
 
     def test_misplaced_marker_is_stripped_and_falls_back(self):
         extra = [{"narration": f"B: تتمة {PODCAST_PRAYER_MARKER} الكلام."}]
@@ -71,8 +71,8 @@ class BridgeInjectionTests(unittest.TestCase):
         joined = " ".join(s["narration"] for s in sections)
         self.assertNotIn(PODCAST_PRAYER_MARKER, joined)
         self.assertEqual(joined.count(PRAYER_SENTENCE), 1)
-        self.assertNotIn(PODCAST_FALLBACK_BRIDGE, joined)
-        self.assertLess(joined.index("لأن الدماغ"), joined.index(PRAYER_SENTENCE))
+        self.assertIn(PODCAST_FALLBACK_BRIDGE, joined)
+        self.assertLess(joined.index(PRAYER_SENTENCE), joined.index("لأن الدماغ"))
 
     def test_bridge_with_question_or_prayer_text_is_rejected(self):
         for bad in ("هل تعرف السبب؟", f"{PRAYER_SENTENCE}"):
@@ -85,7 +85,9 @@ class BridgeInjectionTests(unittest.TestCase):
         out = _run(f"{HOOK} B: {long} {PODCAST_PRAYER_MARKER} {ANSWER}")[0]["narration"]
         self.assertNotIn(PODCAST_PRAYER_MARKER, out)
         self.assertEqual(out.count(PRAYER_SENTENCE), 1)
-        self.assertNotIn(PODCAST_FALLBACK_BRIDGE, out)
+        self.assertIn(PODCAST_FALLBACK_BRIDGE, out)
+        self.assertLess(out.index(PODCAST_FALLBACK_BRIDGE), out.index(PRAYER_SENTENCE))
+        self.assertLess(out.index(PRAYER_SENTENCE), out.index("كلمة كلمة"))
 
     def test_two_markers_rejected(self):
         out = _run(f"{HOOK} B: سأجيب الآن. {PODCAST_PRAYER_MARKER} {ANSWER} {PODCAST_PRAYER_MARKER}")[0]["narration"]
@@ -158,8 +160,13 @@ class BridgeVoiceUnitTests(unittest.TestCase):
         self.assertEqual(len(question_calls), 1)
         self.assertIn("غدًا عمل مبكر، فلماذا أرفض النوم؟", question_calls[0])
         self.assertNotIn(PRAYER_SENTENCE, question_calls[0])
-        # The whole opening exchange (A question + B's first reply) is one unit before the prayer.
-        self.assertIn("سأجيبك بهدوء", question_calls[0])
+        # The A hook is isolated; B's short bridge is voiced after the intro and before prayer.
+        self.assertNotIn("سأجيبك بهدوء", question_calls[0])
+        bridge_call = next(c for c in calls if "سأجيبك بهدوء" in c)
+        prayer_call = next(c for c in calls if PRAYER_SENTENCE in c)
+        self.assertNotIn(PRAYER_SENTENCE, bridge_call)
+        self.assertLess(calls.index(question_calls[0]), calls.index(bridge_call))
+        self.assertLess(calls.index(bridge_call), calls.index(prayer_call))
         self.assertEqual(sum(PRAYER_SENTENCE in c for c in calls), 1)
 
     def test_bridge_is_voiced_by_charon_with_prayer_after_question(self):
@@ -189,10 +196,16 @@ class BridgeVoiceUnitTests(unittest.TestCase):
         self.assertEqual(joined.count(PRAYER_SENTENCE), 1)
         self.assertLess(joined.index("سأشرح لك السبب"), joined.index(PRAYER_SENTENCE))
         question_call = next(c for c in calls if "لماذا نؤجل" in c)
-        self.assertIn("سأشرح لك السبب", question_call)
+        bridge_call = next(c for c in calls if "سأشرح لك السبب" in c)
+        prayer_call = next(c for c in calls if PRAYER_SENTENCE in c)
+        answer_call = next(c for c in calls if "لأن الدماغ" in c)
+        self.assertNotIn("سأشرح لك السبب", question_call)
         self.assertNotIn(PRAYER_SENTENCE, question_call)
+        self.assertLess(calls.index(question_call), calls.index(bridge_call))
+        self.assertLess(calls.index(bridge_call), calls.index(prayer_call))
+        self.assertLess(calls.index(prayer_call), calls.index(answer_call))
 
-    def test_opening_exchange_is_one_unit_then_prayer_then_the_rest(self):
+    def test_a_hook_then_bridge_prayer_then_b_answer_and_rest(self):
         calls = []
 
         def tts(_key, transcript, path, *, model, **_kw):
@@ -216,14 +229,16 @@ class BridgeVoiceUnitTests(unittest.TestCase):
                     synth, sections, Path(tmp) / "n.wav", fmt="podcast", require_charon_only=True
                 )
         opening = next(c for c in calls if "لماذا نؤجل" in c)
-        self.assertIn("لأن الدماغ", opening)
+        bridge = next(c for c in calls if PODCAST_FALLBACK_BRIDGE in c)
+        prayer = next(c for c in calls if PRAYER_SENTENCE in c)
+        answer = next(c for c in calls if "لأن الدماغ" in c)
+        next_a = next(c for c in calls if "وماذا أفعل الآن" in c)
+        self.assertNotIn("لأن الدماغ", opening)
         self.assertNotIn(PRAYER_SENTENCE, opening)
-        self.assertNotIn("وماذا أفعل الآن", opening)
-        order = [i for i, c in enumerate(calls) if "لماذا نؤجل" in c or PRAYER_SENTENCE in c or "وماذا أفعل" in c]
-        self.assertEqual(len(order), 3)
-        self.assertLess(calls.index(opening), next(i for i, c in enumerate(calls) if PRAYER_SENTENCE in c))
-        self.assertLess(next(i for i, c in enumerate(calls) if PRAYER_SENTENCE in c),
-                        next(i for i, c in enumerate(calls) if "وماذا أفعل" in c))
+        self.assertLess(calls.index(opening), calls.index(bridge))
+        self.assertLess(calls.index(bridge), calls.index(prayer))
+        self.assertLess(calls.index(prayer), calls.index(answer))
+        self.assertLess(calls.index(answer), calls.index(next_a))
 
 
 if __name__ == "__main__":
