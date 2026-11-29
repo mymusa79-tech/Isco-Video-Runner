@@ -5302,7 +5302,7 @@ def _podcast_listener_proxy_turns(narration: object) -> list[tuple[str, str]]:
         raw_spoken = source[start:end].strip()
         if not raw_spoken:
             raise RuntimeError("podcast_listener_proxy_empty_turn")
-        if "\\n\\n" in raw_spoken:
+        if "\n\n" in raw_spoken:
             raise RuntimeError("podcast_listener_proxy_mult_paragraph_turn")
         spoken = " ".join(raw_spoken.split())
         turns.append((match.group(1), spoken))
