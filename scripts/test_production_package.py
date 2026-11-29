@@ -144,7 +144,10 @@ class ImportTests(unittest.TestCase):
     def test_legacy_podcast_zip_with_long_B_turn_remains_importable(self):
         doc = manifest("podcast")
         doc.pop("dialogue_contract_version")
-        doc["script"]["sections"][0]["turns"][1]["text"] = " ".join(["جواب"] * 70) + "."
+        doc["script"]["sections"][0]["turns"][1]["text"] = " ".join(["ج"] * 70) + "."
+        doc["scenes"][0]["start_text"] = package.spoken_text(
+            package.section_text(doc["script"]["sections"][0])
+        ).split(". ")[0]
         package.validate_manifest(doc)
 
     def test_podcast_import_rejects_multi_paragraph_turn(self):
