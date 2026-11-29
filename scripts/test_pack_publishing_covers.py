@@ -30,10 +30,10 @@ def podcast(**derivative):
     doc = manifest("podcast")
     question = doc["script"]["sections"][0]["turns"][0]["text"]
     answer = doc["script"]["sections"][0]["turns"][1]["text"]
+    doc["dialogue_contract_version"] = 1
     doc["derivative"] = {
         "start_text": question,
         "end_text": answer,
-        "dialogue_window_version": 1,
         **derivative,
     }
     return doc
@@ -59,7 +59,7 @@ class ContractTests(unittest.TestCase):
 
     def test_old_derivative_without_extras_or_window_marker_remains_accepted(self):
         doc = podcast()
-        doc["derivative"].pop("dialogue_window_version")
+        doc.pop("dialogue_contract_version")
         self.assertEqual(package.validate_manifest(copy.deepcopy(doc)), doc)
 
     def test_youtube_limits_are_enforced_for_main_and_derivative_publishing(self):
