@@ -176,7 +176,7 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
         self.assertTrue(sections[1]["narration"].startswith("B: هنا يبدأ الفرق"))
         assert_spoken_identity(sections, fmt="podcast", opener="ignored dynamic opener")
 
-        timing = identity_timing_profile("podcast")
+        timing = identity_timing_profile("podcast", template="dialogue_qa")
         self.assertEqual(timing["post_hook_silence_seconds"], 0.25)
         self.assertEqual(timing["intro_silence_seconds"], 0.00)
         self.assertEqual(timing["intro_duration_seconds"], 2.50)
