@@ -6923,7 +6923,7 @@ PODCAST_BRIDGE_GUIDANCE = (
     "(in the spirit of: I will answer you, but first). Word it freshly for this topic and tone; never reuse a stock phrase "
     "across episodes, never ask a question in it, and never start the actual answer inside it. Write it as `B: <bridge>.` and "
     f"then put the exact token {PODCAST_PRAYER_MARKER} once, on its own, directly after it. Do NOT write the prayer or any "
-    "religious wording yourself; the host replaces the token. The real answer then starts in a new `B:` turn right after the token."
+    "religious wording yourself; the host replaces the token. After the prayer, continue the SAME B turn with the substantive answer; do not repeat the `B:` label."
 )
 PODCAST_EDITORIAL_MIN_MINUTES = 10
 PODCAST_EDITORIAL_MAX_MINUTES = 20
