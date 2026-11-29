@@ -650,9 +650,10 @@ def inject_spoken_identity(
         # prayer exactly once (the strip loop above removed any earlier prayer text).
         if first.count(PODCAST_PRAYER_MARKER) != 1:
             raise RuntimeError("podcast bridge placement lost its prayer marker")
-        sections[0]["narration"] = " ".join(
+        merged = " ".join(
             first.replace(PODCAST_PRAYER_MARKER, f" {PRAYER_SENTENCE} ").split()
         ).strip()
+        sections[0]["narration"] = _merge_dialogue_qa_b_turn_after_prayer(merged, template)
         _finish_closer(sections, fmt, closer)
         return
     remainder = first[len(hook):].lstrip()
@@ -666,7 +667,9 @@ def inject_spoken_identity(
     # so the downstream invariant incorrectly treats hook+prayer as one sentence.
     if not _SENTENCE_END_RE.search(hook[-1:]):
         hook = f"{hook}."
-    sections[0]["narration"] = f"{hook} {identity_block} {remainder}".strip()
+    sections[0]["narration"] = _merge_dialogue_qa_b_turn_after_prayer(
+        f"{hook} {identity_block} {remainder}".strip(), template
+    )
     _finish_closer(sections, fmt, closer)
 
 
