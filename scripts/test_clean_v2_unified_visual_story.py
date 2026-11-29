@@ -919,8 +919,9 @@ class UnifiedVisualStoryPlanningTests(unittest.TestCase):
         )
         self.assertIn("A maps to Orus", podcast_prompt)
         self.assertIn("B maps to Charon", podcast_prompt)
-        self.assertIn("Use A sparingly", podcast_prompt)
-        self.assertIn("A is sparse and short", podcast_prompt)
+        self.assertIn("A and B are equal participants in a natural exchange", podcast_prompt)
+        self.assertIn("do not impose a fixed percentage", podcast_prompt)
+        self.assertIn("Every turn must add a new fact", podcast_prompt)
         self.assertEqual(
             _voice_performance_mode_for_brief(podcast, planned_podcast),
             "podcast_listener_proxy_qa",
