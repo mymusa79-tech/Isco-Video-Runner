@@ -1,4 +1,5 @@
 import io
+import json
 import tempfile
 import wave
 import unittest
