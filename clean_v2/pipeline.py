@@ -27,6 +27,7 @@ from .identity_sequence import (
     identity_timing_profile,
     assert_spoken_identity,
     inject_spoken_identity,
+    _podcast_opening_hook,
 )
 from .contracts import (
     LONGFORM_NARRATIVE_FORMATS,
@@ -858,19 +859,20 @@ def _synthesize_sectioned_voice_pass(
             hook_text = section_text[:prayer_pos].strip()
 
             if fmt == "podcast":
-                # Owner order (29 Nov 2026): A's complete hook -> short identity card ->
-                # B's topic-specific bridge -> prayer -> B's first substantive answer.
-                # Keep A and B bridge in separate voice units so the intro is inserted
-                # after A, not after the old combined A/B opening exchange.
-                podcast_hook = _podcast_opening_hook(hook_text)
-                bridge_text = hook_text[len(podcast_hook):].strip()
                 after_prayer = _reattach_dialogue_speaker_label(
                     hook_text,
                     section_text[prayer_pos + len(PRAYER_SENTENCE):].strip(),
                 )
-                voice_units.append(("hook", podcast_hook))
-                if bridge_text:
-                    voice_units.append(("intro_bridge", bridge_text))
+                if str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa":
+                    # Outside the Text: A hook -> intro -> B bridge -> prayer -> B answer.
+                    podcast_hook = _podcast_opening_hook(hook_text, template="dialogue_qa")
+                    bridge_text = hook_text[len(podcast_hook):].strip()
+                    voice_units.append(("hook", podcast_hook))
+                    if bridge_text:
+                        voice_units.append(("intro_bridge", bridge_text))
+                else:
+                    # Preserve the legacy/Ala Mahl opening exchange and its voice unit.
+                    voice_units.append(("hook", hook_text))
                 voice_units.append(("prayer", PRAYER_SENTENCE))
                 if after_prayer:
                     voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
@@ -7139,7 +7141,7 @@ def _strip_exact_host_phrase(text: str, phrase: str) -> str:
 
 def _apply_brand_signature(
     sections: list[dict[str, Any]], fmt: str, opener: str, closer: str,
-    *, prayer_enabled: bool = True,
+    *, prayer_enabled: bool = True, template: str = "",
 ) -> None:
     inject_spoken_identity(
         sections,
@@ -7147,6 +7149,7 @@ def _apply_brand_signature(
         opener=opener,
         closer=closer,
         prayer_enabled=prayer_enabled,
+        template=template,
     )
 
 
@@ -7885,6 +7888,7 @@ class CleanV2Pipeline:
                 _apply_brand_signature(
                     script["sections"], fmt, identity["opener"], identity["closer"],
                     prayer_enabled=not _monoclip,
+                    template=str(_ready_document(output_dir).get("template") or ""),
                 )
                 from clean_v2.contextual_cta import bind_contextual_cta_to_script
 
