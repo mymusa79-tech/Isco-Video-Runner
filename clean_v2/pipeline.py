@@ -5800,6 +5800,7 @@ def _run_audio_mastering_stage(
             "listener_A_question",
             "post_hook_silence_on_story_frame",
             "v8_intro_with_signature_sfx",
+            "listener_B_bridge_before_prayer",
             "prayer_sentence_with_fully_opaque_visual",
             "post_prayer_silence",
             "listener_B_answer_starts_in_topic",
