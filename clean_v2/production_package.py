@@ -204,6 +204,8 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
                 if turn["speaker"] not in ("A", "B"):
                     _error("أدوار البودكاست محصورة في A وB.")
                 _text(turn["text"], "turn.text", 20000)
+                if "\\n\\n" in turn["text"].strip():
+                    _error("لا يُسمح بتقسيم مداخلة البودكاست إلى فقرات متعددة.")
                 if re.search(r"(?<!\S)[AB]:", turn["text"]):
                     _error("ضع المتحدث في speaker فقط، دون تسميات متداخلة داخل النص.")
         else:
@@ -464,9 +466,39 @@ def _validate_derivative(doc: Mapping[str, Any], texts: Mapping[str, str], fmt: 
         if len(dcover["text"].split()) > 6:
             _error("نص غلاف المشتق لا يتجاوز 6 كلمات.")
         assets.add(_asset(dcover["asset"]))
+    if fmt == "podcast":
+        _validate_podcast_derivative_window(texts, derivative, field)
     if "publishing" in derivative:
         _publishing(derivative["publishing"], f"{field}.publishing")
     _derivative_avoids_boards(doc, texts, derivative)
+
+
+
+def _validate_podcast_derivative_window(texts: Mapping[str, str], derivative: Mapping[str, Any], field: str) -> None:
+    """Require a complete A question + adjacent B answer in a Podcast Short window."""
+    from .pipeline import _podcast_listener_proxy_turns
+
+    all_turns: list[tuple[str, str]] = []
+    for text in texts.values():
+        all_turns.extend(_podcast_listener_proxy_turns(text))
+    start = " ".join(str(derivative["start_text"]).split())
+    end = " ".join(str(derivative["end_text"]).split())
+    for index, (speaker, question) in enumerate(all_turns[:-1]):
+        if speaker != "A" or all_turns[index + 1][0] != "B":
+            continue
+        answer = all_turns[index + 1][1]
+        if " ".join(question.split()) != start or " ".join(answer.split()) != end:
+            continue
+        q_words, b_words = len(question.split()), len(answer.split())
+        total = q_words + b_words
+        if not 12 <= q_words <= 30:
+            _error(f"{field}: سؤال المشتق يجب أن يكون 12–30 كلمة.")
+        if not 40 <= b_words <= 65:
+            _error(f"{field}: رد B في المشتق يجب أن يكون 40–65 كلمة.")
+        if not 60 <= total <= 90:
+            _error(f"{field}: مجموع نافذة السؤال والرد يجب أن يكون 60–90 كلمة.")
+        return
+    _error(f"{field}: مشتق البودكاست يجب أن يبدأ بسؤال A كاملًا وينتهي برد B المجاور كاملًا.")
 
 
 def _extras_distinct(texts: Mapping[str, str], items: list, main_cover: Any = None) -> None:
