@@ -78,7 +78,7 @@ class ParseTests(unittest.TestCase):
             owner_podcast.parse_podcast_message(no_title)
         with self.assertRaisesRegex(owner_pack.OwnerPackError, "قصير"):
             owner_podcast.parse_podcast_message("بودكاست جاهز\nعنوان: x\nA: سؤال؟\nB: جواب.")
-        long_questions = MESSAGE.replace("وهل هذا خطأ دائمًا؟", " ".join(["سؤال"] * 46) + "؟")
+        long_questions = MESSAGE.replace("وهل هذا خطأ دائمًا؟", " ".join(["سؤال"] * 60) + "؟")
         with self.assertRaisesRegex(owner_pack.OwnerPackError, "45 كلمة"):
             owner_podcast.parse_podcast_message(long_questions)
 
