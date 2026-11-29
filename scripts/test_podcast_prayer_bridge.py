@@ -242,14 +242,13 @@ class BridgeVoiceUnitTests(unittest.TestCase):
         opening = next(c for c in calls if "لماذا نؤجل" in c)
         bridge = next(c for c in calls if PODCAST_FALLBACK_BRIDGE in c)
         prayer = next(c for c in calls if PRAYER_SENTENCE in c)
-        answer = next(c for c in calls if "لأن الدماغ" in c)
-        next_a = next(c for c in calls if "وماذا أفعل الآن" in c)
+        topic = next(c for c in calls if "لأن الدماغ" in c and "وماذا أفعل الآن" in c)
         self.assertNotIn("لأن الدماغ", opening)
         self.assertNotIn(PRAYER_SENTENCE, opening)
         self.assertLess(calls.index(opening), calls.index(bridge))
         self.assertLess(calls.index(bridge), calls.index(prayer))
-        self.assertLess(calls.index(prayer), calls.index(answer))
-        self.assertLess(calls.index(answer), calls.index(next_a))
+        self.assertLess(calls.index(prayer), calls.index(topic))
+        self.assertLess(topic.index("لأن الدماغ"), topic.index("وماذا أفعل الآن"))
 
 
 if __name__ == "__main__":
