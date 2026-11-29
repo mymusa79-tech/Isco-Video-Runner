@@ -263,7 +263,7 @@ def _identity_events(
     identity = _one_role(units, "channel_identity")
     outro = _one_role(units, "outro")
     post_hook_silence = _one_role(units, "post_hook_silence")
-    intro_silence = _one_role(units, "intro_silence")
+    intro_bridge = _one_role(units, "intro_bridge")
     post_prayer_silence = _one_role(units, "post_prayer_silence")
     pre_topic_silence = _one_role(units, "pre_topic_silence")
     final_silence = _one_role(units, "final_silence")
@@ -273,7 +273,7 @@ def _identity_events(
             hook is None
             or prayer is None
             or post_hook_silence is None
-            or intro_silence is None
+            or intro_bridge is None
             or post_prayer_silence is None
             or final_silence is None
         )
@@ -299,12 +299,12 @@ def _identity_events(
             "TIMELINE_FIRST_IDENTITY_AUDIO_BOUNDS_MISSING "
             f"hook={hook is not None} prayer={prayer is not None} "
             f"identity={identity is not None} post_hook_silence={post_hook_silence is not None} "
-            f"intro_silence={intro_silence is not None} "
+            f"intro_bridge={intro_bridge is not None} "
             f"post_prayer_silence={post_prayer_silence is not None} "
             f"pre_topic_silence={pre_topic_silence is not None} "
             f"final_silence={final_silence is not None}"
         )
-    if prayer is None or post_prayer_silence is None or (fmt == "podcast" and intro_silence is None):
+    if prayer is None or post_prayer_silence is None or (fmt == "podcast" and intro_bridge is None):
         return []
 
     if fmt == "podcast":
@@ -345,8 +345,8 @@ def _identity_events(
         )
     if fmt == "podcast":
         events.append({
-            "kind": "intro", "source": "measured_intro_silence",
-            "start": float(intro_silence["start"]), "end": float(intro_silence["end"]),
+            "kind": "intro", "source": "measured_B_bridge_voice",
+            "start": float(intro_bridge["start"]), "end": float(intro_bridge["end"]),
         })
     events.extend(
         [
