@@ -495,9 +495,11 @@ def _validate_podcast_derivative_window(texts: Mapping[str, str], derivative: Ma
         if speaker != "A" or all_turns[index + 1][0] != "B":
             continue
         answer = all_turns[index + 1][1]
-        if " ".join(question.split()) != start or " ".join(answer.split()) != end:
+        normalized_question = " ".join(question.split())
+        normalized_answer = " ".join(answer.split())
+        if start not in normalized_question or end not in normalized_answer:
             continue
-        q_words, b_words = len(question.split()), len(answer.split())
+        q_words, b_words = len(start.split()), len(end.split())
         total = q_words + b_words
         if not 12 <= q_words <= 30:
             _error(f"{field}: سؤال المشتق يجب أن يكون 12–30 كلمة.")
