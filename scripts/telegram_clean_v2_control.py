@@ -2099,6 +2099,8 @@ def render_owner_pack_confirmation(request: dict[str, Any]) -> str:
             )
             if dialogue_report.get("warnings"):
                 balance_lines.append("⚠️ تنبيه توازن غير حاجب: نسبة أحد الطرفين خارج 30–60%.")
+            if dialogue_report.get("legacy_contract"):
+                balance_lines.append("ℹ️ حزمة قديمة: حدود الحوار الجديدة غير مفعّلة؛ أضف dialogue_contract_version: 1 للحزم الجديدة.")
         return "\n".join([
             "✅ استلمت حزمة ZIP الجاهزة", f"العنوان: {doc['title']}",
             f"النوع: {doc['format']} — القالب: {doc['template']}",
