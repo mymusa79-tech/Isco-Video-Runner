@@ -135,6 +135,12 @@ class ImportTests(unittest.TestCase):
                 "derivative",
             )
 
+    def test_versioned_podcast_zip_rejects_B_turn_over_65_words(self):
+        doc = manifest("podcast")
+        doc["script"]["sections"][0]["turns"][1]["text"] = " ".join(["جواب"] * 70) + "."
+        with self.assertRaisesRegex(owner_pack.OwnerPackError, "B_turn_too_long"):
+            package.validate_manifest(doc)
+
     def test_legacy_podcast_zip_with_long_B_turn_remains_importable(self):
         doc = manifest("podcast")
         doc.pop("dialogue_contract_version")
