@@ -638,7 +638,7 @@ def inspect_archive(data: bytes) -> dict[str, Any]:
 
 def podcast_dialogue_import_report(doc: Mapping[str, Any]) -> dict[str, Any]:
     """Non-blocking speaker-balance diagnostics shown during ZIP import."""
-    if doc.get("format") != "podcast":
+    if doc.get("format") != "podcast" or doc.get("template") != "dialogue_qa":
         return {}
     turns: list[tuple[str, str]] = []
     for section in doc["script"]["sections"]:
