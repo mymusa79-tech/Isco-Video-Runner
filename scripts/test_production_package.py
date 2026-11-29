@@ -120,6 +120,7 @@ class ImportTests(unittest.TestCase):
         report = package.podcast_dialogue_import_report(doc)
         self.assertGreater(report["shares"]["A"], 0.60)
         self.assertTrue(report["warnings"])
+        self.assertTrue(report["legacy_contract"])
 
     def test_podcast_derivative_requires_question_and_adjacent_answer_word_bands(self):
         question = " ".join(["سؤال"] * 20) + "؟"
@@ -200,6 +201,7 @@ class ImportTests(unittest.TestCase):
             message = send.call_args.args[0]
             self.assertIn("توزيع الحوار", message)
             self.assertIn("تنبيه توازن غير حاجب", message)
+            self.assertNotIn("حدود الحوار الجديدة غير مفعّلة", message)
             self.assertFalse(dispatch.exists())
 
     def test_corrupt_zip_missing_json_images_and_bad_json_are_rejected(self):
