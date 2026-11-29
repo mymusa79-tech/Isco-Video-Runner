@@ -976,7 +976,14 @@ def _synthesize_sectioned_voice_pass(
         roles = [role for role, text in voice_units if text]
         from .production_package import spoken_text
         original_units_match = " ".join(" ".join(chunks).split()) == " ".join(section_text.split())
-        if not original_units_match and not ((ready_doc.get("derivative") or ready_doc.get("extra_derivatives")) and spoken_text(" ".join(chunks)) == spoken_text(section_text)):
+        spoken_units_match = spoken_text(" ".join(chunks)) == spoken_text(section_text)
+        dialogue_qa = fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa"
+        if dialogue_qa:
+            # The B label is intentionally split across pre/post-prayer voice units,
+            # while the authored narration remains one alternating B turn.
+            if not spoken_units_match:
+                raise RuntimeError(f"Timeline First voice-unit split changed narration: section={section_id}")
+        elif not original_units_match and not ((ready_doc.get("derivative") or ready_doc.get("extra_derivatives")) and spoken_units_match):
             raise RuntimeError(f"Timeline First voice-unit split changed narration: section={section_id}")
         if not chunks:
             raise RuntimeError(
