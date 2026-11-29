@@ -1151,7 +1151,7 @@ def _synthesize_sectioned_voice_pass(
             )
 
             if fmt in IDENTITY_TIMELINE_FORMATS and index == 1 and role == "hook":
-                timing = identity_timing_profile(fmt)
+                timing = identity_timing_profile(fmt, template=str(ready_doc.get("template") or ("dialogue_qa" if fmt == "podcast" else "")))
                 post_hook_path = chunk_path.parent / "post-hook-silence.wav"
                 _write_silence_like(
                     chunk_path,
@@ -1170,13 +1170,23 @@ def _synthesize_sectioned_voice_pass(
                         "role": "post_hook_silence",
                     }
                 )
+                if fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") != "dialogue_qa":
+                    intro_path = chunk_path.parent / "intro-silence.wav"
+                    _write_silence_like(chunk_path, intro_path, timing["intro_silence_seconds"])
+                    chunk_paths.append(intro_path)
+                    chunk_reports.append({
+                        "chunk": len(chunk_reports) + 1,
+                        "file": str(intro_path.relative_to(narration_path.parent)),
+                        "chars": 0, "provider": "deterministic_silence",
+                        "charon_attempts": 0, "fallback_used": False, "role": "intro_silence",
+                    })
 
             elif (
                 fmt in IDENTITY_TIMELINE_FORMATS
                 and index == 1
                 and role == "prayer"
             ):
-                timing = identity_timing_profile(fmt)
+                timing = identity_timing_profile(fmt, template=str(ready_doc.get("template") or ("dialogue_qa" if fmt == "podcast" else "")))
                 pause_path = chunk_path.parent / "post-prayer-silence.wav"
                 _write_silence_like(
                     chunk_path,
@@ -1222,7 +1232,7 @@ def _synthesize_sectioned_voice_pass(
 
         if fmt in IDENTITY_TIMELINE_FORMATS and index == len(sections) and not cinematic_monoclip:
             # No Monoclip end card, tail silence, or cloned end frame.
-            timing = identity_timing_profile(fmt, template=str(ready_doc.get("template") or ""))
+            timing = identity_timing_profile(fmt, template=str(ready_doc.get("template") or ("dialogue_qa" if fmt == "podcast" else "")))
             silence_reference = chunk_paths[-1]
             final_silence = silence_reference.parent / "final-silence.wav"
             _write_silence_like(
