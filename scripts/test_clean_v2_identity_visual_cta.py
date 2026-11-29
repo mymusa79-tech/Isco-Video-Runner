@@ -76,6 +76,7 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
             voice = json.loads((root / "voice-sections.json").read_text())
             roles = [c["role"] for s in voice["sections"] for c in s["chunks"]]
             self.assertNotIn("intro_silence", roles)
+            self.assertIn("intro_bridge", roles)
             self.assertNotIn("channel_identity", roles)  # owner decision: prayer + outro only
             self.assertNotIn("pre_topic_silence", roles)
             self.assertEqual(roles[:5], ["hook", "post_hook_silence", "prayer", "post_prayer_silence", "topic"])
@@ -168,7 +169,8 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
 
         timing = identity_timing_profile("podcast")
         self.assertEqual(timing["post_hook_silence_seconds"], 0.25)
-        self.assertEqual(timing["intro_silence_seconds"], 2.50)
+        self.assertEqual(timing["intro_silence_seconds"], 0.00)
+        self.assertEqual(timing["intro_duration_seconds"], 2.50)
         self.assertEqual(timing["post_prayer_silence_seconds"], 0.65)
         self.assertEqual(timing["pre_topic_silence_seconds"], 0.00)
         self.assertEqual(timing["final_silence_seconds"], 6.50)
@@ -180,9 +182,9 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
             for path in assets.values():
                 path.write_bytes(b"fixture" * 300)
             timeline = {"voice_seconds_measured": 30.0, "identity_events": [
-                {"kind": "intro", "start": 5.0, "end": 7.5},
-                {"kind": "prayer", "start": 8.25, "end": 10.25},
-                {"kind": "post_prayer_silence", "start": 10.25, "end": 10.9},
+                {"kind": "intro", "start": 5.25, "end": 7.75},
+                {"kind": "prayer", "start": 7.75, "end": 9.75},
+                {"kind": "post_prayer_silence", "start": 9.75, "end": 10.4},
                 {"kind": "outro", "start": 23.5, "end": 25.0},
                 {"kind": "final_silence", "start": 25.0, "end": 30.0},
             ]}
@@ -198,7 +200,7 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
             self.assertIn("[1:a]atrim=duration=2.500", filters)
             self.assertIn("[3:a]atrim", filters)
             self.assertIn("[0:a][aintro][aoutro]amix", filters)
-            self.assertIn("gte(t,8.250)*lt(t,10.900)", filters)
+            self.assertIn("gte(t,7.750)*lt(t,10.400)", filters)
             self.assertIn("[aout]", command)
             self.assertEqual(command[command.index("-t") + 1], "30.000")
 
