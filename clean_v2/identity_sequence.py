@@ -88,6 +88,11 @@ def identity_timing_profile(fmt: str, *, template: str = "") -> dict[str, float]
     if fmt not in _SUPPORTED_IDENTITY_FORMATS:
         raise RuntimeError(f"identity timing unsupported format: {fmt}")
     profile = dict(_TIMING_PROFILES[fmt])
+    if fmt == "podcast" and template != "dialogue_qa":
+        # Preserve the legacy/Ala Mahl six-second identity beat and A/B opening exchange.
+        profile["post_hook_silence_seconds"] = 0.75
+        profile["intro_silence_seconds"] = 6.00
+        profile["intro_duration_seconds"] = 6.00
     if fmt == "short" and template == "ala_mahl":
         profile["final_silence_seconds"] = ALA_MAHL_OUTRO_SECONDS
     return profile
