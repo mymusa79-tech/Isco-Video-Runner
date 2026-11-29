@@ -70,7 +70,7 @@ _TIMING_PROFILES = {
     "podcast": {
         # Outside the Text has its own deliberate podcast rhythm:
         # Owner retention decision (29 Nov 2026): A's hook comes first,
-        # A hook -> B bridge spoken under a 2.5s identity overlay -> prayer -> B answer.
+        # A hook -> B bridge under the 2.5s identity overlay -> prayer -> B answer.
         # The card overlays real speech; there is no silent intro gap.
         "post_hook_silence_seconds": 0.25,
         "intro_silence_seconds": 0.00,
@@ -582,7 +582,7 @@ def inject_spoken_identity(
 ) -> None:
     """Insert host-owned identity without breaking the approved format-specific order.
 
-    Outside the Text dialogue_qa: A hook -> identity card -> B bridge -> prayer -> B answer.
+    Outside the Text dialogue_qa: A hook -> B bridge spoken under the identity card -> prayer -> B answer.
     Legacy/Ala Mahl podcast retains its A/B opening exchange before the prayer.
     Film/Short retain their existing hook -> prayer/channel-definition -> topic contracts.
     Visual identity is timed from measured voice-unit boundaries inside Timeline First.
