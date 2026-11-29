@@ -29,6 +29,9 @@ Only the performance directions enter TTS style metadata; they are never appende
 | Non-Podcast section | `{"id":"s1","text":"Final approved narration."}` (at least 20 characters) |
 | Podcast section | `{"id":"s1","turns":[{"speaker":"A","text":"Question?"},{"speaker":"B","text":"Answer."}]}` |
 | `roles` | Podcast only, required: `{"A":"listener","B":"host"}`. Existing A=Orus, B=Charon mapping remains. |
+| Podcast dialogue turns | A and B turns: ≤45 words each. Up to three B turns per episode may be 46–65 words; no turn may exceed 65. A/B word-share thresholds are non-blocking import diagnostics only: warn when either speaker is below 30% or above 60%. Existing alternating order, first A question followed immediately by B, and final B turn remain required. |
+| Podcast paragraph shape | Each individual A/B turn must be one paragraph. A blank-line paragraph break (`\\n\\n`) inside a turn is rejected; separate turns remain separate objects. |
+| Podcast derivatives | A Podcast derivative must contain one complete A question (12–30 words) followed by its adjacent complete B answer (40–65 words); combined window: 60–90 words. |
 | `performance` | Required `direction` string (may be empty); optional `A`/`B` style directions for Podcast; each ≤800 characters |
 | `scenes` | Ordered list, 1–30 entries, every section covered; Ala Mahl: 2–4 distinct portrait images (old 5–6-image ZIPs remain accepted) |
 | Scene | `id` (unique lowercase ASCII identifier), `section_id`, `asset`, `start_text`, `motion`, `transition` |
@@ -76,8 +79,12 @@ Stock-only Nidaa episodes keep their existing finish and source-order policy.
 
 Normal Nidaa Short: hook → natural 0.25s breath → prayer/picture → spoken channel definition with the logo
 **only while that definition is spoken** → topic → Short outro. There is no separate silent logo intro.
-Film and Podcast V8 keep their existing identity. Approved narration is preserved except for host-owned identity insertion
-and whitespace normalization; no authored word is added, substituted or removed.
+Film keeps its existing identity.
+
+Outside the Text Podcast V8: opening A/B hook → brief 2.5-second branded identity card → prayer → continuing dialogue.
+The six-second opening card is retired; the intro is no longer placed before the hook. The existing outro remains unchanged.
+Approved narration is preserved except for host-owned identity insertion and whitespace normalization; no authored word
+is added, substituted or removed.
 
 ## Derivative contract
 
