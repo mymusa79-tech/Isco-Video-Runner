@@ -1170,17 +1170,7 @@ def _synthesize_sectioned_voice_pass(
                         "role": "post_hook_silence",
                     }
                 )
-                if fmt == "podcast":
-                    # Podcast V8 retains its dedicated intro; Film skips it entirely.
-                    intro_path = chunk_path.parent / "intro-silence.wav"
-                    _write_silence_like(chunk_path, intro_path, timing["intro_silence_seconds"])
-                    chunk_paths.append(intro_path)
-                    chunk_reports.append({
-                        "chunk": len(chunk_reports) + 1,
-                        "file": str(intro_path.relative_to(narration_path.parent)),
-                        "chars": 0, "provider": "deterministic_silence",
-                        "charon_attempts": 0, "fallback_used": False, "role": "intro_silence",
-                    })
+
             elif (
                 fmt in IDENTITY_TIMELINE_FORMATS
                 and index == 1
