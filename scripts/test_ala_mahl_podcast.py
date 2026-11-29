@@ -110,14 +110,14 @@ class AlaMahlPodcastTests(unittest.TestCase):
             _validate_ala_mahl_podcast_dialogue_script,
             _validate_podcast_listener_proxy_script,
         )
-        long_objection = "لماذا نفترض أنه مخطئ؟ " + " ".join(["ربما كان لديه سبب"] * 8) + "؟"
+        long_objection = "لماذا نفترض أنه مخطئ؟ " + " ".join(["ربما كان لديه سبب"] * 11) + "؟"
         sections = [
-            {"narration": "A: لماذا نحكم على صديق اعتذر عن مساعدتنا في أصعب أيامنا، قبل أن نعرف ما الذي كان يمر به، وهل كان يستطيع فعل شيء آخر؟ B: " + " ".join(["ربما خاف من عدم القدرة."] * 14)},
-            {"narration": "A: " + long_objection + " B: " + " ".join(["هنا علينا أن نسأل عن الملابسات."] * 14)},
+            {"narration": "A: لماذا نحكم على صديق اعتذر عن مساعدتنا في أصعب أيامنا، قبل أن نعرف ما الذي كان يمر به، وهل كان يستطيع فعل شيء آخر؟ B: " + " ".join(["ربما خاف من عدم القدرة."] * 8)},
+            {"narration": "A: " + long_objection + " B: " + " ".join(["هنا علينا أن نسأل عن الملابسات."] * 8)},
         ]
         report = _validate_ala_mahl_podcast_dialogue_script({"sections": sections})
         self.assertEqual(report["voices"]["A"], "Iapetus")
-        with self.assertRaisesRegex(RuntimeError, "question_too_long"):
+        with self.assertRaisesRegex(RuntimeError, "podcast_listener_proxy_A_turn_too_long"):
             _validate_podcast_listener_proxy_script({"sections": sections})
 
     def test_new_podcast_hook_has_15_to_25_words_only(self):

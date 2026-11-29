@@ -69,10 +69,12 @@ _TIMING_PROFILES = {
     },
     "podcast": {
         # Outside the Text has its own deliberate podcast rhythm:
-        # listener A asks -> breath -> 6s branded intro -> prayer -> breath ->
-        # Charon answers directly in the topic. Body music starts with that answer.
-        "post_hook_silence_seconds": 0.75,
-        "intro_silence_seconds": 6.00,
+        # Owner retention decision (29 Nov 2026): A's hook comes first,
+        # A hook -> B bridge under the 2.5s identity overlay -> prayer -> B answer.
+        # The card overlays real speech; there is no silent intro gap.
+        "post_hook_silence_seconds": 0.25,
+        "intro_silence_seconds": 0.00,
+        "intro_duration_seconds": 2.50,
         "post_prayer_silence_seconds": 0.65,
         # Kept in the shared profile schema but intentionally unused for podcast:
         # there is no extra spoken channel-definition beat after the prayer.
@@ -86,6 +88,11 @@ def identity_timing_profile(fmt: str, *, template: str = "") -> dict[str, float]
     if fmt not in _SUPPORTED_IDENTITY_FORMATS:
         raise RuntimeError(f"identity timing unsupported format: {fmt}")
     profile = dict(_TIMING_PROFILES[fmt])
+    if fmt == "podcast" and template != "dialogue_qa":
+        # Preserve the legacy/Ala Mahl six-second identity beat and A/B opening exchange.
+        profile["post_hook_silence_seconds"] = 0.75
+        profile["intro_silence_seconds"] = 6.00
+        profile["intro_duration_seconds"] = 6.00
     if fmt == "short" and template == "ala_mahl":
         profile["final_silence_seconds"] = ALA_MAHL_OUTRO_SECONDS
     return profile
@@ -380,7 +387,7 @@ def _ensure_podcast_v8_assets(runtime_dir: Path) -> tuple[Path, Path]:
     _build_podcast_v8_card(logo=logo, kind="intro").convert("RGB").save(intro_card, quality=95)
     _build_podcast_v8_card(logo=logo, kind="outro").convert("RGB").save(outro_card, quality=95)
     try:
-        _render_podcast_v8_asset(card=intro_card, destination=intro, duration=6.00, kind="intro")
+        _render_podcast_v8_asset(card=intro_card, destination=intro, duration=2.50, kind="intro")
         _render_podcast_v8_asset(card=outro_card, destination=outro, duration=6.50, kind="outro")
     finally:
         logo_path.unlink(missing_ok=True)
@@ -462,9 +469,9 @@ def _film_opening_hook(text: str) -> str:
     return compact[: ends[min(len(ends), FILM_HOOK_MAX_SENTENCES) - 1]].strip()
 
 
-def _opening_hook_for(fmt: str, text: str) -> str:
+def _opening_hook_for(fmt: str, text: str, template: str = "") -> str:
     if fmt == "podcast":
-        return _podcast_opening_hook(text)
+        return _podcast_opening_hook(text, template=template)
     if fmt == "short":
         return _short_opening_hook(text)
     if fmt == "film":
@@ -491,14 +498,13 @@ def _podcast_first_a_turn(text: str) -> str:
     return compact[:min(boundaries)].strip() if boundaries else compact
 
 
-def _podcast_opening_hook(text: str) -> str:
-    """Owner order (27 Oct 2026): A asks, B's first reply lands, THEN the branded intro.
+def _podcast_opening_hook(text: str, *, template: str = "") -> str:
+    """Choose the podcast hook boundary without changing the alternate podcast template."""
+    if template == "dialogue_qa":
+        # Outside the Text: A's complete hook, then identity, B bridge, prayer, B answer.
+        return _podcast_first_a_turn(text)
 
-    The opening unit is the complete first A turn plus the host's first B turn, so the
-    listener hears a real exchange before the intro card and the prayer. The B turn ends
-    at the next A label (or at the prayer / marker if one already sits there). Scripts
-    where B does not directly follow A keep the previous A-only boundary.
-    """
+    # Legacy/Ala Mahl behavior: preserve the opening A/B exchange before the prayer.
     first = _podcast_first_a_turn(text)
     compact = " ".join(str(text or "").split()).strip()
     if not compact.startswith("A:"):
@@ -570,6 +576,25 @@ def _podcast_marker_prayer_in_place(sections: list[dict[str, Any]]) -> bool:
     return placed
 
 
+def _merge_dialogue_qa_b_turn_after_prayer(text: str, template: str) -> str:
+    """Keep the bridge and post-prayer answer inside one alternating B turn."""
+    if template != "dialogue_qa":
+        return text
+    source = str(text or "")
+    before, separator, tail = source.partition(PRAYER_SENTENCE)
+    if not separator:
+        return source
+    next_a = re.search(r"(?<!\S)A:\s+", tail)
+    if next_a is None:
+        b_continuation, rest = tail, ""
+    else:
+        b_continuation, rest = tail[:next_a.start()], tail[next_a.start():]
+    b_continuation = re.sub(r"(?<!\S)B:\s*", "", b_continuation)
+    return f"{before}{PRAYER_SENTENCE}{b_continuation}{rest}"
+
+
+
+
 def inject_spoken_identity(
     sections: list[dict[str, Any]],
     *,
@@ -577,11 +602,14 @@ def inject_spoken_identity(
     opener: str = "",
     closer: str = "",
     prayer_enabled: bool = True,
+    template: str = "",
 ) -> None:
-    """Keep the approved spoken order: hook -> prayer -> channel definition -> topic.
+    """Insert host-owned identity without breaking the approved format-specific order.
 
-    Visual identity is timed later from measured voice-unit boundaries inside Timeline First;
-    nothing is appended after the final render or allowed to extend narration duration.
+    Outside the Text dialogue_qa: A hook -> B bridge spoken under the identity card -> prayer -> B answer.
+    Legacy/Ala Mahl podcast retains its A/B opening exchange before the prayer.
+    Film/Short retain their existing hook -> prayer/channel-definition -> topic contracts.
+    Visual identity is timed from measured voice-unit boundaries inside Timeline First.
     """
     if fmt not in {"short", "film", "podcast"} or not sections:
         return
@@ -614,7 +642,7 @@ def inject_spoken_identity(
         return
 
     first = str(sections[0].get("narration") or "").strip()
-    hook = _opening_hook_for(fmt, first)
+    hook = _opening_hook_for(fmt, first, template=template)
     if not hook:
         raise RuntimeError("identity sequence requires a non-empty opening hook")
     if bridge_in_place:
@@ -622,9 +650,10 @@ def inject_spoken_identity(
         # prayer exactly once (the strip loop above removed any earlier prayer text).
         if first.count(PODCAST_PRAYER_MARKER) != 1:
             raise RuntimeError("podcast bridge placement lost its prayer marker")
-        sections[0]["narration"] = " ".join(
+        merged = " ".join(
             first.replace(PODCAST_PRAYER_MARKER, f" {PRAYER_SENTENCE} ").split()
         ).strip()
+        sections[0]["narration"] = _merge_dialogue_qa_b_turn_after_prayer(merged, template)
         _finish_closer(sections, fmt, closer)
         return
     remainder = first[len(hook):].lstrip()
@@ -638,7 +667,9 @@ def inject_spoken_identity(
     # so the downstream invariant incorrectly treats hook+prayer as one sentence.
     if not _SENTENCE_END_RE.search(hook[-1:]):
         hook = f"{hook}."
-    sections[0]["narration"] = f"{hook} {identity_block} {remainder}".strip()
+    sections[0]["narration"] = _merge_dialogue_qa_b_turn_after_prayer(
+        f"{hook} {identity_block} {remainder}".strip(), template
+    )
     _finish_closer(sections, fmt, closer)
 
 

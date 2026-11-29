@@ -52,8 +52,10 @@ def _arabic_reason(code: str) -> str:
         "hook_must_be_question": "أول سؤال (A) يجب أن يحتوي علامة استفهام ؟",
         "hook_requires_immediate_charon_answer": "بعد أول سؤال A: يجب أن يأتي جواب B: مباشرة.",
         "question_requires_immediate_answer": "كل سؤال A: يجب أن يتبعه جواب B: مباشرة.",
-        "questioner_dominates_episode": "كلام A أكثر من 35% من الحلقة؛ اختصر أسئلة A أو أطل أجوبة B.",
-        "question_too_long": "سؤال A: أطول من 20 كلمة؛ اختصره.",
+        "podcast_listener_proxy_A_turn_too_long": "مداخلة A تتجاوز 45 كلمة.",
+        "podcast_listener_proxy_B_turn_too_long": "مداخلة B تتجاوز 65 كلمة.",
+        "podcast_listener_proxy_too_many_extended_B_turns": "يسمح بثلاث مداخلات B فقط بين 46 و65 كلمة.",
+        "podcast_listener_proxy_mult_paragraph_turn": "لا يُسمح بتقسيم المداخلة الواحدة إلى فقرات متعددة.",
     }
     for key, value in mapping.items():
         if key in code:
@@ -71,7 +73,10 @@ def parse_podcast_message(text: str) -> dict[str, Any]:
     turns: list[tuple[str, str]] = []
     for position, match in enumerate(marks):
         end = marks[position + 1].start() if position + 1 < len(marks) else len(body)
-        value = " ".join(body[match.end():end].split())
+        raw_value = body[match.end():end]
+        if match.group("label") in ("A", "B") and "\n\n" in raw_value.strip():
+            raise OwnerPackError("لا يُسمح بتقسيم المداخلة الواحدة إلى فقرات متعددة.")
+        value = " ".join(raw_value.split())
         label = match.group("label")
         if label in ("A", "B"):
             if not value:

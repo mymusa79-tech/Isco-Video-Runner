@@ -1144,37 +1144,29 @@ def _mistral_podcast_question_validator_retry_prompt(
     prompt: str,
     exc: Exception,
 ) -> str | None:
-    """One bounded same-provider correction for a small Podcast A-turn overrun.
-
-    Run 97 reached a structurally useful Mistral podcast draft but one listener-proxy
-    question was 23 words against the unchanged 20-word rescue ceiling. Do not relax
-    that ceiling or rewrite narration locally: give Mistral one chance to shorten only
-    the offending A turn(s), then run the exact same validator again.
-    """
+    """One bounded same-provider correction for a small Podcast A-turn overrun."""
     if type(exc).__name__ != "RuntimeError":
         return None
     match = re.fullmatch(
-        r"podcast_listener_proxy_question_too_long\s+words=(\d+)\s+maximum=(\d+)",
+        r"podcast_listener_proxy_A_turn_too_long\s+words=(\d+)\s+maximum=(\d+)",
         str(exc).strip(),
     )
     if not match:
         return None
     words = int(match.group(1))
     maximum = int(match.group(2))
-    # Only spend the extra free-tier call on a small, mechanically correctable
-    # overrun. A much longer turn is malformed enough to fall through normally.
-    if maximum != 20 or not maximum < words <= maximum + 8:
+    if maximum != 45 or not maximum < words <= maximum + 8:
         return None
     return (
         prompt.rstrip()
-        + "\n\nMISTRAL_PODCAST_QUESTION_VALIDATOR_RETRY — previous output was rejected "
-        + f"because a listener-proxy A turn had {words} words while the unchanged rescue maximum is {maximum}. "
-        + "Return the COMPLETE podcast script JSON again with the same section ids/order and the same central reasoning. "
-        + "Rewrite ONLY any overlong A listener question so each A turn is a concise natural Arabic question of 12-18 words "
-        + "(hard rescue maximum 20). Move any necessary explanatory detail into the following B answer instead of deleting it. "
-        + "Keep the episode at or above the 8-minute/840-word floor, preserve the 10-20 minute editorial guidance, "
-        + "the bridge/prayer token contract, factual boundaries, CTA, payoff, and every other validator rule. "
-        + "Count every A turn by whitespace before returning JSON. Return JSON only."
+        + "\n\nMISTRAL_PODCAST_TURN_VALIDATOR_RETRY — previous output was rejected "
+        + f"because an A turn had {words} words while the owner-approved maximum is {maximum}. "
+        + "Return the COMPLETE podcast script JSON again with the same section ids/order and central reasoning. "
+        + "Rewrite ONLY overlong A turns. Keep every A and ordinary B turn at or below 45 words; "
+        + "up to three B turns may be 46-65 words, and no turn may exceed 65. "
+        + "Preserve useful detail in allowed B turns rather than deleting it. "
+        + "Do not impose any fixed A/B percentage. Preserve the bridge/prayer contract, factual boundaries, CTA, payoff, "
+        + "and all other validator rules. Count every turn by whitespace before returning JSON. Return JSON only."
     )
 
 
@@ -1212,8 +1204,9 @@ def _mistral_podcast_length_validator_retry_prompt(
         + "\n\nMISTRAL_PODCAST_LENGTH_VALIDATOR_RETRY — previous output was structurally valid "
         + f"but only {words} spoken words, below the unchanged 840-word / 8-minute operational floor. "
         + "Return the COMPLETE podcast script JSON again with the same section ids/order, central question, "
-        + "bridge/prayer contract, CTA, factual boundaries, and payoff. Keep every A listener turn concise "
-        + "(12-18 words; hard rescue maximum 20). Expand the B answers only through missing reasoning: explain "
+        + "bridge/prayer contract, CTA, factual boundaries, and payoff. Keep each A and ordinary B turn at or below 45 words; "
+        + "allow no more than three B turns between 46 and 65 words, and do not impose a speaker-share ratio. "
+        + "Expand the B answers only through missing reasoning: explain "
         + "the mechanism, add one concrete lived example where useful, address a genuine listener doubt or "
         + "clarification, make a useful distinction or consequence, and earn the resolution. Do NOT pad with "
         + "repetition, generic advice, invented facts, extra CTAs, or decorative wording. The returned complete "

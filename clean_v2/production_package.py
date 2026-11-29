@@ -166,10 +166,13 @@ def spoken_text(text: str) -> str:
 
 def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str, Any]:
     doc = _object(value, {"schema_version", "format", "template", "title", "approval", "script", "performance",
-                          "scenes", "editing", "captions", "cover", "publishing"}, {"derivative", "extra_derivatives", "roles", "stock_policy", "visual_style"}, field="production.json")
+                          "scenes", "editing", "captions", "cover", "publishing"}, {"derivative", "extra_derivatives", "roles", "stock_policy", "visual_style", "dialogue_contract_version"}, field="production.json")
     if type(doc["schema_version"]) is not int or doc["schema_version"] != 1:
         _error("schema_version يجب أن يساوي 1.")
     fmt = doc["format"]
+    if "dialogue_contract_version" in doc:
+        if fmt != "podcast" or doc.get("template") != "dialogue_qa" or doc["dialogue_contract_version"] != 1:
+            _error("dialogue_contract_version: القيمة 1 متاحة لحزم البودكاست فقط.")
     if "stock_policy" in doc and doc["stock_policy"] != THREE_LINK_STOCK_POLICY:
         _error("stock_policy: استخدم three_urls_per_scene أو احذف الحقل للحزم القديمة.")
     three_per_scene = doc.get("stock_policy") == THREE_LINK_STOCK_POLICY
@@ -204,6 +207,8 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
                 if turn["speaker"] not in ("A", "B"):
                     _error("أدوار البودكاست محصورة في A وB.")
                 _text(turn["text"], "turn.text", 20000)
+                if "\n\n" in turn["text"].strip():
+                    _error("لا يُسمح بتقسيم مداخلة البودكاست إلى فقرات متعددة.")
                 if re.search(r"(?<!\S)[AB]:", turn["text"]):
                     _error("ضع المتحدث في speaker فقط، دون تسميات متداخلة داخل النص.")
         else:
@@ -228,7 +233,12 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
             validator = (_validate_ala_mahl_podcast_dialogue_script
                          if doc["template"] == "ala_mahl_dialogue"
                          else _validate_podcast_listener_proxy_script)
-            validator({"sections": [{"narration": t} for t in texts.values()]})
+            validator(
+                {"sections": [{"narration": t} for t in texts.values()]},
+                **({"enforce_turn_limits": True} if doc.get("dialogue_contract_version") == 1 else {"enforce_turn_limits": False})
+            ) if doc["template"] == "dialogue_qa" else validator(
+                {"sections": [{"narration": t} for t in texts.values()]}
+            )
         except RuntimeError as exc:
             _error("ترتيب حوار البودكاست غير صالح: " + str(exc)[:180])
     elif "roles" in doc:
@@ -464,9 +474,41 @@ def _validate_derivative(doc: Mapping[str, Any], texts: Mapping[str, str], fmt: 
         if len(dcover["text"].split()) > 6:
             _error("نص غلاف المشتق لا يتجاوز 6 كلمات.")
         assets.add(_asset(dcover["asset"]))
+    if fmt == "podcast" and doc.get("template") == "dialogue_qa" and doc.get("dialogue_contract_version") == 1:
+        _validate_podcast_derivative_window(texts, derivative, field)
     if "publishing" in derivative:
         _publishing(derivative["publishing"], f"{field}.publishing")
     _derivative_avoids_boards(doc, texts, derivative)
+
+
+
+def _validate_podcast_derivative_window(texts: Mapping[str, str], derivative: Mapping[str, Any], field: str) -> None:
+    """Require a complete A question + adjacent B answer in a Podcast Short window."""
+    from .pipeline import _podcast_listener_proxy_turns
+
+    all_turns: list[tuple[str, str]] = []
+    for text in texts.values():
+        all_turns.extend(_podcast_listener_proxy_turns(text))
+    start = " ".join(str(derivative["start_text"]).split())
+    end = " ".join(str(derivative["end_text"]).split())
+    for index, (speaker, question) in enumerate(all_turns[:-1]):
+        if speaker != "A" or all_turns[index + 1][0] != "B":
+            continue
+        answer = all_turns[index + 1][1]
+        normalized_question = " ".join(question.split())
+        normalized_answer = " ".join(answer.split())
+        if start not in normalized_question or end not in normalized_answer:
+            continue
+        q_words, b_words = len(start.split()), len(end.split())
+        total = q_words + b_words
+        if not 12 <= q_words <= 30:
+            _error(f"{field}: سؤال المشتق يجب أن يكون 12–30 كلمة.")
+        if not 40 <= b_words <= 65:
+            _error(f"{field}: رد B في المشتق يجب أن يكون 40–65 كلمة.")
+        if not 60 <= total <= 90:
+            _error(f"{field}: مجموع نافذة السؤال والرد يجب أن يكون 60–90 كلمة.")
+        return
+    _error(f"{field}: مشتق البودكاست يجب أن يبدأ بسؤال A كاملًا وينتهي برد B المجاور كاملًا.")
 
 
 def _extras_distinct(texts: Mapping[str, str], items: list, main_cover: Any = None) -> None:
@@ -595,6 +637,30 @@ def inspect_archive(data: bytes) -> dict[str, Any]:
         raise OwnerPackError("ZIP أو JSON أو إحدى الصور تالف أو غير قابل للقراءة.") from exc
 
 
+
+def podcast_dialogue_import_report(doc: Mapping[str, Any]) -> dict[str, Any]:
+    """Non-blocking speaker-balance diagnostics shown during ZIP import."""
+    if doc.get("format") != "podcast" or doc.get("template") != "dialogue_qa":
+        return {}
+    turns: list[tuple[str, str]] = []
+    for section in doc["script"]["sections"]:
+        turns.extend((turn["speaker"], turn["text"]) for turn in section["turns"])
+    counts = {speaker: sum(len(text.split()) for role, text in turns if role == speaker) for speaker in ("A", "B")}
+    total = max(1, counts["A"] + counts["B"])
+    shares = {speaker: round(counts[speaker] / total, 4) for speaker in ("A", "B")}
+    warnings = [
+        f"speaker_{speaker}_share_outside_30_60_percent"
+        for speaker in ("A", "B") if shares[speaker] < 0.30 or shares[speaker] > 0.60
+    ]
+    return {
+        "word_counts": counts,
+        "shares": shares,
+        "warnings": warnings,
+        "contract_version": doc.get("dialogue_contract_version"),
+        "legacy_contract": doc.get("dialogue_contract_version") != 1,
+    }
+
+
 def import_message(message: Mapping[str, Any], download) -> dict[str, Any]:
     document = message["document"]
     if int(document.get("file_size") or 0) > MAX_ZIP_BYTES:
@@ -602,6 +668,7 @@ def import_message(message: Mapping[str, Any], download) -> dict[str, Any]:
     inspected = inspect_archive(download(str(document["file_id"]), max_bytes=MAX_ZIP_BYTES))
     doc = inspected["manifest"]
     return {"schema_version": 1, "format": doc["format"], "title": doc["title"], "production": doc,
+            "dialogue_report": podcast_dialogue_import_report(doc),
             "zip_sha256": inspected["zip_sha256"], "asset_sha256": inspected["asset_sha256"]}
 
 

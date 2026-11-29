@@ -32,7 +32,7 @@ def manifest(fmt="short", template=None):
     sections = [{"id": f"s{i+1}", "text": texts[i]} for i in range(count)]
     if fmt == "podcast":
         sections = [{"id": f"s{i+1}", "turns": [
-            {"speaker": "A", "text": f"لماذا تبدو الخطوة {i+1} صعبة أحيانًا؟"},
+            {"speaker": "A", "text": f"لماذا تبدو الخطوة {i+1} صعبة أحيانًا رغم أننا نعرف ما ينبغي فعله اليوم في حياتنا؟"},
             {"speaker": "B", "text": texts[i] + " " + texts[i+2]},
         ]} for i in range(count)]
     doc = {"schema_version": 1, "format": fmt,
@@ -48,6 +48,8 @@ def manifest(fmt="short", template=None):
            "publishing": {"title": "خطوة واحدة تغيّر يومك", "description": "قصة عن بداية صغيرة.", "hashtags": ["#نداء_اليقظة"]}}
     if fmt == "podcast":
         doc["roles"] = {"A": "listener", "B": "host"}
+        if doc["template"] == "dialogue_qa":
+            doc["dialogue_contract_version"] = 1
     return doc
 
 
@@ -110,6 +112,61 @@ class ImportTests(unittest.TestCase):
         with self.assertRaises(Exception):
             package._stock(dup, "short", "micro_story")
 
+    def test_podcast_import_report_warns_on_speaker_share_without_blocking(self):
+        doc = {"format": "podcast", "template": "dialogue_qa", "script": {"sections": [
+            {"turns": [{"speaker": "A", "text": " ".join(["سؤال"] * 40) + "؟"},
+                       {"speaker": "B", "text": " ".join(["جواب"] * 20) + "."}]}
+        ]}}
+        report = package.podcast_dialogue_import_report(doc)
+        self.assertGreater(report["shares"]["A"], 0.60)
+        self.assertTrue(report["warnings"])
+        self.assertTrue(report["legacy_contract"])
+
+    def test_podcast_derivative_requires_question_and_adjacent_answer_word_bands(self):
+        question = " ".join(["سؤال"] * 20) + "؟"
+        answer = " ".join(["جواب"] * 45) + "."
+        package._validate_podcast_derivative_window(
+            {"s1": f"A: {question} B: {answer}"},
+            {"start_text": question, "end_text": answer},
+            "derivative",
+        )
+        with self.assertRaises(owner_pack.OwnerPackError):
+            package._validate_podcast_derivative_window(
+                {"s1": f"A: {question} B: {answer}"},
+                {"start_text": "سؤال؟", "end_text": answer},
+                "derivative",
+            )
+
+    def test_versioned_podcast_zip_rejects_B_turn_over_65_words(self):
+        doc = manifest("podcast")
+        doc["script"]["sections"][0]["turns"][1]["text"] = " ".join(["جواب"] * 70) + "."
+        with self.assertRaisesRegex(owner_pack.OwnerPackError, "B_turn_too_long"):
+            package.validate_manifest(doc)
+
+    def test_legacy_podcast_zip_with_long_B_turn_remains_importable(self):
+        doc = manifest("podcast")
+        doc.pop("dialogue_contract_version")
+        doc["script"]["sections"][0]["turns"][1]["text"] = " ".join(["ج"] * 70) + "."
+        doc["scenes"][0]["start_text"] = package.spoken_text(
+            package.section_text(doc["script"]["sections"][0])
+        ).split(". ")[0]
+        package.validate_manifest(doc)
+
+    def test_versioned_derivative_counts_question_and_answer_excerpts_within_turns(self):
+        question = " ".join(["سؤال"] * 15) + "؟"
+        answer = " ".join(["جواب"] * 45) + "."
+        package._validate_podcast_derivative_window(
+            {"s1": f"A: تمهيد قصير. {question} B: بداية الرد. {answer} نهاية."},
+            {"start_text": question, "end_text": answer},
+            "derivative",
+        )
+
+    def test_podcast_import_rejects_multi_paragraph_turn(self):
+        doc = manifest("podcast")
+        doc["script"]["sections"][0]["turns"][1]["text"] = "فقرة أولى.\n\nفقرة ثانية."
+        with self.assertRaisesRegex(owner_pack.OwnerPackError, "فقرات متعددة"):
+            package.validate_manifest(doc)
+
     def test_podcast_multiple_approved_images_and_optional_stock(self):
         doc = manifest("podcast")
         doc["scenes"][1]["asset"] = "assets/scene_02.png"
@@ -139,6 +196,22 @@ class ImportTests(unittest.TestCase):
             self.assertTrue(dispatch.is_file())
             self.assertNotIn("scene_review", request)
             self.assertEqual(request["owner_pack"]["production"], manifest())
+
+    def test_podcast_zip_import_displays_nonblocking_speaker_share_warning(self):
+        data = archive_bytes(manifest("podcast"))
+        update = {"message": {"document": {"file_id": "podcast", "file_name": "podcast.zip", "file_size": len(data)}}}
+        state = control.default_state()
+        with tempfile.TemporaryDirectory() as temporary:
+            dispatch = Path(temporary) / "dispatch.json"
+            with mock.patch.object(control, "authorized", return_value=True):
+                with mock.patch.object(control, "_download_telegram_file", return_value=data):
+                    with mock.patch.object(control, "send_telegram") as send:
+                        control.handle_update(state, update, dispatch)
+            message = send.call_args.args[0]
+            self.assertIn("توزيع الحوار", message)
+            self.assertIn("تنبيه توازن غير حاجب", message)
+            self.assertNotIn("حدود الحوار الجديدة غير مفعّلة", message)
+            self.assertFalse(dispatch.exists())
 
     def test_corrupt_zip_missing_json_images_and_bad_json_are_rejected(self):
         for data in (b"not a zip", archive_bytes(missing="assets/scene_02.png"),

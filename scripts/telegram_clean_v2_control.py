@@ -2090,12 +2090,24 @@ def render_owner_pack_confirmation(request: dict[str, Any]) -> str:
             and doc.get("visual_style") in {"color_cinematic", "bw_cinematic"}
         )
         derivative = (f"{1 + len(doc.get('extra_derivatives') or [])} شورتات مشتقة محددة في الحزمة" if doc.get("extra_derivatives") else "مقطع مرشّح محدد في الحزمة") if doc.get("derivative") else "محاولة اختيار مقطع موجود؛ التخطي عند عدم صلاحيته"
+        dialogue_report = pack.get("dialogue_report") or {}
+        balance_lines = []
+        if dialogue_report:
+            shares = dialogue_report.get("shares") or {}
+            balance_lines.append(
+                f"توزيع الحوار: A {shares.get('A', 0) * 100:.1f}% — B {shares.get('B', 0) * 100:.1f}%."
+            )
+            if dialogue_report.get("warnings"):
+                balance_lines.append("⚠️ تنبيه توازن غير حاجب: نسبة أحد الطرفين خارج 30–60%.")
+            if dialogue_report.get("legacy_contract"):
+                balance_lines.append("ℹ️ حزمة قديمة: حدود الحوار الجديدة غير مفعّلة؛ أضف dialogue_contract_version: 1 للحزم الجديدة.")
         return "\n".join([
             "✅ استلمت حزمة ZIP الجاهزة", f"العنوان: {doc['title']}",
             f"النوع: {doc['format']} — القالب: {doc['template']}",
             (f"النص: {words} كلمة — فيديو ستوك حقيقي واحد يغطي النص كاملًا."
              if cinematic else f"النص: {words} كلمة — الصور: {len(doc['scenes'])} مشهدًا بترتيب معتمد."),
             "الحزمة معلّمة بمراجعة Claude؛ التأكيد التالي هو اعتمادك أنت.",
+            *balance_lines,
             ("السينمائي: بلا صلاة أو انترو أو أوترو أو اشتراك أو موسيقى؛ ينتهي مع آخر كلمة."
              if cinematic else "النص والصور والأصوات ثابتة. تُضاف هوية النوع الحالية والصلاة فقط."),
             *( [f"الشورت المشتق: {derivative}. فشله لا يمنع تسليم الفيديو الأساسي."] if doc['format'] != 'short' else [] ),

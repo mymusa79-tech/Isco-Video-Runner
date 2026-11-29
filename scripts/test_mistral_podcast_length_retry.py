@@ -79,7 +79,7 @@ class MistralPodcastLengthRetryTests(unittest.TestCase):
             _mistral_podcast_length_validator_retry_prompt(
                 "BASE",
                 RuntimeError(
-                    "podcast_listener_proxy_question_too_long words=23 maximum=20"
+                    "podcast_listener_proxy_A_turn_too_long words=53 maximum=45"
                 ),
             )
         )

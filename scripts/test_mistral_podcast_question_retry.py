@@ -15,14 +15,14 @@ def _router(calls):
 
 
 class MistralPodcastQuestionRetryTests(unittest.TestCase):
-    def test_small_question_overrun_retried_once_without_relaxing_limit(self):
+    def test_small_A_turn_overrun_retried_once_under_45_word_contract(self):
         calls = []
         router = _router(calls)
 
         def validator(candidate):
             if candidate["n"] == 1:
                 raise RuntimeError(
-                    "podcast_listener_proxy_question_too_long words=23 maximum=20"
+                    "podcast_listener_proxy_A_turn_too_long words=53 maximum=45"
                 )
             return {"ok": True}
 
@@ -35,9 +35,9 @@ class MistralPodcastQuestionRetryTests(unittest.TestCase):
 
         self.assertEqual(out, {"ok": True})
         self.assertEqual(len(calls), 2)
-        self.assertIn("MISTRAL_PODCAST_QUESTION_VALIDATOR_RETRY", calls[1])
-        self.assertIn("hard rescue maximum 20", calls[1])
-        self.assertIn("12-18 words", calls[1])
+        self.assertIn("MISTRAL_PODCAST_TURN_VALIDATOR_RETRY", calls[1])
+        self.assertIn("owner-approved maximum is 45", calls[1])
+        self.assertIn("at or below 45 words", calls[1])
         self.assertTrue(
             any(
                 event["reason"] == "mistral_podcast_question_validator_retry"
@@ -56,7 +56,7 @@ class MistralPodcastQuestionRetryTests(unittest.TestCase):
                 max_tokens=18000,
                 validator=lambda _candidate: (_ for _ in ()).throw(
                     RuntimeError(
-                        "podcast_listener_proxy_question_too_long words=23 maximum=20"
+                        "podcast_listener_proxy_A_turn_too_long words=53 maximum=45"
                     )
                 ),
             )
@@ -68,21 +68,21 @@ class MistralPodcastQuestionRetryTests(unittest.TestCase):
             _mistral_podcast_question_validator_retry_prompt(
                 "BASE",
                 RuntimeError(
-                    "podcast_listener_proxy_question_too_long words=35 maximum=20"
+                    "podcast_listener_proxy_A_turn_too_long words=54 maximum=45"
                 ),
             )
         )
         self.assertIsNone(
             _mistral_podcast_question_validator_retry_prompt(
                 "BASE",
-                RuntimeError("podcast_listener_proxy_questioner_dominates_episode"),
+                RuntimeError("speaker_A_share_outside_30_60_percent"),
             )
         )
         self.assertIsNone(
             _mistral_podcast_question_validator_retry_prompt(
                 "BASE",
                 ValueError(
-                    "podcast_listener_proxy_question_too_long words=23 maximum=20"
+                    "podcast_listener_proxy_A_turn_too_long words=53 maximum=45"
                 ),
             )
         )

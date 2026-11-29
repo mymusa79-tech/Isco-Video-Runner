@@ -27,6 +27,7 @@ from .identity_sequence import (
     identity_timing_profile,
     assert_spoken_identity,
     inject_spoken_identity,
+    _podcast_opening_hook,
 )
 from .contracts import (
     LONGFORM_NARRATIVE_FORMATS,
@@ -279,12 +280,14 @@ _PODCAST_FIXED_PROFILE = {
         "خارج النص fixed listener-proxy dialogue: A speaks for the listener, asking the concrete question, doubt, "
         "or objection they are likely holding right now; B answers as the established channel voice. A is never a host, "
         "interviewer or guest introducer. No greetings, names, thanks, agreement filler, fake banter, or repeated acknowledgments. "
-        "Use A sparingly: one short natural question/challenge only when it unlocks the next layer; let B carry the substance. "
+        "A and B are equal participants in a natural exchange, not interviewer and lecturer. Let each speak when their experience, "
+        "objection, insight, or changed understanding genuinely advances the conversation; do not impose a fixed percentage or make "
+        "A ask a sequence of short questions. Every turn must add a new fact, feeling, example, objection, or development. "
+        "Each A or B turn is at most 45 Arabic words. At most three B turns in the entire episode may be 46-65 words; no turn may exceed 65. "
         "Let the episode usually unfold through 6-8 distinct reasoning beats inside the existing locked sections: deepen the same "
         "central question through a mechanism, concrete example, listener doubt/objection, useful distinction, consequence, and earned "
         "resolution as naturally relevant. These are thinking beats, not extra schema fields or forced alternation. "
-        "Every single A turn, including the opening question, MUST be 18 Arabic words or fewer - count it before writing B's answer. "
-        "The FIRST B answer must enter the central mechanism or claim immediately after the branded intro/prayer break: "
+        "A opens with one charged, self-contained question or observation. B's short bridge (4-12 words) is spoken under the 2.5-second identity card, then the prayer follows; B's first substantive answer after prayer responds directly and carries the first real insight. "
         "no greeting, no channel definition, no rephrasing A's question, and no generic warm-up sentence. "
         "Questions must sound like something a real listener would ask, not prompts written to feed an answer. "
         "After an answer, A can voice only the next genuine uncertainty or objection created by THAT answer, "
@@ -856,21 +859,21 @@ def _synthesize_sectioned_voice_pass(
             hook_text = section_text[:prayer_pos].strip()
 
             if fmt == "podcast":
-                # Owner order (27 Oct 2026), both podcasts: A asks, B's first reply lands,
-                # the branded intro plays, the prayer follows, then the dialogue continues.
-                # The hook voice unit is therefore the whole opening exchange (A turn + B's
-                # first turn); the intro silence is attached after it. The visual intro
-                # already says "بودكاست من نداء اليقظة", so no spoken brand sentence.
                 after_prayer = _reattach_dialogue_speaker_label(
                     hook_text,
                     section_text[prayer_pos + len(PRAYER_SENTENCE):].strip(),
                 )
-                voice_units.extend(
-                    [
-                        ("hook", hook_text),
-                        ("prayer", PRAYER_SENTENCE),
-                    ]
-                )
+                if str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa":
+                    # Outside the Text: A hook -> intro -> B bridge -> prayer -> B answer.
+                    podcast_hook = _podcast_opening_hook(hook_text, template="dialogue_qa")
+                    bridge_text = hook_text[len(podcast_hook):].strip()
+                    voice_units.append(("hook", podcast_hook))
+                    if bridge_text:
+                        voice_units.append(("intro_bridge", bridge_text))
+                else:
+                    # Preserve the legacy/Ala Mahl opening exchange and its voice unit.
+                    voice_units.append(("hook", hook_text))
+                voice_units.append(("prayer", PRAYER_SENTENCE))
                 if after_prayer:
                     voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
             elif fmt == "short":
@@ -973,7 +976,14 @@ def _synthesize_sectioned_voice_pass(
         roles = [role for role, text in voice_units if text]
         from .production_package import spoken_text
         original_units_match = " ".join(" ".join(chunks).split()) == " ".join(section_text.split())
-        if not original_units_match and not ((ready_doc.get("derivative") or ready_doc.get("extra_derivatives")) and spoken_text(" ".join(chunks)) == spoken_text(section_text)):
+        spoken_units_match = spoken_text(" ".join(chunks)) == spoken_text(section_text)
+        dialogue_qa = fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa"
+        if dialogue_qa:
+            # The B label is intentionally split across pre/post-prayer voice units,
+            # while the authored narration remains one alternating B turn.
+            if not spoken_units_match:
+                raise RuntimeError(f"Timeline First voice-unit split changed narration: section={section_id}")
+        elif not original_units_match and not ((ready_doc.get("derivative") or ready_doc.get("extra_derivatives")) and spoken_units_match):
             raise RuntimeError(f"Timeline First voice-unit split changed narration: section={section_id}")
         if not chunks:
             raise RuntimeError(
@@ -1148,7 +1158,7 @@ def _synthesize_sectioned_voice_pass(
             )
 
             if fmt in IDENTITY_TIMELINE_FORMATS and index == 1 and role == "hook":
-                timing = identity_timing_profile(fmt)
+                timing = identity_timing_profile(fmt, template=str(ready_doc.get("template") or ("dialogue_qa" if fmt == "podcast" else "")))
                 post_hook_path = chunk_path.parent / "post-hook-silence.wav"
                 _write_silence_like(
                     chunk_path,
@@ -1167,8 +1177,7 @@ def _synthesize_sectioned_voice_pass(
                         "role": "post_hook_silence",
                     }
                 )
-                if fmt == "podcast":
-                    # Podcast V8 retains its dedicated intro; Film skips it entirely.
+                if fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") != "dialogue_qa":
                     intro_path = chunk_path.parent / "intro-silence.wav"
                     _write_silence_like(chunk_path, intro_path, timing["intro_silence_seconds"])
                     chunk_paths.append(intro_path)
@@ -1178,12 +1187,13 @@ def _synthesize_sectioned_voice_pass(
                         "chars": 0, "provider": "deterministic_silence",
                         "charon_attempts": 0, "fallback_used": False, "role": "intro_silence",
                     })
+
             elif (
                 fmt in IDENTITY_TIMELINE_FORMATS
                 and index == 1
                 and role == "prayer"
             ):
-                timing = identity_timing_profile(fmt)
+                timing = identity_timing_profile(fmt, template=str(ready_doc.get("template") or ("dialogue_qa" if fmt == "podcast" else "")))
                 pause_path = chunk_path.parent / "post-prayer-silence.wav"
                 _write_silence_like(
                     chunk_path,
@@ -1229,7 +1239,7 @@ def _synthesize_sectioned_voice_pass(
 
         if fmt in IDENTITY_TIMELINE_FORMATS and index == len(sections) and not cinematic_monoclip:
             # No Monoclip end card, tail silence, or cloned end frame.
-            timing = identity_timing_profile(fmt, template=str(ready_doc.get("template") or ""))
+            timing = identity_timing_profile(fmt, template=str(ready_doc.get("template") or ("dialogue_qa" if fmt == "podcast" else "")))
             silence_reference = chunk_paths[-1]
             final_silence = silence_reference.parent / "final-silence.wav"
             _write_silence_like(
@@ -5246,11 +5256,11 @@ def _locked_short_payoff_answer(visual_story: Mapping[str, Any] | None) -> str:
 
 _PODCAST_DIALOGUE_TURN_RE = re.compile(r"(?<!\S)([AB]):\s+")
 
-PODCAST_LISTENER_PROXY_QUESTION_MAX_WORDS = 18
-# Emergency acceptance headroom only, mirroring SHORT_HOOK_RESCUE_MAX_WORDS (PR #955).
-# normalize_podcast_listener_proxy_script always attempts a conservative local trim
-# back to PODCAST_LISTENER_PROXY_QUESTION_MAX_WORDS first (Run #26).
-PODCAST_LISTENER_PROXY_QUESTION_RESCUE_MAX_WORDS = 20
+PODCAST_LISTENER_PROXY_QUESTION_MAX_WORDS = 45
+# Legacy constant name retained for imports; the owner-approved turn ceiling is now 45.
+PODCAST_LISTENER_PROXY_QUESTION_RESCUE_MAX_WORDS = 45
+PODCAST_LISTENER_PROXY_B_EXTENDED_MAX_WORDS = 65
+PODCAST_LISTENER_PROXY_MAX_EXTENDED_B_TURNS = 3
 # Cheap local estimate only: it prevents a structurally valid podcast from reaching
 # TTS when it is really a Short-sized script. The 8-minute value is a floor, not a
 # writing target; the Writer still aims for a naturally complete 10-20 minute episode.
@@ -5285,9 +5295,9 @@ def _tts_usage_from_report(report_path: Path, *, wire_attempts: int) -> dict[str
 
 
 def _podcast_listener_proxy_turns(narration: object) -> list[tuple[str, str]]:
-    source = " ".join(str(narration or "").split()).strip()
+    source = str(narration or "")
     for fixed in (PRAYER_SENTENCE, PODCAST_CHANNEL_DEFINITION):
-        source = " ".join(source.replace(fixed, " ").split()).strip()
+        source = source.replace(fixed, " ")
     matches = list(_PODCAST_DIALOGUE_TURN_RE.finditer(source))
     if not matches:
         return []
@@ -5297,9 +5307,12 @@ def _podcast_listener_proxy_turns(narration: object) -> list[tuple[str, str]]:
     for index, match in enumerate(matches):
         start = match.end()
         end = matches[index + 1].start() if index + 1 < len(matches) else len(source)
-        spoken = source[start:end].strip()
-        if not spoken:
+        raw_spoken = source[start:end].strip()
+        if not raw_spoken:
             raise RuntimeError("podcast_listener_proxy_empty_turn")
+        if "\n\n" in raw_spoken:
+            raise RuntimeError("podcast_listener_proxy_mult_paragraph_turn")
+        spoken = " ".join(raw_spoken.split())
         turns.append((match.group(1), spoken))
     return turns
 
@@ -5350,7 +5363,9 @@ def normalize_podcast_listener_proxy_script(script: dict[str, Any]) -> dict[str,
     return {"question_trimmed": question_trimmed}
 
 
-def _validate_podcast_listener_proxy_script(script: Mapping[str, Any]) -> dict[str, Any]:
+def _validate_podcast_listener_proxy_script(
+    script: Mapping[str, Any], *, enforce_turn_limits: bool = True
+) -> dict[str, Any]:
     sections = script.get("sections")
     if not isinstance(sections, list) or not sections:
         raise RuntimeError("podcast_listener_proxy_requires_sections")
@@ -5379,21 +5394,30 @@ def _validate_podcast_listener_proxy_script(script: Mapping[str, Any]) -> dict[s
     a_words = 0
     b_words = 0
     a_turns = 0
+    extended_b_turns = 0
     for speaker, spoken in all_turns:
         words = len(spoken.split())
         if speaker == "A":
             a_turns += 1
             a_words += words
-            if words > PODCAST_LISTENER_PROXY_QUESTION_RESCUE_MAX_WORDS:
-                raise RuntimeError(
-                    "podcast_listener_proxy_question_too_long "
-                    f"words={words} maximum={PODCAST_LISTENER_PROXY_QUESTION_RESCUE_MAX_WORDS}"
-                )
+            if enforce_turn_limits and words > 45:
+                raise RuntimeError(f"podcast_listener_proxy_A_turn_too_long words={words} maximum=45")
         else:
             b_words += words
+            if enforce_turn_limits and words > PODCAST_LISTENER_PROXY_B_EXTENDED_MAX_WORDS:
+                raise RuntimeError(f"podcast_listener_proxy_B_turn_too_long words={words} maximum=65")
+            if enforce_turn_limits and words > 45:
+                extended_b_turns += 1
+                if extended_b_turns > PODCAST_LISTENER_PROXY_MAX_EXTENDED_B_TURNS:
+                    raise RuntimeError("podcast_listener_proxy_too_many_extended_B_turns maximum=3")
     total = a_words + b_words
-    if total and a_words / total > 0.35:
-        raise RuntimeError("podcast_listener_proxy_questioner_dominates_episode")
+    a_share = a_words / max(1, total)
+    b_share = b_words / max(1, total)
+    warnings = []
+    if a_share < 0.30 or a_share > 0.60:
+        warnings.append("speaker_A_share_outside_30_60_percent")
+    if b_share < 0.30 or b_share > 0.60:
+        warnings.append("speaker_B_share_outside_30_60_percent")
 
     return {
         "status": "pass",
@@ -5402,7 +5426,10 @@ def _validate_podcast_listener_proxy_script(script: Mapping[str, Any]) -> dict[s
         "questioner_turns": a_turns,
         "questioner_words": a_words,
         "answer_words": b_words,
-        "questioner_share": round(a_words / max(1, total), 4),
+        "questioner_share": round(a_share, 4),
+        "answer_share": round(b_share, 4),
+        "extended_B_turns": extended_b_turns,
+        "warnings": warnings,
         "voices": {"A": "Orus", "B": "Charon"},
     }
 
@@ -5780,7 +5807,8 @@ def _run_audio_mastering_stage(
         [
             "listener_A_question",
             "post_hook_silence_on_story_frame",
-            "v8_intro_with_signature_sfx",
+            "v8_intro_overlay_on_B_bridge",
+            "listener_B_bridge_before_prayer",
             "prayer_sentence_with_fully_opaque_visual",
             "post_prayer_silence",
             "listener_B_answer_starts_in_topic",
@@ -6727,8 +6755,8 @@ def _script_prompt(
             "Write the actual narration in this shape; do not merely preserve the label in metadata. "
             + (
                 "For podcast dialogue_qa, keep explicit A:/B: labels only at speaker turns so runtime can map "
-                "voices. Every single A turn in the whole episode, not just the opening question, has a hard "
-                "maximum of 18 Arabic words - count each one before returning JSON."
+                "voices. Every A and ordinary B turn is at most 45 words; at most three B turns may be 46-65 words, "
+                "and no turn may exceed 65. Do not impose a fixed A/B percentage; preserve natural alternation and end on B."
                 if fmt == "podcast"
                 else "For dialogue_qa, keep explicit A:/B: labels only at speaker turns so runtime can map voices, and keep A concise."
             )
@@ -6761,9 +6789,9 @@ def _script_prompt(
         "the specific tension. Do not optimize any sentence for a target duration."
         if fmt == "short"
         else (
-            "For podcast, the complete first spoken A question (the hook) has a hard maximum of 18 Arabic words - "
-            "the same cap the validator enforces on every A turn in the episode; count it before returning JSON. "
-            "Specific to this episode, one concrete tension, no stacked clauses, land it in one breath."
+            "For podcast dialogue_qa, the complete first spoken A hook may be a natural, self-contained question or observation "
+            "up to 45 words. Do not force it into a short question; establish one concrete tension and let B answer it after the "
+            "brief identity/prayer sequence."
             if fmt == "podcast"
             else (
                 "For film, keep the complete first spoken hook sentence concise enough to land in one breath: "
@@ -6907,12 +6935,12 @@ PODCAST_MIN_ESTIMATED_WORDS = int(PODCAST_MIN_ESTIMATED_SECONDS * PODCAST_ESTIMA
 # 8-minute floor expressed in words; the range is the 10-20 minute
 # editorial range. Neither is a padding target.
 PODCAST_BRIDGE_GUIDANCE = (
-    "BRIDGE INTO THE PRAYER: right after the listener's hook question (turn A), Charon's first turn is one short natural "
+    "BRIDGE INTO THE PRAYER: after A's hook, Charon's first short bridge is spoken under the 2.5s visual identity card "
     "sentence of about 4-12 words that acknowledges THIS episode's question and says the answer comes after a brief pause "
     "(in the spirit of: I will answer you, but first). Word it freshly for this topic and tone; never reuse a stock phrase "
     "across episodes, never ask a question in it, and never start the actual answer inside it. Write it as `B: <bridge>.` and "
     f"then put the exact token {PODCAST_PRAYER_MARKER} once, on its own, directly after it. Do NOT write the prayer or any "
-    "religious wording yourself; the host replaces the token. The real answer then starts in a new `B:` turn right after the token."
+    "religious wording yourself; the host replaces the token. After the prayer, continue the SAME B turn with the substantive answer; do not repeat the `B:` label."
 )
 PODCAST_EDITORIAL_MIN_MINUTES = 10
 PODCAST_EDITORIAL_MAX_MINUTES = 20
@@ -7120,7 +7148,7 @@ def _strip_exact_host_phrase(text: str, phrase: str) -> str:
 
 def _apply_brand_signature(
     sections: list[dict[str, Any]], fmt: str, opener: str, closer: str,
-    *, prayer_enabled: bool = True,
+    *, prayer_enabled: bool = True, template: str = "",
 ) -> None:
     inject_spoken_identity(
         sections,
@@ -7128,6 +7156,7 @@ def _apply_brand_signature(
         opener=opener,
         closer=closer,
         prayer_enabled=prayer_enabled,
+        template=template,
     )
 
 
@@ -7866,6 +7895,7 @@ class CleanV2Pipeline:
                 _apply_brand_signature(
                     script["sections"], fmt, identity["opener"], identity["closer"],
                     prayer_enabled=not _monoclip,
+                    template=str(_ready_document(output_dir).get("template") or ("dialogue_qa" if fmt == "podcast" else "")),
                 )
                 from clean_v2.contextual_cta import bind_contextual_cta_to_script
 
