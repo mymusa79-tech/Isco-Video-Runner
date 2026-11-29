@@ -33,7 +33,7 @@ QUESTIONS = [
 ]
 
 
-def dialogue(pairs: int = 14, answer_words: int = 40) -> str:
+def dialogue(pairs: int = 14, answer_words: int = 35) -> str:
     out = []
     for index in range(pairs):
         answer = f"هذه إجابة رقم {index} مفصلة بما يكفي. " + " ".join(["كلمة"] * answer_words) + "."
