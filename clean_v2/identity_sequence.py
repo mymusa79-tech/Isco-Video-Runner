@@ -579,10 +579,11 @@ def inject_spoken_identity(
     closer: str = "",
     prayer_enabled: bool = True,
 ) -> None:
-    """Keep the approved spoken order: hook -> prayer -> channel definition -> topic.
+    """Insert host-owned identity without breaking the approved format-specific order.
 
-    Visual identity is timed later from measured voice-unit boundaries inside Timeline First;
-    nothing is appended after the final render or allowed to extend narration duration.
+    Podcast: A hook -> brief visual identity card -> prayer -> B's first answer -> dialogue.
+    Film/Short retain their existing hook -> prayer/channel-definition -> topic contracts.
+    Visual identity is timed from measured voice-unit boundaries inside Timeline First.
     """
     if fmt not in {"short", "film", "podcast"} or not sections:
         return
