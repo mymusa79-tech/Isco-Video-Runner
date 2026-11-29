@@ -69,10 +69,11 @@ _TIMING_PROFILES = {
     },
     "podcast": {
         # Outside the Text has its own deliberate podcast rhythm:
-        # listener A asks -> breath -> 6s branded intro -> prayer -> breath ->
-        # Charon answers directly in the topic. Body music starts with that answer.
-        "post_hook_silence_seconds": 0.75,
-        "intro_silence_seconds": 6.00,
+        # Owner retention decision (29 Nov 2026): the live A/B hook comes first,
+        # then a brief 2.5s visual identity card, prayer, and the continuing dialogue.
+        # Keep the identity beat short; do not front-load the episode with branding.
+        "post_hook_silence_seconds": 0.25,
+        "intro_silence_seconds": 2.50,
         "post_prayer_silence_seconds": 0.65,
         # Kept in the shared profile schema but intentionally unused for podcast:
         # there is no extra spoken channel-definition beat after the prayer.
@@ -380,7 +381,7 @@ def _ensure_podcast_v8_assets(runtime_dir: Path) -> tuple[Path, Path]:
     _build_podcast_v8_card(logo=logo, kind="intro").convert("RGB").save(intro_card, quality=95)
     _build_podcast_v8_card(logo=logo, kind="outro").convert("RGB").save(outro_card, quality=95)
     try:
-        _render_podcast_v8_asset(card=intro_card, destination=intro, duration=6.00, kind="intro")
+        _render_podcast_v8_asset(card=intro_card, destination=intro, duration=2.50, kind="intro")
         _render_podcast_v8_asset(card=outro_card, destination=outro, duration=6.50, kind="outro")
     finally:
         logo_path.unlink(missing_ok=True)
