@@ -83,7 +83,7 @@ class ParseTests(unittest.TestCase):
             owner_podcast.parse_podcast_message(long_questions)
 
     def test_multi_paragraph_turn_is_rejected(self) -> None:
-        malformed = MESSAGE.replace("A: لماذا نشعر", "A: فقرة أولى.\\n\\nفقرة ثانية. A: لماذا نشعر", 1)
+        malformed = MESSAGE.replace("A: لماذا نشعر", "A: فقرة أولى.\n\nفقرة ثانية. A: لماذا نشعر", 1)
         with self.assertRaisesRegex(owner_pack.OwnerPackError, "فقرات متعددة"):
             owner_podcast.parse_podcast_message(malformed)
 
