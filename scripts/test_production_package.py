@@ -112,7 +112,7 @@ class ImportTests(unittest.TestCase):
             package._stock(dup, "short", "micro_story")
 
     def test_podcast_import_report_warns_on_speaker_share_without_blocking(self):
-        doc = {"format": "podcast", "script": {"sections": [
+        doc = {"format": "podcast", "template": "dialogue_qa", "script": {"sections": [
             {"turns": [{"speaker": "A", "text": " ".join(["سؤال"] * 40) + "؟"},
                        {"speaker": "B", "text": " ".join(["جواب"] * 20) + "."}]}
         ]}}
