@@ -74,7 +74,7 @@ def parse_podcast_message(text: str) -> dict[str, Any]:
     for position, match in enumerate(marks):
         end = marks[position + 1].start() if position + 1 < len(marks) else len(body)
         raw_value = body[match.end():end]
-        if match.group("label") in ("A", "B") and "\\n\\n" in raw_value.strip():
+        if match.group("label") in ("A", "B") and "\n\n" in raw_value.strip():
             raise OwnerPackError("لا يُسمح بتقسيم المداخلة الواحدة إلى فقرات متعددة.")
         value = " ".join(raw_value.split())
         label = match.group("label")
