@@ -35,7 +35,7 @@ class MistralPodcastQuestionRetryTests(unittest.TestCase):
 
         self.assertEqual(out, {"ok": True})
         self.assertEqual(len(calls), 2)
-        self.assertIn("MISTRAL_PODCAST_QUESTION_VALIDATOR_RETRY", calls[1])
+        self.assertIn("MISTRAL_PODCAST_TURN_VALIDATOR_RETRY", calls[1])
         self.assertIn("owner-approved maximum is 45", calls[1])
         self.assertIn("at or below 45 words", calls[1])
         self.assertTrue(
