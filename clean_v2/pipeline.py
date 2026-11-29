@@ -6746,8 +6746,8 @@ def _script_prompt(
             "Write the actual narration in this shape; do not merely preserve the label in metadata. "
             + (
                 "For podcast dialogue_qa, keep explicit A:/B: labels only at speaker turns so runtime can map "
-                "voices. Every single A turn in the whole episode, not just the opening question, has a hard "
-                "maximum of 18 Arabic words - count each one before returning JSON."
+                "voices. Every A and ordinary B turn is at most 45 words; at most three B turns may be 46-65 words, "
+                "and no turn may exceed 65. Do not impose a fixed A/B percentage; preserve natural alternation and end on B."
                 if fmt == "podcast"
                 else "For dialogue_qa, keep explicit A:/B: labels only at speaker turns so runtime can map voices, and keep A concise."
             )
@@ -6780,9 +6780,9 @@ def _script_prompt(
         "the specific tension. Do not optimize any sentence for a target duration."
         if fmt == "short"
         else (
-            "For podcast, the complete first spoken A question (the hook) has a hard maximum of 18 Arabic words - "
-            "the same cap the validator enforces on every A turn in the episode; count it before returning JSON. "
-            "Specific to this episode, one concrete tension, no stacked clauses, land it in one breath."
+            "For podcast dialogue_qa, the complete first spoken A hook may be a natural, self-contained question or observation "
+            "up to 45 words. Do not force it into a short question; establish one concrete tension and let B answer it after the "
+            "brief identity/prayer sequence."
             if fmt == "podcast"
             else (
                 "For film, keep the complete first spoken hook sentence concise enough to land in one breath: "
