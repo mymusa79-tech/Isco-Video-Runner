@@ -175,13 +175,54 @@ def _selection(context: Mapping[str, Any], doc: Mapping[str, Any]) -> tuple[dict
             position = approved.index(start)
             if position and approved[:position].rstrip()[-1] not in ".!؟!":
                 return None, "candidate_starts_inside_a_sentence"
-        starts = [i for i, u in enumerate(rows) if u["text"] and spoken_text(u["text"]).startswith(start)]
-        ends = [i for i, u in enumerate(rows) if u["text"] and spoken_text(u["text"]).endswith(end)]
-        if len(starts) != 1 or len(ends) != 1 or starts[0] > ends[0]:
+        # A complete approved turn may span several measured TTS chunks. Align
+        # against the concatenated text of contiguous topic units, then require
+        # both requested boundaries to coincide with actual audio-unit edges.
+        groups: list[list[tuple[int, str, int, int]]] = []
+        current: list[tuple[int, str, int, int]] = []
+        current_section = None
+        for index, unit in enumerate(rows):
+            section_id = str(unit.get("section_id") or "")
+            role = str(unit.get("role") or "")
+            part = spoken_text(str(unit.get("text") or ""))
+            if not part or role not in CAPTION_ROLES:
+                if current:
+                    groups.append(current)
+                    current = []
+                current_section = None
+                continue
+            if current and section_id != current_section:
+                groups.append(current)
+                current = []
+            current_section = section_id
+            current.append((index, part, 0, 0))
+        if current:
+            groups.append(current)
+
+        aligned: list[tuple[int, int]] = []
+        for group in groups:
+            pieces: list[str] = []
+            offsets: list[tuple[int, int, int]] = []
+            cursor = 0
+            for index, part, _, _ in group:
+                if pieces:
+                    cursor += 1
+                left = cursor
+                pieces.append(part)
+                cursor += len(part)
+                offsets.append((index, left, cursor))
+            combined = " ".join(pieces)
+            start_positions = [m.start() for m in re.finditer(re.escape(start), combined)]
+            end_positions = [m.end() for m in re.finditer(re.escape(end), combined)]
+            if len(start_positions) != 1 or len(end_positions) != 1:
+                continue
+            first = next((index for index, left, _ in offsets if left == start_positions[0]), None)
+            last = next((index for index, _, right in offsets if right == end_positions[0]), None)
+            if first is not None and last is not None and first <= last:
+                aligned.append((first, last))
+        if len(aligned) != 1:
             return None, "candidate_not_uniquely_aligned_to_saved_audio_units"
-        selected = rows[starts[0]:ends[0] + 1]
-        if any(u["role"] not in CAPTION_ROLES for u in selected):
-            return None, "candidate_crosses_identity_or_silence"
+        selected = rows[aligned[0][0]:aligned[0][1] + 1]
     else:
         def complete_sentence_unit(unit):
             text = spoken_text(unit["text"])
