@@ -230,6 +230,12 @@ class BridgeVoiceUnitTests(unittest.TestCase):
                 _synthesize_sectioned_voice(
                     synth, sections, Path(tmp) / "n.wav", fmt="podcast", require_charon_only=True
                 )
+            voice = json.loads((Path(tmp) / "voice-sections.json").read_text())
+            roles = [chunk["role"] for section in voice["sections"] for chunk in section["chunks"]]
+            self.assertIn("intro_bridge", roles)
+            self.assertNotIn("intro_silence", roles)
+            self.assertLess(roles.index("hook"), roles.index("intro_bridge"))
+            self.assertLess(roles.index("intro_bridge"), roles.index("prayer"))
         opening = next(c for c in calls if "لماذا نؤجل" in c)
         bridge = next(c for c in calls if PODCAST_FALLBACK_BRIDGE in c)
         prayer = next(c for c in calls if PRAYER_SENTENCE in c)
