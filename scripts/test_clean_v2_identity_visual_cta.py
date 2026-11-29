@@ -170,9 +170,10 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
         self.assertEqual(first.count(PRAYER_SENTENCE), 1)
         self.assertEqual(first.count(PODCAST_CHANNEL_DEFINITION), 0)
         # Owner order (29 Nov 2026): A hook -> identity overlay + B bridge -> prayer -> B answer.
-        self.assertLess(first.index("A: لماذا أعرف ما أريد"), first.index("B: لأن وضوح الهدف لا يلغي احتكاك البداية."))
-        self.assertLess(first.index("B: لأن وضوح الهدف لا يلغي احتكاك البداية."), first.index(PRAYER_SENTENCE))
-        self.assertIn("B: هنا يبدأ الفرق", sections[1]["narration"])
+        self.assertLess(first.index("A: لماذا أعرف ما أريد"), first.index("سأجيبك على هذا"))
+        self.assertLess(first.index("سأجيبك على هذا"), first.index(PRAYER_SENTENCE))
+        self.assertLess(first.index(PRAYER_SENTENCE), first.index("لأن وضوح الهدف لا يلغي احتكاك البداية"))
+        self.assertTrue(sections[1]["narration"].startswith("B: هنا يبدأ الفرق"))
         assert_spoken_identity(sections, fmt="podcast", opener="ignored dynamic opener")
 
         timing = identity_timing_profile("podcast")
