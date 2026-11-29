@@ -136,7 +136,7 @@ class ImportTests(unittest.TestCase):
 
     def test_podcast_import_rejects_multi_paragraph_turn(self):
         doc = manifest("podcast")
-        doc["script"]["sections"][0]["turns"][1]["text"] = "فقرة أولى.\\n\\nفقرة ثانية."
+        doc["script"]["sections"][0]["turns"][1]["text"] = "فقرة أولى.\n\nفقرة ثانية."
         with self.assertRaisesRegex(owner_pack.OwnerPackError, "فقرات متعددة"):
             package.validate_manifest(doc)
 
