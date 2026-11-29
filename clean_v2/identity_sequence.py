@@ -581,7 +581,8 @@ def inject_spoken_identity(
 ) -> None:
     """Insert host-owned identity without breaking the approved format-specific order.
 
-    Podcast: A hook -> brief visual identity card -> B's short bridge -> prayer -> B's first answer.
+    Outside the Text dialogue_qa: A hook -> identity card -> B bridge -> prayer -> B answer.
+    Legacy/Ala Mahl podcast retains its A/B opening exchange before the prayer.
     Film/Short retain their existing hook -> prayer/channel-definition -> topic contracts.
     Visual identity is timed from measured voice-unit boundaries inside Timeline First.
     """
