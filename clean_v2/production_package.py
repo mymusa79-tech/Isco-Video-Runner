@@ -627,6 +627,24 @@ def inspect_archive(data: bytes) -> dict[str, Any]:
         raise OwnerPackError("ZIP أو JSON أو إحدى الصور تالف أو غير قابل للقراءة.") from exc
 
 
+
+def podcast_dialogue_import_report(doc: Mapping[str, Any]) -> dict[str, Any]:
+    """Non-blocking speaker-balance diagnostics shown during ZIP import."""
+    if doc.get("format") != "podcast":
+        return {}
+    turns: list[tuple[str, str]] = []
+    for section in doc["script"]["sections"]:
+        turns.extend((turn["speaker"], turn["text"]) for turn in section["turns"])
+    counts = {speaker: sum(len(text.split()) for role, text in turns if role == speaker) for speaker in ("A", "B")}
+    total = max(1, counts["A"] + counts["B"])
+    shares = {speaker: round(counts[speaker] / total, 4) for speaker in ("A", "B")}
+    warnings = [
+        f"speaker_{speaker}_share_outside_30_60_percent"
+        for speaker in ("A", "B") if shares[speaker] < 0.30 or shares[speaker] > 0.60
+    ]
+    return {"word_counts": counts, "shares": shares, "warnings": warnings}
+
+
 def import_message(message: Mapping[str, Any], download) -> dict[str, Any]:
     document = message["document"]
     if int(document.get("file_size") or 0) > MAX_ZIP_BYTES:
@@ -634,6 +652,7 @@ def import_message(message: Mapping[str, Any], download) -> dict[str, Any]:
     inspected = inspect_archive(download(str(document["file_id"]), max_bytes=MAX_ZIP_BYTES))
     doc = inspected["manifest"]
     return {"schema_version": 1, "format": doc["format"], "title": doc["title"], "production": doc,
+            "dialogue_report": podcast_dialogue_import_report(doc),
             "zip_sha256": inspected["zip_sha256"], "asset_sha256": inspected["asset_sha256"]}
 
 
