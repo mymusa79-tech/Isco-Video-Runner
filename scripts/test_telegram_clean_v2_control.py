@@ -151,7 +151,7 @@ class TelegramCleanV2ControlTests(unittest.TestCase):
         questions = ["لماذا نشعر بالتعب رغم أننا لم نفعل شيئًا؟", "وما علاقة القرارات الصغيرة بذلك؟",
                      "كيف أعرف أني أعتمد على نفسي أكثر من اللازم؟", "وهل هذا خطأ دائمًا؟"]
         MESSAGE = "بودكاست جاهز\nعنوان: عبء الاعتماد على الذات\n" + "\n".join(
-            f"A: {questions[i % 4]}\nB: هذه إجابة رقم {i} مفصلة. " + " ".join(["كلمة"] * 60) + "."
+            f"A: {questions[i % 4]}\nB: هذه إجابة رقم {i} مفصلة. " + " ".join(["كلمة"] * 35) + "."
             for i in range(14)
         )
         head, tail = MESSAGE[: len(MESSAGE) // 2], MESSAGE[len(MESSAGE) // 2:]
