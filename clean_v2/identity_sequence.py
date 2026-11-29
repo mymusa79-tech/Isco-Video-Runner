@@ -70,10 +70,11 @@ _TIMING_PROFILES = {
     "podcast": {
         # Outside the Text has its own deliberate podcast rhythm:
         # Owner retention decision (29 Nov 2026): A's hook comes first,
-        # then a brief 2.5s visual identity card, B's short bridge, prayer, B's first answer, and dialogue.
-        # Keep the identity beat short; do not front-load the episode with branding.
+        # A hook -> B bridge spoken under a 2.5s identity overlay -> prayer -> B answer.
+        # The card overlays real speech; there is no silent intro gap.
         "post_hook_silence_seconds": 0.25,
-        "intro_silence_seconds": 2.50,
+        "intro_silence_seconds": 0.00,
+        "intro_duration_seconds": 2.50,
         "post_prayer_silence_seconds": 0.65,
         # Kept in the shared profile schema but intentionally unused for podcast:
         # there is no extra spoken channel-definition beat after the prayer.
