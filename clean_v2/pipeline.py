@@ -5355,7 +5355,9 @@ def normalize_podcast_listener_proxy_script(script: dict[str, Any]) -> dict[str,
     return {"question_trimmed": question_trimmed}
 
 
-def _validate_podcast_listener_proxy_script(script: Mapping[str, Any]) -> dict[str, Any]:
+def _validate_podcast_listener_proxy_script(
+    script: Mapping[str, Any], *, enforce_turn_limits: bool = True
+) -> dict[str, Any]:
     sections = script.get("sections")
     if not isinstance(sections, list) or not sections:
         raise RuntimeError("podcast_listener_proxy_requires_sections")
@@ -5390,13 +5392,13 @@ def _validate_podcast_listener_proxy_script(script: Mapping[str, Any]) -> dict[s
         if speaker == "A":
             a_turns += 1
             a_words += words
-            if words > 45:
+            if enforce_turn_limits and words > 45:
                 raise RuntimeError(f"podcast_listener_proxy_A_turn_too_long words={words} maximum=45")
         else:
             b_words += words
-            if words > PODCAST_LISTENER_PROXY_B_EXTENDED_MAX_WORDS:
+            if enforce_turn_limits and words > PODCAST_LISTENER_PROXY_B_EXTENDED_MAX_WORDS:
                 raise RuntimeError(f"podcast_listener_proxy_B_turn_too_long words={words} maximum=65")
-            if words > 45:
+            if enforce_turn_limits and words > 45:
                 extended_b_turns += 1
                 if extended_b_turns > PODCAST_LISTENER_PROXY_MAX_EXTENDED_B_TURNS:
                     raise RuntimeError("podcast_listener_proxy_too_many_extended_B_turns maximum=3")
