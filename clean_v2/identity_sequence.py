@@ -69,8 +69,8 @@ _TIMING_PROFILES = {
     },
     "podcast": {
         # Outside the Text has its own deliberate podcast rhythm:
-        # Owner retention decision (29 Nov 2026): the live A/B hook comes first,
-        # then a brief 2.5s visual identity card, prayer, and the continuing dialogue.
+        # Owner retention decision (29 Nov 2026): A's hook comes first,
+        # then a brief 2.5s visual identity card, prayer, B's first answer, and dialogue.
         # Keep the identity beat short; do not front-load the episode with branding.
         "post_hook_silence_seconds": 0.25,
         "intro_silence_seconds": 2.50,
