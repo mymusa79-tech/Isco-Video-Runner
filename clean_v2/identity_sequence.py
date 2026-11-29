@@ -571,6 +571,14 @@ def _podcast_marker_prayer_in_place(sections: list[dict[str, Any]]) -> bool:
     return placed
 
 
+def _merge_dialogue_qa_b_turn_after_prayer(text: str, template: str) -> str:
+    """Keep the bridge and post-prayer answer inside one alternating B turn."""
+    if template != "dialogue_qa":
+        return text
+    pattern = re.escape(PRAYER_SENTENCE) + r"\\s+B:\\s*"
+    return re.sub(pattern, f"{PRAYER_SENTENCE} ", str(text or ""), count=1)
+
+
 def inject_spoken_identity(
     sections: list[dict[str, Any]],
     *,
