@@ -348,7 +348,8 @@ def _identity_events(
         intro_duration = float(identity_timing_profile("podcast")["intro_duration_seconds"])
         events.append({
             "kind": "intro", "source": "measured_B_bridge_voice",
-            "start": intro_start, "end": intro_start + intro_duration,
+            "start": intro_start,
+            "end": min(intro_start + intro_duration, float(prayer["start"])),
         })
     events.extend(
         [
