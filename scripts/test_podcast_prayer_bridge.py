@@ -29,7 +29,7 @@ def _run(narration, extra=None):
 
 class BridgeInjectionTests(unittest.TestCase):
     def test_podcast_identity_intro_is_shortened_to_two_point_five_seconds(self):
-        timing = identity_timing_profile("podcast")
+        timing = identity_timing_profile("podcast", template="dialogue_qa")
         self.assertEqual(timing["intro_silence_seconds"], 0.0)
         self.assertEqual(timing["intro_duration_seconds"], 2.5)
     def test_multisentence_a_question_is_complete_before_prayer(self):
