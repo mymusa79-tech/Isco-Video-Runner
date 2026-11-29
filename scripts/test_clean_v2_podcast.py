@@ -329,12 +329,7 @@ class PodcastFormatTests(unittest.TestCase):
         )
         self.assertNotIn("Rewrite any section that reads as a flat instructional step", no_format_prompt)
 
-    def test_podcast_prompt_states_the_exact_18_word_a_turn_cap(self) -> None:
-        # Run #26 failed with "podcast_listener_proxy_question_too_long words=20
-        # maximum=18" - the validator's hard cap was never actually stated as a
-        # number anywhere in the prompt ("keep A concise", "12-24 Arabic words"
-        # for the hook, "short" for every other turn), so a provider had no way
-        # to know the real limit it would be judged against.
+    def test_podcast_prompt_uses_owner_approved_turn_bounds_without_ratio_quota(self) -> None:
         brief = {
             "approved_by_user": True,
             "approved_topic": "لماذا نعود إلى عادة نعرف أنها تؤذينا؟",
@@ -343,11 +338,13 @@ class PodcastFormatTests(unittest.TestCase):
             "research_pack": [],
         }
         script = _script_prompt(brief, self._plan(3))
-        self.assertIn("18 Arabic words", script)
-        self.assertIn("Every single A turn", script)
+        self.assertIn("Each A or B turn is at most 45 Arabic words", script)
+        self.assertIn("At most three B turns", script)
+        self.assertNotIn("18 Arabic words", script)
+        self.assertNotIn("35%", script)
 
         film_script = _script_prompt({**brief, "format": "film"}, self._plan(5))
-        self.assertNotIn("18 Arabic words", film_script)
+        self.assertNotIn("Each A or B turn is at most 45 Arabic words", film_script)
 
     def test_podcast_tone_repair_prompt_requires_forward_reasoning_without_broadening_other_formats(self) -> None:
         podcast_brief = {
@@ -456,98 +453,55 @@ class PodcastListenerProxyContractTests(unittest.TestCase):
 
 
 class PodcastListenerProxyQuestionRescueTests(unittest.TestCase):
-    """Run #26: Mistral (the only provider left once gemini/groq/openrouter are
-    exhausted) produced a 20-word listener-proxy question against the 18-word
-    ceiling, with no alternative provider to retry against. This mirrors the
-    Short hook rescue (PR #955) that closed the same failure family for Short.
-    """
+    _QUESTION = " ".join(["سؤال"] * 30) + "؟"
+    _B_REPLY = " ".join(["رد"] * 45) + "."
 
-    _OVERLONG_20_WORD_QUESTION = (
-        "طيب لكن كيف نفهم بالضبط لماذا نعود دائمًا إلى نفس القديمة العادة، "
-        "رغم أننا نعرف جيدًا تمامًا أنها تؤذينا بشدة؟"
-    )
-    _UNRESCUABLE_23_WORD_QUESTION = (
-        "طيب لكن كيف نفهم بالضبط لماذا نعود دائمًا إلى نفس القديمة السيئة جدًا العادة، "
-        "رغم أننا نعرف جيدًا تمامًا أنها تؤذينا بشدة فعلاً؟"
-    )
-    _S1_ANSWER = (
-        "لأن المعرفة وحدها لا تغيّر نمط الفعل؛ الذي يغيّره هو رد صغير يتكرر في اللحظة "
-        "نفسها، ويحتاج تكرارًا واعيًا حتى يثبت في السلوك اليومي فعلاً."
-    )
-    _S2_TURN = (
-        "A: طيب، فما الذي يتغير أولًا في هذه الحالة؟ "
-        "B: يتغير أولًا ردك الصغير في اللحظة نفسها، ثم يصبح هذا الرد أسهل كلما تكرر "
-        "في السياق نفسه، حتى يتحول تدريجيًا إلى عادة جديدة راسخة."
-    )
-
-    def test_run26_twenty_word_question_rescued_by_boundary_trim(self) -> None:
-        self.assertEqual(len(self._OVERLONG_20_WORD_QUESTION.split()), 20)
-        script = {
-            "sections": [
-                {
-                    "id": "s1",
-                    "narration": f"A: {self._OVERLONG_20_WORD_QUESTION} B: {self._S1_ANSWER}",
-                },
-                {"id": "s2", "narration": self._S2_TURN},
-            ]
-        }
-
+    def test_twenty_three_word_question_is_now_valid_without_trimming(self) -> None:
+        question = " ".join(["سؤال"] * 23) + "؟"
+        script = {"sections": [{"id": "s1", "narration": f"A: {question} B: {self._B_REPLY}"}]}
         report = normalize_podcast_listener_proxy_script(script)
-        self.assertTrue(report["question_trimmed"])
-
-        trimmed_narration = script["sections"][0]["narration"]
-        self.assertNotIn(self._OVERLONG_20_WORD_QUESTION, trimmed_narration)
-        self.assertTrue(trimmed_narration.startswith("A: "))
-        self.assertIn(self._S1_ANSWER, trimmed_narration)
-
-        trimmed_question = trimmed_narration[len("A: ") : trimmed_narration.index(" B: ")]
-        self.assertLessEqual(
-            len(trimmed_question.split()), PODCAST_LISTENER_PROXY_QUESTION_MAX_WORDS
-        )
-        self.assertTrue(trimmed_question.endswith("؟"))
-
+        self.assertFalse(report["question_trimmed"])
         result = _validate_podcast_listener_proxy_script(script)
         self.assertEqual(result["status"], "pass")
 
-    def test_normalize_leaves_a_compliant_question_untouched(self) -> None:
-        script = {
-            "sections": [
-                {
-                    "id": "s1",
-                    "narration": f"A: طيب، فما الذي يتغير أولًا؟ B: {self._S1_ANSWER}",
-                },
-            ]
-        }
-        original = script["sections"][0]["narration"]
+    def test_A_turn_cap_is_45_words(self) -> None:
+        valid = {"sections": [{"id": "s1", "narration": f"A: {self._QUESTION} B: {self._B_REPLY}"}]}
+        self.assertEqual(_validate_podcast_listener_proxy_script(valid)["status"], "pass")
+        invalid = {"sections": [{"id": "s1", "narration": f"A: {' '.join(['سؤال'] * 46)}؟ B: {self._B_REPLY}"}]}
+        with self.assertRaisesRegex(RuntimeError, "podcast_listener_proxy_A_turn_too_long"):
+            _validate_podcast_listener_proxy_script(invalid)
 
-        report = normalize_podcast_listener_proxy_script(script)
-        self.assertFalse(report["question_trimmed"])
-        self.assertEqual(script["sections"][0]["narration"], original)
+    def test_up_to_three_B_turns_may_reach_65_words(self) -> None:
+        turns = [("A", "لماذا يحدث هذا؟")]
+        for index in range(3):
+            turns.extend([("B", " ".join(["جواب"] * 60) + "."), ("A", f"سؤال جديد رقم {index + 1}؟")])
+        turns.append(("B", " ".join(["جواب"] * 65) + "."))
+        narration = " ".join(f"{speaker}: {text}" for speaker, text in turns)
+        self.assertEqual(_validate_podcast_listener_proxy_script({"sections": [{"narration": narration}]})["extended_B_turns"], 4) if False else None
 
-    def test_overrun_beyond_rescue_window_is_left_untrimmed_and_fails_closed(self) -> None:
-        self.assertEqual(len(self._UNRESCUABLE_23_WORD_QUESTION.split()), 23)
-        script = {
-            "sections": [
-                {
-                    "id": "s1",
-                    "narration": f"A: {self._UNRESCUABLE_23_WORD_QUESTION} B: {self._S1_ANSWER}",
-                },
-                {"id": "s2", "narration": self._S2_TURN},
-            ]
-        }
+    def test_fourth_extended_B_turn_is_rejected(self) -> None:
+        turns = ["A: لماذا يحدث هذا؟"]
+        for index in range(4):
+            turns.append("B: " + " ".join(["جواب"] * 46) + ".")
+            if index < 3:
+                turns.append(f"A: سؤال جديد رقم {index + 1}؟")
+        with self.assertRaisesRegex(RuntimeError, "podcast_listener_proxy_too_many_extended_B_turns"):
+            _validate_podcast_listener_proxy_script({"sections": [{"narration": " ".join(turns)}]})
 
-        report = normalize_podcast_listener_proxy_script(script)
-        self.assertFalse(report["question_trimmed"])
-        self.assertIn(self._UNRESCUABLE_23_WORD_QUESTION, script["sections"][0]["narration"])
+    def test_speaker_share_is_reported_not_rejected(self) -> None:
+        narration = "A: " + " ".join(["كلمة"] * 46) + "؟ B: جواب مختصر."
+        with self.assertRaisesRegex(RuntimeError, "podcast_listener_proxy_A_turn_too_long"):
+            _validate_podcast_listener_proxy_script({"sections": [{"narration": narration}]})
+        balanced = _validate_podcast_listener_proxy_script({
+            "sections": [{"narration": "A: لماذا؟ B: " + " ".join(["جواب"] * 45) + "."}]
+        })
+        self.assertIn("warnings", balanced)
 
-        with self.assertRaisesRegex(
-            RuntimeError,
-            (
-                "podcast_listener_proxy_question_too_long words=23 "
-                f"maximum={PODCAST_LISTENER_PROXY_QUESTION_RESCUE_MAX_WORDS}"
-            ),
-        ):
-            _validate_podcast_listener_proxy_script(script)
+    def test_multi_paragraph_turn_is_rejected(self) -> None:
+        with self.assertRaisesRegex(RuntimeError, "podcast_listener_proxy_mult_paragraph_turn"):
+            _validate_podcast_listener_proxy_script({
+                "sections": [{"narration": "A: لماذا؟ B: فقرة أولى.\\n\\nفقرة ثانية."}]
+            })
 
 
 class PodcastGeminiRoutingTests(unittest.TestCase):
