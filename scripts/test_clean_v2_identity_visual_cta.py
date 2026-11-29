@@ -162,13 +162,13 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
         self.assertTrue(first.startswith("A: لماذا أعرف ما أريد"))
         self.assertEqual(first.count(PRAYER_SENTENCE), 1)
         self.assertEqual(first.count(PODCAST_CHANNEL_DEFINITION), 0)
-        # Owner order (27 Oct 2026): B's first reply is spoken BEFORE the intro and the prayer.
-        self.assertIn(f"B: لأن وضوح الهدف لا يلغي احتكاك البداية. {PRAYER_SENTENCE}", first)
+        # Owner order (29 Nov 2026): A hook -> identity/prayer -> B's first answer.
+        self.assertLess(first.index(PRAYER_SENTENCE), first.index("B: لأن وضوح الهدف لا يلغي احتكاك البداية."))
         assert_spoken_identity(sections, fmt="podcast", opener="ignored dynamic opener")
 
         timing = identity_timing_profile("podcast")
-        self.assertEqual(timing["post_hook_silence_seconds"], 0.75)
-        self.assertEqual(timing["intro_silence_seconds"], 6.00)
+        self.assertEqual(timing["post_hook_silence_seconds"], 0.25)
+        self.assertEqual(timing["intro_silence_seconds"], 2.50)
         self.assertEqual(timing["post_prayer_silence_seconds"], 0.65)
         self.assertEqual(timing["pre_topic_silence_seconds"], 0.00)
         self.assertEqual(timing["final_silence_seconds"], 6.50)
@@ -180,9 +180,9 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
             for path in assets.values():
                 path.write_bytes(b"fixture" * 300)
             timeline = {"voice_seconds_measured": 30.0, "identity_events": [
-                {"kind": "intro", "start": 5.0, "end": 11.0},
-                {"kind": "prayer", "start": 11.0, "end": 13.0},
-                {"kind": "post_prayer_silence", "start": 13.0, "end": 13.65},
+                {"kind": "intro", "start": 5.0, "end": 7.5},
+                {"kind": "prayer", "start": 7.5, "end": 9.5},
+                {"kind": "post_prayer_silence", "start": 9.5, "end": 10.15},
                 {"kind": "outro", "start": 23.5, "end": 25.0},
                 {"kind": "final_silence", "start": 25.0, "end": 30.0},
             ]}
@@ -195,10 +195,10 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
             self.assertNotIn("[channel]", filters)
             self.assertNotIn("[identity]", filters)
             self.assertIn("[v2][outro]overlay=0:0", filters)
-            self.assertIn("[1:a]atrim=duration=6.000", filters)
+            self.assertIn("[1:a]atrim=duration=2.500", filters)
             self.assertIn("[3:a]atrim", filters)
             self.assertIn("[0:a][aintro][aoutro]amix", filters)
-            self.assertIn("gte(t,11.000)*lt(t,13.650)", filters)
+            self.assertIn("gte(t,7.500)*lt(t,10.150)", filters)
             self.assertIn("[aout]", command)
             self.assertEqual(command[command.index("-t") + 1], "30.000")
 
