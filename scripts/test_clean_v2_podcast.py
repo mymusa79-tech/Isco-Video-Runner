@@ -471,6 +471,11 @@ class PodcastListenerProxyQuestionRescueTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "podcast_listener_proxy_A_turn_too_long"):
             _validate_podcast_listener_proxy_script(invalid)
 
+    def test_B_turn_over_65_words_is_rejected(self) -> None:
+        narration = "A: لماذا يحدث هذا؟ B: " + " ".join(["جواب"] * 66) + "."
+        with self.assertRaisesRegex(RuntimeError, "podcast_listener_proxy_B_turn_too_long"):
+            _validate_podcast_listener_proxy_script({"sections": [{"narration": narration}]})
+
     def test_up_to_three_B_turns_may_reach_65_words(self) -> None:
         turns = [
             "A: لماذا يحدث هذا؟",
