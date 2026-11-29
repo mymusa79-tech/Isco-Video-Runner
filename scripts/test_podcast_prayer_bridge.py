@@ -58,6 +58,7 @@ class BridgeInjectionTests(unittest.TestCase):
         out = _run(f"{HOOK} {ANSWER}")[0]["narration"]
         self.assertEqual(out.count(PRAYER_SENTENCE), 1)
         self.assertIn(PODCAST_FALLBACK_BRIDGE, out)
+        self.assertEqual(out.count("B:"), 1)  # bridge + answer remain one B turn
         self.assertLess(out.index("لماذا نؤجل"), out.index(PRAYER_SENTENCE))
         self.assertLess(out.index(PRAYER_SENTENCE), out.index("لأن الدماغ"))
 
