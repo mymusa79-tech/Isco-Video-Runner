@@ -580,8 +580,19 @@ def _merge_dialogue_qa_b_turn_after_prayer(text: str, template: str) -> str:
     """Keep the bridge and post-prayer answer inside one alternating B turn."""
     if template != "dialogue_qa":
         return text
-    pattern = re.escape(PRAYER_SENTENCE) + r"\s+B:\s*"
-    return re.sub(pattern, f"{PRAYER_SENTENCE} ", str(text or ""), count=1)
+    source = str(text or "")
+    before, separator, tail = source.partition(PRAYER_SENTENCE)
+    if not separator:
+        return source
+    next_a = re.search(r"(?<!\\S)A:\\s+", tail)
+    if next_a is None:
+        b_continuation, rest = tail, ""
+    else:
+        b_continuation, rest = tail[:next_a.start()], tail[next_a.start():]
+    b_continuation = re.sub(r"(?<!\\S)B:\\s*", "", b_continuation)
+    return f"{before}{PRAYER_SENTENCE}{b_continuation}{rest}"
+
+
 
 
 def inject_spoken_identity(
