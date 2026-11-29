@@ -5246,11 +5246,11 @@ def _locked_short_payoff_answer(visual_story: Mapping[str, Any] | None) -> str:
 
 _PODCAST_DIALOGUE_TURN_RE = re.compile(r"(?<!\S)([AB]):\s+")
 
-PODCAST_LISTENER_PROXY_QUESTION_MAX_WORDS = 18
-# Emergency acceptance headroom only, mirroring SHORT_HOOK_RESCUE_MAX_WORDS (PR #955).
-# normalize_podcast_listener_proxy_script always attempts a conservative local trim
-# back to PODCAST_LISTENER_PROXY_QUESTION_MAX_WORDS first (Run #26).
-PODCAST_LISTENER_PROXY_QUESTION_RESCUE_MAX_WORDS = 20
+PODCAST_LISTENER_PROXY_QUESTION_MAX_WORDS = 45
+# Legacy constant name retained for imports; the owner-approved turn ceiling is now 45.
+PODCAST_LISTENER_PROXY_QUESTION_RESCUE_MAX_WORDS = 45
+PODCAST_LISTENER_PROXY_B_EXTENDED_MAX_WORDS = 65
+PODCAST_LISTENER_PROXY_MAX_EXTENDED_B_TURNS = 3
 # Cheap local estimate only: it prevents a structurally valid podcast from reaching
 # TTS when it is really a Short-sized script. The 8-minute value is a floor, not a
 # writing target; the Writer still aims for a naturally complete 10-20 minute episode.
@@ -5285,9 +5285,9 @@ def _tts_usage_from_report(report_path: Path, *, wire_attempts: int) -> dict[str
 
 
 def _podcast_listener_proxy_turns(narration: object) -> list[tuple[str, str]]:
-    source = " ".join(str(narration or "").split()).strip()
+    source = str(narration or "")
     for fixed in (PRAYER_SENTENCE, PODCAST_CHANNEL_DEFINITION):
-        source = " ".join(source.replace(fixed, " ").split()).strip()
+        source = source.replace(fixed, " ")
     matches = list(_PODCAST_DIALOGUE_TURN_RE.finditer(source))
     if not matches:
         return []
@@ -5297,9 +5297,12 @@ def _podcast_listener_proxy_turns(narration: object) -> list[tuple[str, str]]:
     for index, match in enumerate(matches):
         start = match.end()
         end = matches[index + 1].start() if index + 1 < len(matches) else len(source)
-        spoken = source[start:end].strip()
-        if not spoken:
+        raw_spoken = source[start:end].strip()
+        if not raw_spoken:
             raise RuntimeError("podcast_listener_proxy_empty_turn")
+        if "\\n\\n" in raw_spoken:
+            raise RuntimeError("podcast_listener_proxy_mult_paragraph_turn")
+        spoken = " ".join(raw_spoken.split())
         turns.append((match.group(1), spoken))
     return turns
 
@@ -5379,21 +5382,30 @@ def _validate_podcast_listener_proxy_script(script: Mapping[str, Any]) -> dict[s
     a_words = 0
     b_words = 0
     a_turns = 0
+    extended_b_turns = 0
     for speaker, spoken in all_turns:
         words = len(spoken.split())
         if speaker == "A":
             a_turns += 1
             a_words += words
-            if words > PODCAST_LISTENER_PROXY_QUESTION_RESCUE_MAX_WORDS:
-                raise RuntimeError(
-                    "podcast_listener_proxy_question_too_long "
-                    f"words={words} maximum={PODCAST_LISTENER_PROXY_QUESTION_RESCUE_MAX_WORDS}"
-                )
+            if words > 45:
+                raise RuntimeError(f"podcast_listener_proxy_A_turn_too_long words={words} maximum=45")
         else:
             b_words += words
+            if words > PODCAST_LISTENER_PROXY_B_EXTENDED_MAX_WORDS:
+                raise RuntimeError(f"podcast_listener_proxy_B_turn_too_long words={words} maximum=65")
+            if words > 45:
+                extended_b_turns += 1
+                if extended_b_turns > PODCAST_LISTENER_PROXY_MAX_EXTENDED_B_TURNS:
+                    raise RuntimeError("podcast_listener_proxy_too_many_extended_B_turns maximum=3")
     total = a_words + b_words
-    if total and a_words / total > 0.35:
-        raise RuntimeError("podcast_listener_proxy_questioner_dominates_episode")
+    a_share = a_words / max(1, total)
+    b_share = b_words / max(1, total)
+    warnings = []
+    if a_share < 0.30 or a_share > 0.60:
+        warnings.append("speaker_A_share_outside_30_60_percent")
+    if b_share < 0.30 or b_share > 0.60:
+        warnings.append("speaker_B_share_outside_30_60_percent")
 
     return {
         "status": "pass",
@@ -5402,7 +5414,10 @@ def _validate_podcast_listener_proxy_script(script: Mapping[str, Any]) -> dict[s
         "questioner_turns": a_turns,
         "questioner_words": a_words,
         "answer_words": b_words,
-        "questioner_share": round(a_words / max(1, total), 4),
+        "questioner_share": round(a_share, 4),
+        "answer_share": round(b_share, 4),
+        "extended_B_turns": extended_b_turns,
+        "warnings": warnings,
         "voices": {"A": "Orus", "B": "Charon"},
     }
 
