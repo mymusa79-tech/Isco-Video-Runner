@@ -48,7 +48,8 @@ def manifest(fmt="short", template=None):
            "publishing": {"title": "خطوة واحدة تغيّر يومك", "description": "قصة عن بداية صغيرة.", "hashtags": ["#نداء_اليقظة"]}}
     if fmt == "podcast":
         doc["roles"] = {"A": "listener", "B": "host"}
-        doc["dialogue_contract_version"] = 1
+        if doc["template"] == "dialogue_qa":
+            doc["dialogue_contract_version"] = 1
     return doc
 
 
