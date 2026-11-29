@@ -858,21 +858,20 @@ def _synthesize_sectioned_voice_pass(
             hook_text = section_text[:prayer_pos].strip()
 
             if fmt == "podcast":
-                # Owner order (27 Oct 2026), both podcasts: A asks, B's first reply lands,
-                # the branded intro plays, the prayer follows, then the dialogue continues.
-                # The hook voice unit is therefore the whole opening exchange (A turn + B's
-                # first turn); the intro silence is attached after it. The visual intro
-                # already says "بودكاست من نداء اليقظة", so no spoken brand sentence.
+                # Owner order (29 Nov 2026): A's complete hook -> short identity card ->
+                # B's topic-specific bridge -> prayer -> B's first substantive answer.
+                # Keep A and B bridge in separate voice units so the intro is inserted
+                # after A, not after the old combined A/B opening exchange.
+                podcast_hook = _podcast_opening_hook(hook_text)
+                bridge_text = hook_text[len(podcast_hook):].strip()
                 after_prayer = _reattach_dialogue_speaker_label(
                     hook_text,
                     section_text[prayer_pos + len(PRAYER_SENTENCE):].strip(),
                 )
-                voice_units.extend(
-                    [
-                        ("hook", hook_text),
-                        ("prayer", PRAYER_SENTENCE),
-                    ]
-                )
+                voice_units.append(("hook", podcast_hook))
+                if bridge_text:
+                    voice_units.append(("intro_bridge", bridge_text))
+                voice_units.append(("prayer", PRAYER_SENTENCE))
                 if after_prayer:
                     voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
             elif fmt == "short":
