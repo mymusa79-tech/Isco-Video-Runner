@@ -504,11 +504,11 @@ def _podcast_opening_hook(text: str, *, template: str = "") -> str:
     if not compact.startswith("A:"):
         return first
     rest = compact[len(first):].lstrip()
-    if not re.match(r"B:\\s+\\S", rest):
+    if not re.match(r"B:\s+\S", rest):
         return first
     boundaries = [
         marker.start() for marker in (
-            re.search(r"(?<!\\S)A:\\s+", rest),
+            re.search(r"(?<!\S)A:\s+", rest),
             re.search(re.escape(PRAYER_SENTENCE), rest),
             re.search(re.escape(PODCAST_PRAYER_MARKER), rest),
         ) if marker is not None and marker.start() > 2
