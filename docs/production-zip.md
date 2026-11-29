@@ -81,7 +81,7 @@ Normal Nidaa Short: hook → natural 0.25s breath → prayer/picture → spoken 
 **only while that definition is spoken** → topic → Short outro. There is no separate silent logo intro.
 Film keeps its existing identity.
 
-Outside the Text Podcast V8: A's opening hook → brief 2.5-second branded identity card → prayer → B's first answer → continuing dialogue.
+Outside the Text Podcast V8: A's opening hook → brief 2.5-second branded identity card → B's short topic-specific bridge → prayer → B's first substantive answer → continuing dialogue.
 The six-second opening card is retired; the intro is no longer placed before the hook. The existing outro remains unchanged.
 Approved narration is preserved except for host-owned identity insertion and whitespace normalization; no authored word
 is added, substituted or removed.
