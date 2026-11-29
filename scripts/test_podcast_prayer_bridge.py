@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from clean_v2.identity_sequence import (
+    identity_timing_profile,
     PODCAST_FALLBACK_BRIDGE,
     PODCAST_PRAYER_MARKER,
     PRAYER_SENTENCE,
@@ -26,6 +27,9 @@ def _run(narration, extra=None):
 
 
 class BridgeInjectionTests(unittest.TestCase):
+    def test_podcast_identity_intro_is_shortened_to_two_point_five_seconds(self):
+        timing = identity_timing_profile("podcast")
+        self.assertEqual(timing["intro_silence_seconds"], 2.5)
     def test_multisentence_a_question_is_complete_before_prayer(self):
         listener = "A: الساعة الواحدة وأربعون دقيقة. أغلقت الهاتف ثلاث مرات. لماذا أرفض النوم؟"
         out = _run(f"{listener} B: سأوضح السبب. {PODCAST_PRAYER_MARKER} {ANSWER}")[0]["narration"]
