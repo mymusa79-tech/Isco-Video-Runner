@@ -6928,7 +6928,7 @@ PODCAST_MIN_ESTIMATED_WORDS = int(PODCAST_MIN_ESTIMATED_SECONDS * PODCAST_ESTIMA
 # 8-minute floor expressed in words; the range is the 10-20 minute
 # editorial range. Neither is a padding target.
 PODCAST_BRIDGE_GUIDANCE = (
-    "BRIDGE INTO THE PRAYER: right after the listener's hook question (turn A), Charon's first turn is one short natural "
+    "BRIDGE INTO THE PRAYER: after A's hook and the brief visual identity card, Charon's first turn is one short natural "
     "sentence of about 4-12 words that acknowledges THIS episode's question and says the answer comes after a brief pause "
     "(in the spirit of: I will answer you, but first). Word it freshly for this topic and tone; never reuse a stock phrase "
     "across episodes, never ask a question in it, and never start the actual answer inside it. Write it as `B: <bridge>.` and "
