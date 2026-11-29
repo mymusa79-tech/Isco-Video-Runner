@@ -48,6 +48,7 @@ def manifest(fmt="short", template=None):
            "publishing": {"title": "خطوة واحدة تغيّر يومك", "description": "قصة عن بداية صغيرة.", "hashtags": ["#نداء_اليقظة"]}}
     if fmt == "podcast":
         doc["roles"] = {"A": "listener", "B": "host"}
+        doc["dialogue_contract_version"] = 1
     return doc
 
 
@@ -133,6 +134,12 @@ class ImportTests(unittest.TestCase):
                 {"start_text": "سؤال؟", "end_text": answer},
                 "derivative",
             )
+
+    def test_legacy_podcast_zip_with_long_B_turn_remains_importable(self):
+        doc = manifest("podcast")
+        doc.pop("dialogue_contract_version")
+        doc["script"]["sections"][0]["turns"][1]["text"] = " ".join(["جواب"] * 70) + "."
+        package.validate_manifest(doc)
 
     def test_podcast_import_rejects_multi_paragraph_turn(self):
         doc = manifest("podcast")
