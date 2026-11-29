@@ -32,7 +32,7 @@ def manifest(fmt="short", template=None):
     sections = [{"id": f"s{i+1}", "text": texts[i]} for i in range(count)]
     if fmt == "podcast":
         sections = [{"id": f"s{i+1}", "turns": [
-            {"speaker": "A", "text": f"لماذا تبدو الخطوة {i+1} صعبة أحيانًا؟"},
+            {"speaker": "A", "text": f"لماذا تبدو الخطوة {i+1} صعبة أحيانًا رغم أننا نعرف ما ينبغي فعله اليوم في حياتنا؟"},
             {"speaker": "B", "text": texts[i] + " " + texts[i+2]},
         ]} for i in range(count)]
     doc = {"schema_version": 1, "format": fmt,
