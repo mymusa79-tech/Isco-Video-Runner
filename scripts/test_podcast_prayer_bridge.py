@@ -51,13 +51,13 @@ class BridgeInjectionTests(unittest.TestCase):
         self.assertLess(out.index("سأشرح لك السبب"), out.index(PRAYER_SENTENCE))
         self.assertLess(out.index(PRAYER_SENTENCE), out.index("لأن الدماغ"))
 
-    def test_first_b_reply_lands_before_the_prayer_without_a_marker(self):
-        # Owner order (27 Oct 2026): A asks, B's first reply, THEN intro and prayer.
+    def test_first_b_reply_follows_the_prayer_after_the_hook(self):
+        # Owner order (29 Nov 2026): A hook -> identity -> prayer -> B's first answer.
         out = _run(f"{HOOK} {ANSWER}")[0]["narration"]
         self.assertEqual(out.count(PRAYER_SENTENCE), 1)
-        self.assertNotIn(PODCAST_FALLBACK_BRIDGE, out)
-        self.assertLess(out.index("لماذا نؤجل"), out.index("لأن الدماغ"))
-        self.assertLess(out.index("لأن الدماغ"), out.index(PRAYER_SENTENCE))
+        self.assertIn(PODCAST_FALLBACK_BRIDGE, out)
+        self.assertLess(out.index("لماذا نؤجل"), out.index(PRAYER_SENTENCE))
+        self.assertLess(out.index(PRAYER_SENTENCE), out.index("لأن الدماغ"))
 
     def test_dialogue_continues_with_a_after_the_prayer(self):
         out = _run(f"{HOOK} {ANSWER} A: وماذا أفعل الآن؟ B: ابدأ بخطوة صغيرة.")[0]["narration"]
