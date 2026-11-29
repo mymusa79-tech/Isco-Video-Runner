@@ -157,7 +157,7 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
                 "narration": "B: هنا يبدأ الفرق حين تصبح أول حركة قابلة للتنفيذ.",
             },
         ]
-        inject_spoken_identity(sections, fmt="podcast", opener="ignored dynamic opener")
+        inject_spoken_identity(sections, fmt="podcast", opener="ignored dynamic opener", template="dialogue_qa")
         first = sections[0]["narration"]
         self.assertTrue(first.startswith("A: لماذا أعرف ما أريد"))
         self.assertEqual(first.count(PRAYER_SENTENCE), 1)
