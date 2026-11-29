@@ -171,7 +171,7 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
         _error("schema_version يجب أن يساوي 1.")
     fmt = doc["format"]
     if "dialogue_contract_version" in doc:
-        if fmt != "podcast" or doc["dialogue_contract_version"] != 1:
+        if fmt != "podcast" or doc.get("template") != "dialogue_qa" or doc["dialogue_contract_version"] != 1:
             _error("dialogue_contract_version: القيمة 1 متاحة لحزم البودكاست فقط.")
     if "stock_policy" in doc and doc["stock_policy"] != THREE_LINK_STOCK_POLICY:
         _error("stock_policy: استخدم three_urls_per_scene أو احذف الحقل للحزم القديمة.")
@@ -474,7 +474,7 @@ def _validate_derivative(doc: Mapping[str, Any], texts: Mapping[str, str], fmt: 
         if len(dcover["text"].split()) > 6:
             _error("نص غلاف المشتق لا يتجاوز 6 كلمات.")
         assets.add(_asset(dcover["asset"]))
-    if fmt == "podcast" and doc.get("dialogue_contract_version") == 1:
+    if fmt == "podcast" and doc.get("template") == "dialogue_qa" and doc.get("dialogue_contract_version") == 1:
         _validate_podcast_derivative_window(texts, derivative, field)
     if "publishing" in derivative:
         _publishing(derivative["publishing"], f"{field}.publishing")
