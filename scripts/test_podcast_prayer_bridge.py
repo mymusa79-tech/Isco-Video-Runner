@@ -131,7 +131,7 @@ def _wav():
 
 
 class BridgeVoiceUnitTests(unittest.TestCase):
-    def test_entire_listener_opening_is_one_voice_unit_before_prayer(self):
+    def test_listener_hook_and_b_bridge_are_separate_voice_units(self):
         calls = []
 
         def tts(_key, transcript, path, *, model, **_kw):
