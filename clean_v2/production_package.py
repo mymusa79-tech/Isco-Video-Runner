@@ -468,7 +468,9 @@ def _validate_derivative(doc: Mapping[str, Any], texts: Mapping[str, str], fmt: 
         if len(derivative["hook"].split()) > 7:
             _error(f"{field}.hook: لا يتجاوز 7 كلمات.")
     if "cover" in derivative:
-        # The derived Short's own cover, designed by the editor (portrait 9:16), never a frame crop.
+        # Legacy compatibility only: new production packages omit derivative.cover.
+        # Shorts receive the client's existing frame-derived Cover Lite artifact; no separate
+        # editor-supplied thumbnail image is required for a derivative.
         dcover = _object(derivative["cover"], {"asset", "text"}, field=f"{field}.cover")
         _text(dcover["text"], f"{field}.cover.text", 100, empty=True)
         if len(dcover["text"].split()) > 6:
@@ -512,7 +514,10 @@ def _validate_podcast_derivative_window(texts: Mapping[str, str], derivative: Ma
 
 
 def _extras_distinct(texts: Mapping[str, str], items: list, main_cover: Any = None) -> None:
-    """Each Short is its own excerpt: no shared cover or title, and no overlapping text windows."""
+    """Validate legacy custom covers when present; new Shorts need no separate cover image.
+
+    Each Short remains its own excerpt with a distinct publishing title and non-overlapping text.
+    """
     covers = [i["cover"]["asset"] for i in items if isinstance(i.get("cover"), dict) and i["cover"].get("asset")]
     if len(covers) != len(set(covers)) or (main_cover and main_cover in covers):
         _error("كل شورت مشتق يحتاج غلافه الخاص؛ لا تكرر ملف الغلاف ولا غلاف الحلقة.")
