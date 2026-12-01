@@ -871,7 +871,7 @@ def _synthesize_sectioned_voice_pass(
                         raise RuntimeError("podcast_dialogue_qa_bridge_not_sentence_boundary")
                     bridge_end = sentence_ends[-1].end()
                     bridge_text = b_turn[:bridge_end].strip()
-                    if not bridge_text or len(bridge_text.split()) > 14:
+                    if not bridge_text:
                         raise RuntimeError("podcast_dialogue_qa_bridge_sentence_invalid")
                     before_bridge = before_prayer[:bridge_match.start()].strip()
                     if before_bridge:
@@ -1012,7 +1012,13 @@ def _synthesize_sectioned_voice_pass(
             # The B label is intentionally split across pre/post-prayer voice units,
             # while the authored narration remains one alternating B turn.
             if not spoken_units_match:
-                raise RuntimeError(f"Timeline First voice-unit split changed narration: section={section_id}")
+                expected_spoken = spoken_text(section_text)
+                actual_spoken = spoken_text(" ".join(chunks))
+                raise RuntimeError(
+                    "Timeline First voice-unit split changed narration: "
+                    f"section={section_id} expected={expected_spoken[:500]!r} "
+                    f"actual={actual_spoken[:500]!r}"
+                )
         elif not original_units_match and not ((ready_doc.get("derivative") or ready_doc.get("extra_derivatives")) and spoken_units_match):
             raise RuntimeError(f"Timeline First voice-unit split changed narration: section={section_id}")
         if not chunks:
