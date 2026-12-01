@@ -650,6 +650,7 @@ def inject_spoken_identity(
     closer: str = "",
     prayer_enabled: bool = True,
     template: str = "",
+    retention_min_words: int = PODCAST_DIALOGUE_QA_IDENTITY_MIN_WORDS,
 ) -> None:
     """Insert host-owned identity without breaking the approved format-specific order.
 
@@ -681,10 +682,16 @@ def inject_spoken_identity(
                 narration = " ".join(narration.replace(phrase, " ").split()).strip()
         section["narration"] = narration
 
-    if fmt == "podcast" and template == "dialogue_qa":
+    if fmt == "podcast" and template == "dialogue_qa" and retention_min_words > 0:
         # Outside the Text: keep the opening dialogue uninterrupted, then place
-        # identity after a real B sentence once at least 520 spoken words have passed.
-        _place_dialogue_qa_identity_after_retention_boundary(sections)
+        # identity after a real B sentence once the retention word floor has passed.
+        for section in sections:
+            section["narration"] = str(section.get("narration") or "").replace(
+                PODCAST_PRAYER_MARKER, " "
+            )
+        _place_dialogue_qa_identity_after_retention_boundary(
+            sections, minimum_words=retention_min_words
+        )
         _finish_closer(sections, fmt, closer)
         return
 
