@@ -855,7 +855,10 @@ def _synthesize_sectioned_voice_pass(
         elif fmt in {"short", "film", "podcast"} and (index == 1 or (fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa" and PRAYER_SENTENCE in section_text)):
             prayer_pos = section_text.find(PRAYER_SENTENCE)
             if fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa":
-                if prayer_pos > 0:
+                if prayer_pos > 0 and section_text[prayer_pos + len(PRAYER_SENTENCE):].strip():
+                    # Delayed identity is distinguished from legacy podcast fixtures
+                    # by the same B turn continuing after the prayer. A prayer at the
+                    # end of a section keeps the original hook/prayer/topic path intact.
                     before_prayer = section_text[:prayer_pos].strip()
                     if index == 1:
                         podcast_hook = _podcast_opening_hook(before_prayer, template="dialogue_qa")
