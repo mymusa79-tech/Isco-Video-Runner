@@ -866,7 +866,7 @@ def _synthesize_sectioned_voice_pass(
                         raise RuntimeError("podcast_dialogue_qa_delayed_bridge_missing")
                     bridge_match = bridge_matches[-1]
                     b_turn = before_prayer[bridge_match.end():].strip()
-                    first_sentence = re.search(r"[.!؟](?=\\s|$)", b_turn)
+                    first_sentence = re.search(r"[.!؟](?=\s|$)", b_turn)
                     if first_sentence is None:
                         raise RuntimeError("podcast_dialogue_qa_bridge_not_sentence_boundary")
                     bridge_text = b_turn[:first_sentence.end()].strip()
