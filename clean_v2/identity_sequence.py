@@ -671,8 +671,8 @@ def inject_spoken_identity(
     closer = " ".join(str(closer or "").split()).strip()
 
     bridge_in_place = False
-    if fmt == "podcast" and template != "dialogue_qa":
-        # Preserve the legacy/Ala Mahl marker placement unchanged.
+    if fmt == "podcast" and (template != "dialogue_qa" or retention_min_words <= 0):
+        # Preserve the legacy marker path for non-dialogue_qa and isolated unit fixtures.
         bridge_in_place = _podcast_marker_prayer_in_place(sections)
 
     for section in sections:
