@@ -23,8 +23,25 @@ ANSWER = "B: لأن الدماغ يفضل الراحة الآن على المك�
 
 def _run(narration, extra=None):
     sections = [{"narration": narration}] + (extra or [])
-    inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
+    inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa", retention_min_words=0)
     return sections
+
+
+    def test_dialogue_qa_identity_marker_is_delayed_until_after_520_words(self):
+        opening = "A: " + " ".join(["تفصيل"] * 150) + "."
+        middle = " B: " + " ".join(["ملاحظة"] * 150) + "."
+        bridge = " B: سأجيبك بوضوح."
+        continuation = " ثم نكمل الفكرة بالتفصيل."
+        sections = [
+            {"narration": opening + middle},
+            {"narration": " A: " + " ".join(["اعتراض"] * 150) + "." + bridge + continuation},
+        ]
+        inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
+        joined = " ".join(item["narration"] for item in sections)
+        self.assertEqual(joined.count(PODCAST_PRAYER_MARKER), 1)
+        self.assertGreater(joined.index(PODCAST_PRAYER_MARKER), joined.index("اعتراض"))
+        self.assertIn("سأجيبك بوضوح. " + PODCAST_PRAYER_MARKER, joined)
+        self.assertIn("ثم نكمل الفكرة بالتفصيل", joined)
 
 
 class BridgeInjectionTests(unittest.TestCase):
@@ -116,7 +133,8 @@ class BridgePromptTests(unittest.TestCase):
         prompt = _script_prompt(self._brief("podcast"), self._plan())
         self.assertIn(PODCAST_BRIDGE_GUIDANCE, prompt)
         self.assertIn(PODCAST_PRAYER_MARKER, PODCAST_BRIDGE_GUIDANCE)
-        self.assertIn("spoken under the 2.5s visual identity card", PODCAST_BRIDGE_GUIDANCE)
+        self.assertIn("After at least 520 spoken words", PODCAST_BRIDGE_GUIDANCE)
+        self.assertIn("do NOT put the prayer marker or identity bridge in the opening", PODCAST_BRIDGE_GUIDANCE)
         self.assertNotIn(PRAYER_SENTENCE, PODCAST_BRIDGE_GUIDANCE)
 
     def test_word_count_ignores_marker(self):
