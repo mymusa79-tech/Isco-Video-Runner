@@ -27,6 +27,7 @@ def _run(narration, extra=None):
     return sections
 
 
+class BridgeInjectionTests(unittest.TestCase):
     def test_dialogue_qa_identity_marker_is_delayed_until_after_520_words(self):
         opening = "A: " + " ".join(["تفصيل"] * 190) + "."
         middle = " B: " + " ".join(["ملاحظة"] * 190) + "."
@@ -44,8 +45,6 @@ def _run(narration, extra=None):
         self.assertNotIn(PODCAST_PRAYER_MARKER, joined)
         self.assertIn("ثم نكمل الفكرة بالتفصيل", joined)
 
-
-class BridgeInjectionTests(unittest.TestCase):
     def test_520_word_threshold_never_splits_a_b_sentence_or_connected_clause(self):
         opening = "A: " + " ".join(["تفصيل"] * 260) + "."
         middle = " B: " + " ".join(["ملاحظة"] * 260) + "."
