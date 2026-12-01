@@ -791,6 +791,12 @@ def assert_spoken_identity(
         hook_source = first
     hook = _opening_hook_for(fmt, hook_source)
     prayer_pos = first.find(PRAYER_SENTENCE)
+    if fmt == "podcast" and prayer_pos < 0:
+        # Outside the Text delayed identity: the opening section is dialogue only;
+        # the host-owned prayer may appear in a later section after the retention floor.
+        if not first.lstrip().startswith("A:") or not hook:
+            raise RuntimeError("delayed podcast identity must preserve the opening A hook")
+        return
     if not hook or prayer_pos < len(hook):
         raise RuntimeError("identity sequence order must begin hook -> prayer")
     if fmt == "short" and not " ".join(first[:prayer_pos].split()).strip() == hook:
