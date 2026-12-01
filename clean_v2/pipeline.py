@@ -852,7 +852,7 @@ def _synthesize_sectioned_voice_pass(
             # The entire approved opening scene is the hook: no prayer voice,
             # no branded opening, no new narrator sentence.
             voice_units.append(("hook", section_text))
-        elif fmt in {"short", "film", "podcast"} and (index == 1 or (fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa")):
+        elif fmt in {"short", "film", "podcast"} and (index == 1 or (fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa" and PRAYER_SENTENCE in section_text)):
             prayer_pos = section_text.find(PRAYER_SENTENCE)
             if fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa":
                 if prayer_pos > 0:
