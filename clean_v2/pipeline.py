@@ -912,35 +912,35 @@ def _synthesize_sectioned_voice_pass(
                             section_text[prayer_pos + len(PRAYER_SENTENCE):].strip()
                         )
                     )
-            elif fmt == "film" and not " ".join(str(identity_definition or "").split()).strip():
-                # Story film: hook -> prayer -> topic, no spoken channel definition.
-                voice_units.extend([("hook", hook_text), ("prayer", PRAYER_SENTENCE)])
-                voice_units.extend(
-                    ("topic", item) for item in _bounded_voice_chunks(
-                        section_text[prayer_pos + len(PRAYER_SENTENCE):].strip()
+                elif fmt == "film" and not " ".join(str(identity_definition or "").split()).strip():
+                    # Story film: hook -> prayer -> topic, no spoken channel definition.
+                    voice_units.extend([("hook", hook_text), ("prayer", PRAYER_SENTENCE)])
+                    voice_units.extend(
+                        ("topic", item) for item in _bounded_voice_chunks(
+                            section_text[prayer_pos + len(PRAYER_SENTENCE):].strip()
+                        )
                     )
-                )
-            else:
-                definition = " ".join(str(identity_definition or "").split()).strip()
-                definition_pos = section_text.find(definition) if definition else -1
-                if definition_pos <= prayer_pos:
-                    raise RuntimeError(
-                        "Timeline First requires explicit hook/prayer/identity voice units"
+                else:
+                    definition = " ".join(str(identity_definition or "").split()).strip()
+                    definition_pos = section_text.find(definition) if definition else -1
+                    if definition_pos <= prayer_pos:
+                        raise RuntimeError(
+                            "Timeline First requires explicit hook/prayer/identity voice units"
+                        )
+                    after_definition = _reattach_dialogue_speaker_label(
+                        hook_text,
+                        section_text[definition_pos + len(definition):].strip(),
                     )
-                after_definition = _reattach_dialogue_speaker_label(
-                    hook_text,
-                    section_text[definition_pos + len(definition):].strip(),
-                )
-                voice_units.extend(
-                    [
-                        ("hook", hook_text),
-                        ("prayer", PRAYER_SENTENCE),
-                        ("channel_identity", definition),
-                    ]
-                )
-                voice_units.extend(
-                    ("topic", item) for item in _bounded_voice_chunks(after_definition)
-                )
+                    voice_units.extend(
+                        [
+                            ("hook", hook_text),
+                            ("prayer", PRAYER_SENTENCE),
+                            ("channel_identity", definition),
+                        ]
+                    )
+                    voice_units.extend(
+                        ("topic", item) for item in _bounded_voice_chunks(after_definition)
+                    )
         else:
             remaining = section_text
             closer = " ".join(str(identity_closer or "").split()).strip()
