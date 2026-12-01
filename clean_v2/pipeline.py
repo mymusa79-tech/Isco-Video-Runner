@@ -890,6 +890,22 @@ def _synthesize_sectioned_voice_pass(
                     after_prayer = _reattach_dialogue_speaker_label(before_prayer, continuation)
                     if after_prayer:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
+                elif index == 1 and prayer_pos > 0:
+                    # Legacy podcast order: A hook -> original B bridge -> prayer
+                    # -> the following dialogue. Keep this separate from the new
+                    # delayed-identity path, which resumes the SAME B turn.
+                    before_prayer = section_text[:prayer_pos].strip()
+                    podcast_hook = _podcast_opening_hook(before_prayer, template="dialogue_qa")
+                    voice_units.append(("hook", podcast_hook))
+                    bridge_text = before_prayer[len(podcast_hook):].strip()
+                    if bridge_text:
+                        voice_units.append(("intro_bridge", bridge_text))
+                    voice_units.append(("prayer", PRAYER_SENTENCE))
+                    after_prayer = _reattach_dialogue_speaker_label(
+                        before_prayer, continuation_after_prayer
+                    )
+                    if after_prayer:
+                        voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
                 elif index == 1:
                     podcast_hook = _podcast_opening_hook(section_text, template="dialogue_qa")
                     voice_units.append(("hook", podcast_hook))
