@@ -46,6 +46,21 @@ def _run(narration, extra=None):
 
 
 class BridgeInjectionTests(unittest.TestCase):
+    def test_520_word_threshold_never_splits_a_b_sentence_or_connected_clause(self):
+        opening = "A: " + " ".join(["تفصيل"] * 260) + "."
+        middle = " B: " + " ".join(["ملاحظة"] * 260) + "."
+        bridge_sentence = "B: سأجيبك بعد أن أنهي الفكرة كاملة."
+        continuation = "ثم أكمل السبب من النقطة التي توقفت عندها."
+        sections = [
+            {"narration": opening + middle},
+            {"narration": " A: " + " ".join(["اعتراض"] * 10) + ". " + bridge_sentence + " " + continuation},
+        ]
+        inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
+        joined = " ".join(item["narration"] for item in sections)
+        expected = "سأجيبك بعد أن أنهي الفكرة كاملة. " + PRAYER_SENTENCE
+        self.assertIn(expected, joined)
+        self.assertIn(PRAYER_SENTENCE + " " + continuation, joined)
+        self.assertNotIn("كاملة " + PRAYER_SENTENCE, joined)
     def test_podcast_identity_intro_is_shortened_to_two_point_five_seconds(self):
         timing = identity_timing_profile("podcast", template="dialogue_qa")
         self.assertEqual(timing["intro_silence_seconds"], 0.0)
