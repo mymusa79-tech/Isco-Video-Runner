@@ -861,7 +861,7 @@ def _synthesize_sectioned_voice_pass(
                 # hook/prayer/topic sequence; preserve its original split behavior.
                 same_b_turn_continues = bool(
                     continuation_after_prayer
-                    and not re.match(r"^[AB]:\\s+", continuation_after_prayer)
+                    and not re.match(r"^[AB]:\s+", continuation_after_prayer)
                 )
                 if prayer_pos > 0 and same_b_turn_continues:
                     before_prayer = section_text[:prayer_pos].strip()
