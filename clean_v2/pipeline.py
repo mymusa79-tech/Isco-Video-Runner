@@ -852,31 +852,54 @@ def _synthesize_sectioned_voice_pass(
             # The entire approved opening scene is the hook: no prayer voice,
             # no branded opening, no new narrator sentence.
             voice_units.append(("hook", section_text))
-        elif fmt in {"short", "film", "podcast"} and index == 1:
+        elif fmt in {"short", "film", "podcast"} and (index == 1 or fmt == "podcast"):
             prayer_pos = section_text.find(PRAYER_SENTENCE)
-            if prayer_pos <= 0:
-                raise RuntimeError("Timeline First requires explicit hook/prayer voice units")
-            hook_text = section_text[:prayer_pos].strip()
-
-            if fmt == "podcast":
-                after_prayer = _reattach_dialogue_speaker_label(
-                    hook_text,
-                    section_text[prayer_pos + len(PRAYER_SENTENCE):].strip(),
-                )
-                if str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa":
-                    # Outside the Text: A hook -> intro -> B bridge -> prayer -> B answer.
-                    podcast_hook = _podcast_opening_hook(hook_text, template="dialogue_qa")
-                    bridge_text = hook_text[len(podcast_hook):].strip()
+            if fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa":
+                if prayer_pos > 0:
+                    before_prayer = section_text[:prayer_pos].strip()
+                    if index == 1:
+                        podcast_hook = _podcast_opening_hook(before_prayer, template="dialogue_qa")
+                        voice_units.append(("hook", podcast_hook))
+                        before_prayer = before_prayer[len(podcast_hook):].strip()
+                    bridge_matches = list(re.finditer(r"(?<!\\S)B:\\s+", before_prayer))
+                    if not bridge_matches:
+                        raise RuntimeError("podcast_dialogue_qa_delayed_bridge_missing")
+                    bridge_match = bridge_matches[-1]
+                    before_bridge = before_prayer[:bridge_match.start()].strip()
+                    bridge_text = before_prayer[bridge_match.end():].strip()
+                    if before_bridge:
+                        voice_units.extend(("topic", item) for item in _bounded_voice_chunks(before_bridge))
+                    voice_units.append(("intro_bridge", f"B: {bridge_text}"))
+                    voice_units.append(("prayer", PRAYER_SENTENCE))
+                    after_prayer = _reattach_dialogue_speaker_label(
+                        before_prayer,
+                        section_text[prayer_pos + len(PRAYER_SENTENCE):].strip(),
+                    )
+                    if after_prayer:
+                        voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
+                elif index == 1:
+                    podcast_hook = _podcast_opening_hook(section_text, template="dialogue_qa")
                     voice_units.append(("hook", podcast_hook))
-                    if bridge_text:
-                        voice_units.append(("intro_bridge", bridge_text))
+                    remainder = section_text[len(podcast_hook):].strip()
+                    if remainder:
+                        voice_units.extend(("topic", item) for item in _bounded_voice_chunks(remainder))
                 else:
+                    voice_units.extend(("topic", item) for item in _bounded_voice_chunks(section_text))
+            elif index == 1:
+                if prayer_pos <= 0:
+                    raise RuntimeError("Timeline First requires explicit hook/prayer voice units")
+                hook_text = section_text[:prayer_pos].strip()
+                if fmt == "podcast":
+                    after_prayer = _reattach_dialogue_speaker_label(
+                        hook_text,
+                        section_text[prayer_pos + len(PRAYER_SENTENCE):].strip(),
+                    )
                     # Preserve the legacy/Ala Mahl opening exchange and its voice unit.
                     voice_units.append(("hook", hook_text))
-                voice_units.append(("prayer", PRAYER_SENTENCE))
-                if after_prayer:
-                    voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
-            elif fmt == "short":
+                    voice_units.append(("prayer", PRAYER_SENTENCE))
+                    if after_prayer:
+                        voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
+                elif fmt == "short":
                 # Shorts: hook -> prayer -> topic (no spoken channel definition, no logo card).
                 voice_units.extend([("hook", hook_text), ("prayer", PRAYER_SENTENCE)])
                 voice_units.extend(
@@ -1190,8 +1213,8 @@ def _synthesize_sectioned_voice_pass(
 
             elif (
                 fmt in IDENTITY_TIMELINE_FORMATS
-                and index == 1
                 and role == "prayer"
+                and (fmt == "podcast" or index == 1)
             ):
                 timing = identity_timing_profile(fmt, template=str(ready_doc.get("template") or ("dialogue_qa" if fmt == "podcast" else "")))
                 pause_path = chunk_path.parent / "post-prayer-silence.wav"
@@ -6935,12 +6958,12 @@ PODCAST_MIN_ESTIMATED_WORDS = int(PODCAST_MIN_ESTIMATED_SECONDS * PODCAST_ESTIMA
 # 8-minute floor expressed in words; the range is the 10-20 minute
 # editorial range. Neither is a padding target.
 PODCAST_BRIDGE_GUIDANCE = (
-    "BRIDGE INTO THE PRAYER: after A's hook, Charon's first short bridge is spoken under the 2.5s visual identity card "
-    "sentence of about 4-12 words that acknowledges THIS episode's question and says the answer comes after a brief pause "
-    "(in the spirit of: I will answer you, but first). Word it freshly for this topic and tone; never reuse a stock phrase "
-    "across episodes, never ask a question in it, and never start the actual answer inside it. Write it as `B: <bridge>.` and "
-    f"then put the exact token {PODCAST_PRAYER_MARKER} once, on its own, directly after it. Do NOT write the prayer or any "
-    "religious wording yourself; the host replaces the token. After the prayer, continue the SAME B turn with the substantive answer; do not repeat the `B:` label."
+    "DELAYED IDENTITY BRIDGE: do NOT put the prayer marker or identity bridge in the opening. "
+    "Keep the opening hook and dialogue uninterrupted. After at least 520 spoken words (roughly 3-4 minutes), "
+    "choose a natural B turn and use its first complete short sentence (2-14 words) as the bridge under the 2.5s "
+    "visual identity card. Put the exact token " + PODCAST_PRAYER_MARKER + " immediately after that sentence. "
+    "Do NOT invent a bridge, prayer, or extra dialogue; use a sentence already in the episode. "
+    "The host replaces the marker with the prayer, then the SAME B turn continues without repeating the B label."
 )
 PODCAST_EDITORIAL_MIN_MINUTES = 10
 PODCAST_EDITORIAL_MAX_MINUTES = 20

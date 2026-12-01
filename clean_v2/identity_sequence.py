@@ -68,9 +68,9 @@ _TIMING_PROFILES = {
         "final_silence_seconds": 3.50,
     },
     "podcast": {
-        # Outside the Text has its own deliberate podcast rhythm:
-        # Owner retention decision (29 Nov 2026): A's hook comes first,
-        # A hook -> B bridge under the 2.5s identity overlay -> prayer -> B answer.
+        # Outside the Text retention decision (1 Dec 2026): keep the opening
+        # dialogue uninterrupted for at least 520 spoken words (~3-4 minutes),
+        # then overlay the 2.5s identity card on a short B bridge before prayer.
         # The card overlays real speech; there is no silent intro gap.
         "post_hook_silence_seconds": 0.25,
         "intro_silence_seconds": 0.00,
@@ -595,6 +595,53 @@ def _merge_dialogue_qa_b_turn_after_prayer(text: str, template: str) -> str:
 
 
 
+
+PODCAST_DIALOGUE_QA_IDENTITY_MIN_WORDS = 520
+
+
+def _place_dialogue_qa_identity_after_retention_boundary(
+    sections: list[dict[str, Any]],
+    *,
+    minimum_words: int = PODCAST_DIALOGUE_QA_IDENTITY_MIN_WORDS,
+) -> None:
+    """Move the host-owned prayer marker to a complete short B sentence after 520 words.
+
+    At a normal spoken pace this puts the identity sequence roughly 3-4 minutes
+    into the episode. The marker is placed only at a real B-turn sentence boundary;
+    no dialogue is invented, deleted, or reordered.
+    """
+    spoken_words = 0
+    for section in sections:
+        source = " ".join(str(section.get("narration") or "").split()).strip()
+        matches = list(re.finditer(r"(?<!\S)([AB]):\s+", source))
+        for index, match in enumerate(matches):
+            turn_start = match.end()
+            turn_end = matches[index + 1].start() if index + 1 < len(matches) else len(source)
+            turn_text = source[turn_start:turn_end].strip()
+            turn_words = len(turn_text.split())
+            if match.group(1) == "B" and spoken_words >= minimum_words:
+                sentence_end = re.search(r"[.!؟](?=\s|$)", turn_text)
+                if sentence_end is not None:
+                    bridge = turn_text[:sentence_end.end()].strip()
+                    bridge_words = len(bridge.split())
+                    if (
+                        2 <= bridge_words <= _PODCAST_BRIDGE_MAX_WORDS
+                        and "؟" not in bridge
+                        and "?" not in bridge
+                        and PRAYER_SENTENCE not in bridge
+                    ):
+                        continuation = turn_text[sentence_end.end():].strip()
+                        section["narration"] = (
+                            f"{source[:match.start()]}B: {bridge} "
+                            f"{PODCAST_PRAYER_MARKER} {continuation}"
+                        ).strip()
+                        return
+            spoken_words += turn_words
+    raise RuntimeError(
+        "podcast_dialogue_qa_retention_boundary_missing "
+        f"required_words={minimum_words} available_words={spoken_words}"
+    )
+
 def inject_spoken_identity(
     sections: list[dict[str, Any]],
     *,
@@ -606,7 +653,7 @@ def inject_spoken_identity(
 ) -> None:
     """Insert host-owned identity without breaking the approved format-specific order.
 
-    Outside the Text dialogue_qa: A hook -> B bridge spoken under the identity card -> prayer -> B answer.
+    Outside the Text dialogue_qa: A hook -> uninterrupted dialogue for 520 words -> identity card over B bridge -> prayer -> dialogue.
     Legacy/Ala Mahl podcast retains its A/B opening exchange before the prayer.
     Film/Short retain their existing hook -> prayer/channel-definition -> topic contracts.
     Visual identity is timed from measured voice-unit boundaries inside Timeline First.
@@ -623,8 +670,8 @@ def inject_spoken_identity(
     closer = " ".join(str(closer or "").split()).strip()
 
     bridge_in_place = False
-    if fmt == "podcast":
-        # Marker first: it is not a phrase to strip, it carries the bridge placement.
+    if fmt == "podcast" and template != "dialogue_qa":
+        # Preserve the legacy/Ala Mahl marker placement unchanged.
         bridge_in_place = _podcast_marker_prayer_in_place(sections)
 
     for section in sections:
@@ -633,6 +680,13 @@ def inject_spoken_identity(
             if phrase:
                 narration = " ".join(narration.replace(phrase, " ").split()).strip()
         section["narration"] = narration
+
+    if fmt == "podcast" and template == "dialogue_qa":
+        # Outside the Text: keep the opening dialogue uninterrupted, then place
+        # identity after a real B sentence once at least 520 spoken words have passed.
+        _place_dialogue_qa_identity_after_retention_boundary(sections)
+        _finish_closer(sections, fmt, closer)
+        return
 
     # Cinematic Monoclip deliberately has no prayer interrupt or intro card.
     # The writer owns the whole hook; the original normal-Short path is untouched.
