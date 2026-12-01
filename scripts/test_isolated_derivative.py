@@ -68,6 +68,28 @@ class DerivativeTests(unittest.TestCase):
             self.assertEqual(result["voice_provider"], "gemini-3.8:Charon")
             self.assertEqual(json.dumps(script, ensure_ascii=False), before)
 
+    def test_legacy_hook_only_podcast_timeline_does_not_require_identity_audio(self):
+        from clean_v2.timeline_first import _identity_events
+
+        units = [
+            {"role": "hook", "start": 0.0, "end": 2.0},
+            {"role": "post_hook_silence", "start": 2.0, "end": 2.2},
+            {"role": "topic", "start": 2.2, "end": 12.0},
+            {"role": "final_silence", "start": 12.0, "end": 15.0},
+        ]
+        events = _identity_events(
+            units,
+            voice_seconds=15.0,
+            require_identity=True,
+            fmt="podcast",
+            template="dialogue_qa",
+        )
+        self.assertEqual([event["kind"] for event in events], [
+            "hook", "post_hook_silence", "topic", "outro", "final_silence"
+        ])
+        self.assertEqual(events[2]["start"], 2.2)
+        self.assertEqual(events[2]["end"], 12.0)
+
     def test_first_voice_pass_measures_requested_text_without_a_second_synthesis(self):
         from clean_v2.pipeline import _synthesize_sectioned_voice
         from clean_v2.timeline_first import build_voice_owned_timeline

@@ -23,11 +23,43 @@ ANSWER = "B: لأن الدماغ يفضل الراحة الآن على المك�
 
 def _run(narration, extra=None):
     sections = [{"narration": narration}] + (extra or [])
-    inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
+    inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa", retention_min_words=0)
     return sections
 
 
 class BridgeInjectionTests(unittest.TestCase):
+    def test_dialogue_qa_identity_marker_is_delayed_until_after_520_words(self):
+        opening = "A: " + " ".join(["تفصيل"] * 190) + "."
+        middle = " B: " + " ".join(["ملاحظة"] * 190) + "."
+        bridge = " B: سأجيبك بوضوح."
+        continuation = " ثم نكمل الفكرة بالتفصيل."
+        sections = [
+            {"narration": opening + middle},
+            {"narration": " A: " + " ".join(["اعتراض"] * 190) + "." + bridge + continuation},
+        ]
+        inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
+        joined = " ".join(item["narration"] for item in sections)
+        self.assertEqual(joined.count(PRAYER_SENTENCE), 1)
+        self.assertGreater(joined.index(PRAYER_SENTENCE), joined.index("اعتراض"))
+        self.assertIn("سأجيبك بوضوح. " + PRAYER_SENTENCE, joined)
+        self.assertNotIn(PODCAST_PRAYER_MARKER, joined)
+        self.assertIn("ثم نكمل الفكرة بالتفصيل", joined)
+
+    def test_520_word_threshold_never_splits_a_b_sentence_or_connected_clause(self):
+        opening = "A: " + " ".join(["تفصيل"] * 260) + "."
+        middle = " B: " + " ".join(["ملاحظة"] * 260) + "."
+        bridge_sentence = "B: سأجيبك بعد أن أنهي الفكرة كاملة."
+        continuation = "ثم أكمل السبب من النقطة التي توقفت عندها."
+        sections = [
+            {"narration": opening + middle},
+            {"narration": " A: " + " ".join(["اعتراض"] * 10) + ". " + bridge_sentence + " " + continuation},
+        ]
+        inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
+        joined = " ".join(item["narration"] for item in sections)
+        expected = "سأجيبك بعد أن أنهي الفكرة كاملة. " + PRAYER_SENTENCE
+        self.assertIn(expected, joined)
+        self.assertIn(PRAYER_SENTENCE + " " + continuation, joined)
+        self.assertNotIn("كاملة " + PRAYER_SENTENCE, joined)
     def test_podcast_identity_intro_is_shortened_to_two_point_five_seconds(self):
         timing = identity_timing_profile("podcast", template="dialogue_qa")
         self.assertEqual(timing["intro_silence_seconds"], 0.0)
@@ -116,7 +148,8 @@ class BridgePromptTests(unittest.TestCase):
         prompt = _script_prompt(self._brief("podcast"), self._plan())
         self.assertIn(PODCAST_BRIDGE_GUIDANCE, prompt)
         self.assertIn(PODCAST_PRAYER_MARKER, PODCAST_BRIDGE_GUIDANCE)
-        self.assertIn("spoken under the 2.5s visual identity card", PODCAST_BRIDGE_GUIDANCE)
+        self.assertIn("After at least 520 spoken words", PODCAST_BRIDGE_GUIDANCE)
+        self.assertIn("do NOT put the prayer marker or identity bridge in the opening", PODCAST_BRIDGE_GUIDANCE)
         self.assertNotIn(PRAYER_SENTENCE, PODCAST_BRIDGE_GUIDANCE)
 
     def test_word_count_ignores_marker(self):
