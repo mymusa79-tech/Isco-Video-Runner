@@ -861,12 +861,12 @@ def _synthesize_sectioned_voice_pass(
                         podcast_hook = _podcast_opening_hook(before_prayer, template="dialogue_qa")
                         voice_units.append(("hook", podcast_hook))
                         before_prayer = before_prayer[len(podcast_hook):].strip()
-                    bridge_matches = list(re.finditer(r"(?<!\\S)B:\\s+", before_prayer))
+                    bridge_matches = list(re.finditer(r"(?<!\S)B:\s+", before_prayer))
                     if not bridge_matches:
                         raise RuntimeError("podcast_dialogue_qa_delayed_bridge_missing")
                     bridge_match = bridge_matches[-1]
                     b_turn = before_prayer[bridge_match.end():].strip()
-                    sentence_ends = list(re.finditer(r"[.!؟](?=\\s|$)", b_turn))
+                    sentence_ends = list(re.finditer(r"[.!؟](?=\s|$)", b_turn))
                     if not sentence_ends or b_turn[sentence_ends[-1].end():].strip():
                         raise RuntimeError("podcast_dialogue_qa_bridge_not_sentence_boundary")
                     bridge_end = sentence_ends[-1].end()
