@@ -38,9 +38,10 @@ def _run(narration, extra=None):
         ]
         inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
         joined = " ".join(item["narration"] for item in sections)
-        self.assertEqual(joined.count(PODCAST_PRAYER_MARKER), 1)
-        self.assertGreater(joined.index(PODCAST_PRAYER_MARKER), joined.index("اعتراض"))
-        self.assertIn("سأجيبك بوضوح. " + PODCAST_PRAYER_MARKER, joined)
+        self.assertEqual(joined.count(PRAYER_SENTENCE), 1)
+        self.assertGreater(joined.index(PRAYER_SENTENCE), joined.index("اعتراض"))
+        self.assertIn("سأجيبك بوضوح. " + PRAYER_SENTENCE, joined)
+        self.assertNotIn(PODCAST_PRAYER_MARKER, joined)
         self.assertIn("ثم نكمل الفكرة بالتفصيل", joined)
 
 
