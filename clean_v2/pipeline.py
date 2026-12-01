@@ -861,23 +861,39 @@ def _synthesize_sectioned_voice_pass(
                         podcast_hook = _podcast_opening_hook(before_prayer, template="dialogue_qa")
                         voice_units.append(("hook", podcast_hook))
                         before_prayer = before_prayer[len(podcast_hook):].strip()
-                    bridge_matches = list(re.finditer(r"(?<!\\S)B:\\s+", before_prayer))
+                    bridge_matches = list(re.finditer(r"(?<!\S)B:\s+", before_prayer))
                     if not bridge_matches:
                         raise RuntimeError("podcast_dialogue_qa_delayed_bridge_missing")
                     bridge_match = bridge_matches[-1]
+                    b_turn = before_prayer[bridge_match.end():].strip()
+                    sentence_ends = list(re.finditer(r"[.!؟](?=\s|$)", b_turn))
+                    if not sentence_ends or b_turn[sentence_ends[-1].end():].strip():
+                        raise RuntimeError("podcast_dialogue_qa_bridge_not_sentence_boundary")
+                    bridge_end = sentence_ends[-1].end()
+                    bridge_text = b_turn[:bridge_end].strip()
+                    preceding_b_text = b_turn[bridge_end:].strip()
+                    if not bridge_text or len(bridge_text.split()) > 14:
+                        raise RuntimeError("podcast_dialogue_qa_bridge_sentence_invalid")
                     before_bridge = before_prayer[:bridge_match.start()].strip()
-                    bridge_text = before_prayer[bridge_match.end():].strip()
                     if before_bridge:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(before_bridge))
                     voice_units.append(("intro_bridge", f"B: {bridge_text}"))
                     voice_units.append(("prayer", PRAYER_SENTENCE))
                     after_prayer = _reattach_dialogue_speaker_label(
                         before_prayer,
-                        section_text[prayer_pos + len(PRAYER_SENTENCE):].strip(),
+                        (preceding_b_text + " " + section_text[prayer_pos + len(PRAYER_SENTENCE):].strip()).strip(),
                     )
                     if after_prayer:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
                 elif index == 1:
+                    podcast_hook = _podcast_opening_hook(section_text, template="dialogue_qa")
+                    voice_units.append(("hook", podcast_hook))
+                    remainder = section_text[len(podcast_hook):].strip()
+                    if remainder:
+                        voice_units.extend(("topic", item) for item in _bounded_voice_chunks(remainder))
+                else:
+                    voice_units.extend(("topic", item) for item in _bounded_voice_chunks(section_text))
+            elif index == 1:
                     podcast_hook = _podcast_opening_hook(section_text, template="dialogue_qa")
                     voice_units.append(("hook", podcast_hook))
                     remainder = section_text[len(podcast_hook):].strip()
