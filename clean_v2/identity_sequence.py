@@ -692,6 +692,12 @@ def inject_spoken_identity(
         _place_dialogue_qa_identity_after_retention_boundary(
             sections, minimum_words=retention_min_words
         )
+        # The marker is an editorial placement token only; replace it with the
+        # host-owned prayer before validation and TTS chunking.
+        for section in sections:
+            section["narration"] = str(section.get("narration") or "").replace(
+                PODCAST_PRAYER_MARKER, PRAYER_SENTENCE
+            )
         _finish_closer(sections, fmt, closer)
         return
 
