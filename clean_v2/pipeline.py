@@ -886,22 +886,6 @@ def _synthesize_sectioned_voice_pass(
                     if after_prayer:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
                 elif index == 1:
-                    podcast_hook = _podcast_opening_hook(section_text, template="dialogue_qa")
-                    voice_units.append(("hook", podcast_hook))
-                    remainder = section_text[len(podcast_hook):].strip()
-                    if remainder:
-                        voice_units.extend(("topic", item) for item in _bounded_voice_chunks(remainder))
-                else:
-                    voice_units.extend(("topic", item) for item in _bounded_voice_chunks(section_text))
-            elif index == 1:
-                    podcast_hook = _podcast_opening_hook(section_text, template="dialogue_qa")
-                    voice_units.append(("hook", podcast_hook))
-                    remainder = section_text[len(podcast_hook):].strip()
-                    if remainder:
-                        voice_units.extend(("topic", item) for item in _bounded_voice_chunks(remainder))
-                else:
-                    voice_units.extend(("topic", item) for item in _bounded_voice_chunks(section_text))
-            elif index == 1:
                 if prayer_pos <= 0:
                     raise RuntimeError("Timeline First requires explicit hook/prayer voice units")
                 hook_text = section_text[:prayer_pos].strip()
