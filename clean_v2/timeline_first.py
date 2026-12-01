@@ -269,6 +269,63 @@ def _identity_events(
     pre_topic_silence = _one_role(units, "pre_topic_silence")
     final_silence = _one_role(units, "final_silence")
 
+    if fmt == "podcast" and prayer is None:
+        # Backward compatibility: some legacy podcast passes intentionally contain
+        # only a measured hook followed by uninterrupted dialogue. They have no
+        # prayer, identity card, or intro bridge, so do not apply the full identity
+        # bounds contract to them.
+        missing = hook is None or post_hook_silence is None
+        if require_identity and missing:
+            raise TimelineFirstError(
+                "TIMELINE_FIRST_PODCAST_HOOK_ONLY_BOUNDS_MISSING "
+                f"hook={hook is not None} post_hook_silence={post_hook_silence is not None}"
+            )
+        if missing:
+            return []
+        topic_start = float(post_hook_silence["end"])
+        topic_end = (
+            float(final_silence["start"])
+            if final_silence is not None
+            else voice_seconds
+        )
+        events = [
+            {
+                "kind": "hook",
+                "source": "measured_voice_chunk",
+                "start": float(hook["start"]),
+                "end": float(hook["end"]),
+            },
+            {
+                "kind": "post_hook_silence",
+                "source": "measured_structural_silence",
+                "start": float(post_hook_silence["start"]),
+                "end": float(post_hook_silence["end"]),
+            },
+        ]
+        if topic_end > topic_start:
+            events.append({
+                "kind": "topic",
+                "source": "measured_voice_timeline",
+                "start": topic_start,
+                "end": topic_end,
+            })
+        if final_silence is not None:
+            events.extend([
+                {
+                    "kind": "outro",
+                    "source": "post_payoff_terminal_silence",
+                    "start": float(final_silence["start"]),
+                    "end": float(final_silence["end"]),
+                },
+                {
+                    "kind": "final_silence",
+                    "source": "measured_silence_chunk",
+                    "start": float(final_silence["start"]),
+                    "end": float(final_silence["end"]),
+                },
+            ])
+        return events
+
     if fmt == "podcast":
         missing = (
             hook is None
