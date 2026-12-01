@@ -866,22 +866,20 @@ def _synthesize_sectioned_voice_pass(
                         raise RuntimeError("podcast_dialogue_qa_delayed_bridge_missing")
                     bridge_match = bridge_matches[-1]
                     b_turn = before_prayer[bridge_match.end():].strip()
-                    sentence_ends = list(re.finditer(r"[.!؟](?=\s|$)", b_turn))
-                    if not sentence_ends or b_turn[sentence_ends[-1].end():].strip():
+                    first_sentence = re.search(r"[.!؟](?=\\s|$)", b_turn)
+                    if first_sentence is None:
                         raise RuntimeError("podcast_dialogue_qa_bridge_not_sentence_boundary")
-                    bridge_end = sentence_ends[-1].end()
-                    bridge_text = b_turn[:bridge_end].strip()
-                    if not bridge_text:
+                    bridge_text = b_turn[:first_sentence.end()].strip()
+                    bridge_words = len(bridge_text.split())
+                    if not 2 <= bridge_words <= 14:
                         raise RuntimeError("podcast_dialogue_qa_bridge_sentence_invalid")
                     before_bridge = before_prayer[:bridge_match.start()].strip()
                     if before_bridge:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(before_bridge))
                     voice_units.append(("intro_bridge", f"B: {bridge_text}"))
                     voice_units.append(("prayer", PRAYER_SENTENCE))
-                    after_prayer = _reattach_dialogue_speaker_label(
-                        before_prayer,
-                        section_text[prayer_pos + len(PRAYER_SENTENCE):].strip(),
-                    )
+                    continuation = section_text[prayer_pos + len(PRAYER_SENTENCE):].strip()
+                    after_prayer = _reattach_dialogue_speaker_label(before_prayer, continuation)
                     if after_prayer:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
                 elif index == 1:
