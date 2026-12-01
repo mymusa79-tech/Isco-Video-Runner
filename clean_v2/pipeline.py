@@ -900,13 +900,13 @@ def _synthesize_sectioned_voice_pass(
                     if after_prayer:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
                 elif fmt == "short":
-                # Shorts: hook -> prayer -> topic (no spoken channel definition, no logo card).
-                voice_units.extend([("hook", hook_text), ("prayer", PRAYER_SENTENCE)])
-                voice_units.extend(
-                    ("topic", item) for item in _bounded_voice_chunks(
-                        section_text[prayer_pos + len(PRAYER_SENTENCE):].strip()
+                    # Shorts: hook -> prayer -> topic (no spoken channel definition, no logo card).
+                    voice_units.extend([("hook", hook_text), ("prayer", PRAYER_SENTENCE)])
+                    voice_units.extend(
+                        ("topic", item) for item in _bounded_voice_chunks(
+                            section_text[prayer_pos + len(PRAYER_SENTENCE):].strip()
+                        )
                     )
-                )
             elif fmt == "film" and not " ".join(str(identity_definition or "").split()).strip():
                 # Story film: hook -> prayer -> topic, no spoken channel definition.
                 voice_units.extend([("hook", hook_text), ("prayer", PRAYER_SENTENCE)])
