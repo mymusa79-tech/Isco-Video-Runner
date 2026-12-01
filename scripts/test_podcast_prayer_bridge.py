@@ -28,13 +28,13 @@ def _run(narration, extra=None):
 
 
     def test_dialogue_qa_identity_marker_is_delayed_until_after_520_words(self):
-        opening = "A: " + " ".join(["تفصيل"] * 150) + "."
-        middle = " B: " + " ".join(["ملاحظة"] * 150) + "."
+        opening = "A: " + " ".join(["تفصيل"] * 190) + "."
+        middle = " B: " + " ".join(["ملاحظة"] * 190) + "."
         bridge = " B: سأجيبك بوضوح."
         continuation = " ثم نكمل الفكرة بالتفصيل."
         sections = [
             {"narration": opening + middle},
-            {"narration": " A: " + " ".join(["اعتراض"] * 150) + "." + bridge + continuation},
+            {"narration": " A: " + " ".join(["اعتراض"] * 190) + "." + bridge + continuation},
         ]
         inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
         joined = " ".join(item["narration"] for item in sections)
