@@ -150,30 +150,28 @@ class ApprovedIdentityLiteTests(unittest.TestCase):
         self.assertEqual(first.count(PRAYER_SENTENCE), 1)
         self.assertEqual(first.count(SHORT_CHANNEL_DEFINITION), 0)
 
-    def test_outside_text_podcast_orders_A_hook_B_intro_bridge_prayer_then_B_answer(self) -> None:
+    def test_outside_text_podcast_delays_identity_until_after_520_words(self) -> None:
+        opening_a = "A: " + " ".join(["سؤال"] * 260) + "."
+        opening_b = " B: " + " ".join(["تفصيل"] * 260) + "."
         sections = [
-            {
-                "id": "s1",
-                "narration": (
-                    "A: لماذا أعرف ما أريد ومع ذلك لا أتحرك؟ "
-                    "B: لأن وضوح الهدف لا يلغي احتكاك البداية."
-                ),
-            },
+            {"id": "s1", "narration": opening_a + opening_b},
             {
                 "id": "s2",
-                "narration": "B: هنا يبدأ الفرق حين تصبح أول حركة قابلة للتنفيذ.",
+                "narration": (
+                    "A: " + " ".join(["اعتراض"] * 10) + ". "
+                    "B: سأجيبك بوضوح. ثم نكمل الفكرة من النقطة التالية."
+                ),
             },
         ]
-        inject_spoken_identity(sections, fmt="podcast", opener="ignored dynamic opener", template="dialogue_qa")
-        first = sections[0]["narration"]
-        self.assertTrue(first.startswith("A: لماذا أعرف ما أريد"))
-        self.assertEqual(first.count(PRAYER_SENTENCE), 1)
-        self.assertEqual(first.count(PODCAST_CHANNEL_DEFINITION), 0)
-        # Owner order (29 Nov 2026): A hook -> identity overlay + B bridge -> prayer -> B answer.
-        self.assertLess(first.index("A: لماذا أعرف ما أريد"), first.index("سأجيبك على هذا"))
-        self.assertLess(first.index("سأجيبك على هذا"), first.index(PRAYER_SENTENCE))
-        self.assertLess(first.index(PRAYER_SENTENCE), first.index("لأن وضوح الهدف لا يلغي احتكاك البداية"))
-        self.assertTrue(sections[1]["narration"].startswith("B: هنا يبدأ الفرق"))
+        inject_spoken_identity(
+            sections, fmt="podcast", opener="ignored dynamic opener", template="dialogue_qa"
+        )
+        self.assertNotIn(PRAYER_SENTENCE, sections[0]["narration"])
+        second = sections[1]["narration"]
+        self.assertIn("سأجيبك بوضوح. " + PRAYER_SENTENCE, second)
+        self.assertIn(PRAYER_SENTENCE + " ثم نكمل الفكرة", second)
+        self.assertEqual(sum(item["narration"].count(PRAYER_SENTENCE) for item in sections), 1)
+        self.assertEqual(sum(item["narration"].count(PODCAST_CHANNEL_DEFINITION) for item in sections), 0)
         assert_spoken_identity(sections, fmt="podcast", opener="ignored dynamic opener")
 
         timing = identity_timing_profile("podcast", template="dialogue_qa")
