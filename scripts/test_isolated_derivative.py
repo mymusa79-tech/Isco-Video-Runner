@@ -55,12 +55,21 @@ def long_form_podcast_manifest():
     """Use a valid long-form dialogue with unique turns beyond the delayed identity boundary."""
     doc = manifest("podcast")
     turns = doc["script"]["sections"][0]["turns"]
-    # Keep the approved opening and scene boundary intact. Distinct sentence text
-    # makes the final excerpt uniquely align to the measured post-boundary audio.
+    # Keep the approved opening and scene boundary intact. Only three B turns
+    # use the permitted extended length; the remaining exchanges stay concise.
     for index in range(11):
+        answer = (
+            f"في التجربة رقم {index + 1} نبدأ بفعل محدد ونكمل ما نستطيع دون انتظار الظروف المثالية، "
+            "ثم نراجع النتيجة ونتعلم منها ونكرر المحاولة بهدوء وثبات حتى يصبح التغيير جزءًا من يومنا المعتاد. "
+            "لا نطلب من أنفسنا إنجاز كل شيء دفعة واحدة، بل نختار خطوة واضحة ونمنحها وقتًا كافيًا "
+            "ونلاحظ أثرها الحقيقي في حياتنا."
+            if index < 3 else
+            f"في التجربة رقم {index + 1} نبدأ بفعل محدد اليوم، ثم نراجع ما حدث ونتعلم منه. "
+            "لا ننتظر الظروف المثالية؛ نختار خطوة صغيرة ونكررها بهدوء حتى تصبح جزءًا من يومنا."
+        )
         turns.extend([
             {"speaker": "A", "text": f"ما الذي يمنعنا من البدء في الخطوة رقم {index + 1} رغم وضوح أثرها؟"},
-            {"speaker": "B", "text": f"في التجربة رقم {index + 1} نبدأ بفعل محدد ونكمل ما نستطيع دون انتظار الظروف المثالية، ثم نراجع النتيجة ونتعلم منها ونكرر المحاولة بهدوء وثبات حتى يصبح التغيير جزءًا من يومنا المعتاد. لا نطلب من أنفسنا إنجاز كل شيء دفعة واحدة، بل نختار خطوة واضحة ونمنحها وقتًا كافيًا ونلاحظ أثرها الحقيقي في حياتنا."},
+            {"speaker": "B", "text": answer},
         ])
     return doc
 
