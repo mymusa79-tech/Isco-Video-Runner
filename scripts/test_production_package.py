@@ -310,14 +310,27 @@ class ApprovedArtifactsTests(unittest.TestCase):
                     # boundary; give this production fixture a realistic long-form
                     # dialogue instead of weakening the production contract for a
                     # 121-word test-only episode.
-                    turns = pack["production"]["script"]["sections"][0]["turns"]
-                    # Keep within the fixture's ten-turn section capacity while
-                    # exceeding the 520-word delayed-identity threshold.
-                    for index in range(9):
-                        turns.extend([
-                            {"speaker": "A", "text": f"لماذا نؤجل الخطوة المهمة رقم {index + 1} رغم أننا نعرف أنها ضرورية لحياتنا؟"},
-                            {"speaker": "B", "text": "هذا جواب واضح ومباشر. " + " ".join(["تفصيل"] * 55) + "."},
-                        ])
+                    sections = pack["production"]["script"]["sections"]
+                    # Seven realistic A/B exchanges across the two sections. Only
+                    # three B turns use the permitted extended length (>45 words);
+                    # the rest remain within the normal 45-word limit. This crosses
+                    # the 520-word identity boundary without weakening dialogue QA.
+                    extended_slots = {(0, 0), (1, 0), (1, 1)}
+                    for section_index, section in enumerate(sections):
+                        turns = section["turns"]
+                        for exchange_index in range(3 if section_index == 0 else 4):
+                            a_text = (
+                                f"أريد أن أفهم لماذا نؤجل الخطوة المهمة رقم {exchange_index + 1} "
+                                "مع أننا نعرف أثرها في حياتنا ونرى نتائج التأجيل كل يوم، "
+                                "فما الذي يجعل البداية أصعب من الاستمرار في الانتظار؟"
+                            )
+                            is_extended = (section_index, exchange_index) in extended_slots
+                            b_words = 55 if is_extended else 40
+                            b_text = "هذا جواب واضح ومباشر. " + " ".join(["تفصيل"] * (b_words - 4)) + "."
+                            turns.extend([
+                                {"speaker": "A", "text": a_text},
+                                {"speaker": "B", "text": b_text},
+                            ])
                 brief = {"format": fmt}
                 script = owner_pack.build_artifacts(pack, brief, root)
                 approved = copy.deepcopy(script)
