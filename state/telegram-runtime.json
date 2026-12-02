@@ -1,10 +1,10 @@
 {
-  "active": true,
+  "active": false,
   "scope": "podcast",
   "kind": "",
   "topic": "أعرف ما يجب فعله… فلماذا لا أبدأ؟",
-  "stage": "بدأ الإنتاج",
+  "stage": "توقف التشغيل",
   "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/46823584366",
-  "result": "",
-  "updated_at": 1796192332
+  "result": "failure",
+  "updated_at": 1796193148
 }
