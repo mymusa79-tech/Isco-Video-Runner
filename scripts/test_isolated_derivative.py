@@ -51,11 +51,25 @@ def parent_fixture(root: Path, *, real_media=False) -> dict:
     return doc
 
 
+def long_form_podcast_manifest():
+    """Use a valid long-form dialogue for tests of the delayed 520-word identity."""
+    doc = manifest("podcast")
+    turns = doc["script"]["sections"][0]["turns"]
+    # Keep the approved opening and its scene boundary intact, then extend the
+    # fixture with ordinary in-band turns until it clears the production floor.
+    for index in range(11):
+        turns.extend([
+            {"speaker": "A", "text": f"ما الذي يجعل الخطوة التالية صعبة رغم وضوح أثرها في حياتنا؟"},
+            {"speaker": "B", "text": " ".join([f"تفصيل{index}"] * 40) + "."},
+        ])
+    return doc
+
+
 class DerivativeTests(unittest.TestCase):
     def test_optional_boundary_preparation_failure_keeps_original_voice_pass(self):
         from clean_v2.pipeline import _synthesize_sectioned_voice
         from scripts.test_production_package import imported_pack
-        doc = manifest("podcast")
+        doc = long_form_podcast_manifest()
         question, answer = [t["text"] for t in doc["script"]["sections"][1]["turns"]]
         doc["derivative"] = {"start_text": question, "end_text": answer}
         with tempfile.TemporaryDirectory() as temporary:
@@ -94,7 +108,7 @@ class DerivativeTests(unittest.TestCase):
         from clean_v2.pipeline import _synthesize_sectioned_voice
         from clean_v2.timeline_first import build_voice_owned_timeline
         from scripts.test_production_package import imported_pack
-        doc = manifest("podcast")
+        doc = long_form_podcast_manifest()
         question, answer = [t["text"] for t in doc["script"]["sections"][1]["turns"]]
         # Versioned Podcast derivatives must include the complete adjacent B reply,
         # not only its final sentence; the fixture intentionally exercises that contract.
