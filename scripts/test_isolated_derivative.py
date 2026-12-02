@@ -52,15 +52,15 @@ def parent_fixture(root: Path, *, real_media=False) -> dict:
 
 
 def long_form_podcast_manifest():
-    """Use a valid long-form dialogue for tests of the delayed 520-word identity."""
+    """Use a valid long-form dialogue with unique turns beyond the delayed identity boundary."""
     doc = manifest("podcast")
     turns = doc["script"]["sections"][0]["turns"]
-    # Keep the approved opening and its scene boundary intact, then extend the
-    # fixture with ordinary in-band turns until it clears the production floor.
+    # Keep the approved opening and scene boundary intact. Distinct sentence text
+    # makes the final excerpt uniquely align to the measured post-boundary audio.
     for index in range(11):
         turns.extend([
-            {"speaker": "A", "text": f"ما الذي يجعل الخطوة التالية صعبة رغم وضوح أثرها في حياتنا؟"},
-            {"speaker": "B", "text": " ".join([f"تفصيل{index}"] * 40) + "."},
+            {"speaker": "A", "text": f"ما الذي يمنعنا من البدء في الخطوة رقم {index + 1} رغم وضوح أثرها؟"},
+            {"speaker": "B", "text": f"في التجربة رقم {index + 1} نبدأ بفعل محدد ونكمل ما نستطيع دون انتظار الظروف المثالية، ثم نراجع النتيجة ونتعلم منها ونكرر المحاولة بهدوء وثبات حتى يصبح التغيير جزءًا من يومنا المعتاد."},
         ])
     return doc
 
@@ -109,9 +109,9 @@ class DerivativeTests(unittest.TestCase):
         from clean_v2.timeline_first import build_voice_owned_timeline
         from scripts.test_production_package import imported_pack
         doc = long_form_podcast_manifest()
-        question, answer = [t["text"] for t in doc["script"]["sections"][1]["turns"]]
-        # Versioned Podcast derivatives must include the complete adjacent B reply,
-        # not only its final sentence; the fixture intentionally exercises that contract.
+        question, answer = [t["text"] for t in doc["script"]["sections"][0]["turns"][-2:]]
+        # Select a complete, uniquely worded A/B exchange after the delayed identity
+        # boundary so the test measures the intended post-hook saved-audio units.
         end = answer
         doc["derivative"] = {"start_text": question, "end_text": end}
         with tempfile.TemporaryDirectory() as temporary:
@@ -127,7 +127,7 @@ class DerivativeTests(unittest.TestCase):
             self.assertEqual(count, len(voice.spoken))
             self.assertTrue(selected["text"].startswith("A: "+question))
             self.assertTrue(selected["text"].endswith(end))
-            self.assertEqual(selected["start"], next(r["start"] for r in rows if r["section_id"] == "s2"))
+            self.assertEqual(selected["start"], next(r["start"] for r in rows if r["section_id"] == "s1" and question in r["text"]))
 
     def test_pipeline_commits_primary_success_before_an_unexpected_derivative_exception(self):
         from scripts.test_production_package import imported_pack
