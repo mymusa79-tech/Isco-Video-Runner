@@ -49,9 +49,9 @@ class BridgeInjectionTests(unittest.TestCase):
         sections = [{"narration": opening + " " + long_b + bridge}]
         inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
         narration = sections[0]["narration"]
-        self.assertIn("النقطة الأهم الآن. " + PODCAST_PRAYER_MARKER, narration)
+        self.assertIn("ثم نصل إلى النقطة الأهم الآن. " + PRAYER_SENTENCE, narration)
         self.assertLess(narration.index("ملاحظة ملاحظة"), narration.index(PODCAST_PRAYER_MARKER))
-        self.assertEqual(narration.count(PODCAST_PRAYER_MARKER), 1)
+        self.assertEqual(narration.count(PRAYER_SENTENCE), 1)
 
     def test_ready_zip_ala_mahl_keeps_legacy_identity_contract(self):
         template = _identity_template_for_document({"format": "podcast", "template": "ala_mahl_dialogue"})
