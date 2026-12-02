@@ -839,9 +839,11 @@ def grade_clip(clip: Path, profile: str) -> str:
 
 
 def apply_owner_derivative_cover(cover_path: Path, report: dict[str, Any], index: int = 0) -> dict[str, Any]:
-    """The cover the editor designed for the derived Short, if the approved package carries one.
+    """Apply a legacy editor-supplied Short cover only when an older package contains one.
 
-    Replaces the frame-crop cover Cover Lite just made. Fail-soft: anything wrong keeps that cover.
+    New production packages omit derivative.cover. Cover Lite already creates the client-side
+    frame-derived artifact, so no separate thumbnail image is required. Fail-soft: legacy
+    override errors leave the generated Cover Lite artifact untouched.
     """
     try:
         directory = art_dir()

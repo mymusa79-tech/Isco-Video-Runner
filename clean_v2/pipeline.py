@@ -8687,57 +8687,14 @@ class CleanV2Pipeline:
                     podcast_short_report = derivative_report
                 else:
                     long_short_report = derivative_report
-                # Reuse the existing local cover/history owners after a good
-                # extraction. Their metadata is optional too.
-                try:
-                    if podcast_short_report.get("status") == "pass":
-                        podcast_short_cover_report = run_cover_lite_fail_soft(
-                            output_dir=output_dir, plan=plan, fmt="short",
-                            final_path=output_dir / "podcast-short.mp4",
-                            output_name="podcast-short-cover.jpg", report_name="podcast-short-cover.json",
-                            section_id=str(podcast_short_report.get("section_id") or ""),
-                            exclude_source_files=(str(cover_report.get("source_file") or ""),),
-                        )
-                        from clean_v2 import owner_art as _owner_art
-                        podcast_short_cover_report = _owner_art.apply_owner_derivative_cover(
-                            output_dir / "podcast-short-cover.jpg", podcast_short_cover_report)
-                        if isinstance(podcast_promo, Mapping):
-                            record_derived_short_signature(narrative_history_path, "podcast",
-                                                           str(podcast_promo.get("selection_signature") or ""))
-                    if long_short_report.get("status") == "pass":
-                        long_short_cover_report = run_cover_lite_fail_soft(
-                            output_dir=output_dir, plan=plan, fmt="short",
-                            final_path=output_dir / "long-short.mp4",
-                            output_name="long-short-cover.jpg", report_name="long-short-cover.json",
-                            section_id=str(long_short_report.get("section_id") or ""),
-                            exclude_source_files=(str(cover_report.get("source_file") or ""),),
-                        )
-                        from clean_v2 import owner_art as _owner_art
-                        long_short_cover_report = _owner_art.apply_owner_derivative_cover(
-                            output_dir / "long-short-cover.jpg", long_short_cover_report)
-                except Exception as derivative_sidecar_exc:
-                    print(f"Optional derivative sidecar warning: {type(derivative_sidecar_exc).__name__}")
-                # Extra Shorts of the same episode (production.json extra_derivatives): offline cuts of
-                # the accepted master, each with its own cover. Fail-soft per Short; never touches SUCCESS.
-                try:
-                    from clean_v2.derived_short import attempt_extras
-                    extra_short_reports = attempt_extras(output_dir)
-                    for _extra in extra_short_reports:
-                        if _extra.get("status") != "pass":
-                            continue
-                        _stem = str(_extra["file"])[:-4]
-                        _extra_cover = run_cover_lite_fail_soft(
-                            output_dir=output_dir, plan=plan, fmt="short",
-                            final_path=output_dir / str(_extra["file"]),
-                            output_name=f"{_stem}-cover.jpg", report_name=f"{_stem}-cover.json",
-                            section_id=str(_extra.get("section_id") or ""),
-                            exclude_source_files=(str(cover_report.get("source_file") or ""),),
-                        )
-                        from clean_v2 import owner_art as _owner_art_extra
-                        _owner_art_extra.apply_owner_derivative_cover(
-                            output_dir / f"{_stem}-cover.jpg", _extra_cover, index=int(_extra["index"]) - 1)
-                except Exception as extra_exc:
-                    print(f"Optional extra Shorts warning: {type(extra_exc).__name__}")
+                # Shorts are excerpts from the accepted master. Do not generate or require
+                # separate derivative thumbnails; the episode still and episode cover are
+                # the only authored visual assets in this workflow.
+                if podcast_short_report.get("status") == "pass" and isinstance(podcast_promo, Mapping):
+                    record_derived_short_signature(
+                        narrative_history_path, "podcast",
+                        str(podcast_promo.get("selection_signature") or ""),
+                    )
 
             # Audit exact exported master and local deliverables AFTER captions,
             # cover and derivative attempts. The certified Final Master QC is
