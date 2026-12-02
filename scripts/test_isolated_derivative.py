@@ -55,8 +55,13 @@ def long_form_podcast_manifest():
     """Use a valid long-form dialogue with unique turns beyond the delayed identity boundary."""
     doc = manifest("podcast")
     turns = doc["script"]["sections"][0]["turns"]
-    # Keep the approved opening and scene boundary intact. Only three B turns
-    # use the permitted extended length; the remaining exchanges stay concise.
+    # Keep the approved opening and scene boundary intact. The short starter
+    # fixture contains two generic long answers; make them concise so the
+    # complete long-form sample has exactly three extended B turns in total.
+    for turn in turns:
+        if turn["speaker"] == "B":
+            turn["text"] = "في البداية بدت الخطوة صغيرة، لكن إكمالها كشف أن الفعل يسبق الحماس ويمنحنا دليلًا عمليًا على قدرتنا على التغيير."
+    # Only three later B turns use the permitted extended length.
     for index in range(11):
         answer = (
             f"في التجربة رقم {index + 1} نبدأ بفعل محدد ونكمل ما نستطيع دون انتظار الظروف المثالية، "
