@@ -613,33 +613,37 @@ def _place_dialogue_qa_identity_after_retention_boundary(
     spoken_words = 0
     for section in sections:
         source = " ".join(str(section.get("narration") or "").split()).strip()
-        matches = list(re.finditer(r"(?<!\S)([AB]):\s+", source))
+        matches = list(re.finditer(r"(?<!\\S)([AB]):\\s+", source))
         for index, match in enumerate(matches):
             turn_start = match.end()
-            turn_end = matches[index + 1].start() if index + 1 < len(matches) else len(source)
+            turn_end = matches[index + 1].start() if index + 1 < matches.length else len(source)
             turn_text = source[turn_start:turn_end].strip()
             turn_words = len(turn_text.split())
-            if match.group(1) == "B" and spoken_words >= minimum_words:
-                sentence_end = re.search(r"[.!؟](?=\s|$)", turn_text)
-                if sentence_end is not None:
-                    bridge = turn_text[:sentence_end.end()].strip()
-                    bridge_words = len(bridge.split())
-                    if (
+            if match.group(1) == "B":
+                # Check the cumulative word count at each complete B sentence,
+                # including this turn. A turn can itself cross the 520-word floor.
+                sentence_start = 0
+                cumulative_words = spoken_words
+                for sentence_end in re.finditer(r"[.!؟](?=\\s|$)", turn_text):
+                    sentence = turn_text[sentence_start:sentence_end.end()].strip()
+                    cumulative_words += len(sentence.split())
+                    bridge_words = len(sentence.split())
+                    if cumulative_words >= minimum_words and (
                         2 <= bridge_words <= _PODCAST_BRIDGE_MAX_WORDS
-                        and "؟" not in bridge
-                        and "?" not in bridge
-                        and PRAYER_SENTENCE not in bridge
+                        and "؟" not in sentence
+                        and "?" not in sentence
+                        and PRAYER_SENTENCE not in sentence
                     ):
                         continuation = turn_text[sentence_end.end():].strip()
-                        # The bridge is only an insertion point. Preserve both the
-                        # remainder of this B turn and every later turn in the section.
+                        # Preserve the remainder of this B turn and every later turn.
                         following_turns = source[turn_end:].strip()
                         tail = " ".join(part for part in (continuation, following_turns) if part)
                         section["narration"] = (
-                            f"{source[:match.start()]}B: {bridge} "
+                            f"{source[:match.start()]}B: {sentence} "
                             f"{PODCAST_PRAYER_MARKER} {tail}"
                         ).strip()
                         return
+                    sentence_start = sentence_end.end()
             spoken_words += turn_words
     raise RuntimeError(
         "podcast_dialogue_qa_retention_boundary_missing "
