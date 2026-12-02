@@ -51677,8 +51677,8 @@
           "assets/episode_thumbnail_16x9.png": "90f42c2761e498f3a2b9932404c431ca125919a1df0a61ed080790b76c5c7af7"
         }
       },
-      "status": "awaiting_confirmation",
-      "confirmed_at": null,
+      "status": "confirmed_pending_dispatch",
+      "confirmed_at": "2026-12-02T06:18:09Z",
       "dispatched_at": null,
       "request_sha256": "fb393b04302a172440a67128af2c22cab303784478a0dad305a40d8afdca08c9",
       "owner_art": {
@@ -51686,7 +51686,8 @@
           "file_id": "BQACAgQAAxkBAAISl2sPt7_LWbRstbvdWOchNpphmEXyAAKCIwACUd94UBGIgWNErjZPPQQ",
           "sha256": "ff7bbaa08c6cb6b6eb86885f1c9fdb6ff679b75e1443925d995e7ec0dae35936"
         }
-      }
+      },
+      "run_mode": "simple"
     }
   },
   "current_request_id": "req-844f58548a74",
@@ -52355,6 +52356,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-02T06:16:59Z",
+  "updated_at": "2026-12-02T06:18:09Z",
   "provider_cooldown_until": "2026-10-24T15:41:16.845631Z"
 }
