@@ -82,7 +82,9 @@ def long_form_podcast_manifest():
     for scene in doc["scenes"]:
         if scene["section_id"] == "s1":
             section = next(s for s in doc["script"]["sections"] if s["id"] == "s1")
-            scene["start_text"] = package.spoken_text(package.section_text(section)).split(". ")[0]
+            # Anchor the still to the first spoken turn, not a sentence that can
+            # cross the A/B boundary when the opening B wording changes.
+            scene["start_text"] = section["turns"][0]["text"]
     return doc
 
 
