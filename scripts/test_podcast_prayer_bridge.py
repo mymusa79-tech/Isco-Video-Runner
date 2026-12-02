@@ -42,6 +42,17 @@ class BridgeInjectionTests(unittest.TestCase):
         self.assertNotIn(PRAYER_SENTENCE, sections[0]["narration"])
         self.assertIn("سأجيبك بوضوح. " + PRAYER_SENTENCE, sections[1]["narration"])
 
+    def test_retention_floor_crossed_inside_b_turn_uses_first_short_sentence(self):
+        opening = "A: " + " ".join(["تفصيل"] * 150) + "."
+        long_b = "B: " + " ".join(["ملاحظة"] * 370) + "."
+        bridge = " ثم نصل إلى النقطة الأهم الآن."
+        sections = [{"narration": opening + " " + long_b + bridge}]
+        inject_spoken_identity(sections, fmt="podcast", template="dialogue_qa")
+        narration = sections[0]["narration"]
+        self.assertIn("النقطة الأهم الآن. " + PODCAST_PRAYER_MARKER, narration)
+        self.assertLess(narration.index("ملاحظة ملاحظة"), narration.index(PODCAST_PRAYER_MARKER))
+        self.assertEqual(narration.count(PODCAST_PRAYER_MARKER), 1)
+
     def test_ready_zip_ala_mahl_keeps_legacy_identity_contract(self):
         template = _identity_template_for_document({"format": "podcast", "template": "ala_mahl_dialogue"})
         self.assertEqual(template, "ala_mahl_dialogue")
