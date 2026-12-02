@@ -856,14 +856,10 @@ def _synthesize_sectioned_voice_pass(
             prayer_pos = section_text.find(PRAYER_SENTENCE)
             if fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa":
                 continuation_after_prayer = section_text[prayer_pos + len(PRAYER_SENTENCE):].strip() if prayer_pos >= 0 else ""
-                # A delayed identity marker is followed by the unlabelled continuation
-                # of the SAME B turn. A fresh A:/B: label means this is a legacy
-                # hook/prayer/topic sequence; preserve its original split behavior.
-                same_b_turn_continues = bool(
-                    continuation_after_prayer
-                    and not re.match(r"^[AB]:\s+", continuation_after_prayer)
-                )
-                if prayer_pos > 0 and same_b_turn_continues:
+                # The next turn may be an unlabelled continuation of B or a new
+                # labelled A/B turn. Both are delayed placements; preserve the
+                # earlier dialogue as topic and isolate only the final B bridge.
+                if prayer_pos > 0:
                     before_prayer = section_text[:prayer_pos].strip()
                     if index == 1:
                         podcast_hook = _podcast_opening_hook(before_prayer, template="dialogue_qa")
