@@ -631,9 +631,13 @@ def _place_dialogue_qa_identity_after_retention_boundary(
                         and PRAYER_SENTENCE not in bridge
                     ):
                         continuation = turn_text[sentence_end.end():].strip()
+                        # The bridge is only an insertion point. Preserve both the
+                        # remainder of this B turn and every later turn in the section.
+                        following_turns = source[turn_end:].strip()
+                        tail = " ".join(part for part in (continuation, following_turns) if part)
                         section["narration"] = (
                             f"{source[:match.start()]}B: {bridge} "
-                            f"{PODCAST_PRAYER_MARKER} {continuation}"
+                            f"{PODCAST_PRAYER_MARKER} {tail}"
                         ).strip()
                         return
             spoken_words += turn_words
