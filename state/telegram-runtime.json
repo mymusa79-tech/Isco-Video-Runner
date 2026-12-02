@@ -1,10 +1,10 @@
 {
-  "active": false,
-  "scope": "long",
+  "active": true,
+  "scope": "podcast",
   "kind": "",
-  "topic": "التسويف: لماذا تعرف ما يجب عليك فعله ولا تبدأ؟",
-  "stage": "اكتمل التشغيل",
-  "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/45816032255",
-  "result": "success",
-  "updated_at": 1795695953
+  "topic": "أعرف ما يجب فعله… فلماذا لا أبدأ؟",
+  "stage": "بدأ الإنتاج",
+  "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/46823584366",
+  "result": "",
+  "updated_at": 1796192332
 }
