@@ -16,6 +16,7 @@ from clean_v2.identity_sequence import (
 from clean_v2.media import GeminiOnlyVoiceSynthesizer
 from clean_v2.pipeline import _synthesize_sectioned_voice
 from clean_v2.pipeline import PODCAST_BRIDGE_GUIDANCE, _podcast_listener_proxy_turns, _podcast_script_word_count, _script_prompt
+from clean_v2.ready_production import _identity_template_for_document
 
 HOOK = "A: لماذا نؤجل ما نعرف أنه صحيح؟"
 ANSWER = "B: لأن الدماغ يفضل الراحة الآن على المكسب لاحقاً."
@@ -28,6 +29,25 @@ def _run(narration, extra=None):
 
 
 class BridgeInjectionTests(unittest.TestCase):
+    def test_ready_zip_outside_text_uses_delayed_identity_contract(self):
+        template = _identity_template_for_document({"format": "podcast", "template": ""})
+        self.assertEqual(template, "dialogue_qa")
+        opening_a = "A: " + " ".join(["تفصيل"] * 260) + "."
+        opening_b = " B: " + " ".join(["ملاحظة"] * 260) + "."
+        sections = [
+            {"narration": opening_a + opening_b},
+            {"narration": "A: " + " ".join(["اعتراض"] * 10) + ". B: سأجيبك بوضوح. ثم نكمل الفكرة."},
+        ]
+        inject_spoken_identity(sections, fmt="podcast", template=template)
+        self.assertNotIn(PRAYER_SENTENCE, sections[0]["narration"])
+        self.assertIn("سأجيبك بوضوح. " + PRAYER_SENTENCE, sections[1]["narration"])
+
+    def test_ready_zip_ala_mahl_keeps_legacy_identity_contract(self):
+        template = _identity_template_for_document({"format": "podcast", "template": "ala_mahl_dialogue"})
+        self.assertEqual(template, "ala_mahl_dialogue")
+        timing = identity_timing_profile("podcast", template=template)
+        self.assertEqual(timing["intro_silence_seconds"], 6.0)
+
     def test_dialogue_qa_identity_marker_is_delayed_until_after_520_words(self):
         opening = "A: " + " ".join(["تفصيل"] * 190) + "."
         middle = " B: " + " ".join(["ملاحظة"] * 190) + "."
