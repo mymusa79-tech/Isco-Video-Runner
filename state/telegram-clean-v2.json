@@ -51695,14 +51695,14 @@
         "runner_sha": "11dfc8b40a85ccf42832e9cbd767c8f04cb345c4",
         "engine_sha": "51db5962e69fd348b3b4d80578ff1cd1677dd430",
         "resume_cache_key": "clean-v2-resume-v6-Linux-11dfc8b40a85ccf42832e9cbd767c8f04cb345c4-51db5962e69fd348b3b4d80578ff1cd1677dd430-fb393b04302a172440a67128af2c22cab303784478a0dad305a40d8afdca08c9-46823584366-2",
-        "last_job_status": "in_progress",
-        "manifest_status": "running",
-        "artifact_id": null,
-        "artifact_name": "",
-        "artifact_url": "",
-        "final_published": false,
+        "last_job_status": "success",
+        "manifest_status": "pass",
+        "artifact_id": 15584206890,
+        "artifact_name": "clean-v2-telegram-232",
+        "artifact_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/46823584366/artifacts/15584206890",
+        "final_published": true,
         "started_at": "2026-12-02T07:50:58Z",
-        "finished_at": null
+        "finished_at": "2026-12-02T08:24:25Z"
       }
     }
   },
@@ -52372,6 +52372,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-02T07:50:58Z",
+  "updated_at": "2026-12-02T08:24:25Z",
   "provider_cooldown_until": "2026-10-24T15:41:16.845631Z"
 }
