@@ -332,6 +332,13 @@ class ApprovedArtifactsTests(unittest.TestCase):
                                 {"speaker": "B", "text": b_text},
                             ])
                         section["turns"] = turns
+                    for scene in pack["production"]["scenes"]:
+                        section = next(
+                            item for item in sections if item["id"] == scene["section_id"]
+                        )
+                        scene["start_text"] = package.spoken_text(
+                            package.section_text(section)
+                        ).split(". ")[0]
                 brief = {"format": fmt}
                 script = owner_pack.build_artifacts(pack, brief, root)
                 approved = copy.deepcopy(script)
