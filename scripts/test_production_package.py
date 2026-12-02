@@ -301,6 +301,27 @@ class ApprovedArtifactsTests(unittest.TestCase):
         base = dict(transcript="نفس الكلمات", model=GEMINI38_TTS_MODEL, primary_voice="Charon", questioner_voice="Orus", performance_mode="", provider="test")
         self.assertNotEqual(build_binding(**base), build_binding(**base, performance_direction={"direction": "بهدوء"}))
 
+    def test_delayed_podcast_identity_preserves_remainder_and_following_turns(self):
+        from clean_v2.identity_sequence import inject_spoken_identity
+
+        sections = [{
+            "id": "s1",
+            "narration": (
+                "A: لماذا نؤجل؟ "
+                "B: هذا جواب واضح. بقية الرد الأول. "
+                "A: سؤال ثانٍ؟ B: جواب ثانٍ."
+            ),
+        }]
+        inject_spoken_identity(
+            sections, fmt="podcast", template="dialogue_qa", retention_min_words=2
+        )
+        narration = sections[0]["narration"]
+        self.assertIn("بقية الرد الأول.", narration)
+        self.assertIn("A: سؤال ثانٍ؟", narration)
+        self.assertIn("B: جواب ثانٍ.", narration)
+        self.assertLess(narration.index(PRAYER_SENTENCE), narration.index("A: سؤال ثانٍ؟"))
+
+
     def test_all_formats_build_without_writing_or_relocating_any_approved_text(self):
         for fmt in ("short", "film", "podcast"):
             with self.subTest(fmt=fmt), tempfile.TemporaryDirectory() as temporary:
