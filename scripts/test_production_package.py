@@ -305,6 +305,17 @@ class ApprovedArtifactsTests(unittest.TestCase):
         for fmt in ("short", "film", "podcast"):
             with self.subTest(fmt=fmt), tempfile.TemporaryDirectory() as temporary:
                 pack = imported_pack(manifest(fmt)); root = Path(temporary)
+                if fmt == "podcast":
+                    # dialogue_qa now deliberately waits for the 520-word retention
+                    # boundary; give this production fixture a realistic long-form
+                    # dialogue instead of weakening the production contract for a
+                    # 121-word test-only episode.
+                    turns = pack["production"]["script"]["sections"][0]["turns"]
+                    for index in range(10):
+                        turns.extend([
+                            {"speaker": "A", "text": f"لماذا نؤجل الخطوة المهمة رقم {index + 1} رغم أننا نعرف أنها ضرورية لحياتنا؟"},
+                            {"speaker": "B", "text": "هذا جواب واضح ومباشر. " + " ".join(["تفصيل"] * 45) + "."},
+                        ])
                 brief = {"format": fmt}
                 script = owner_pack.build_artifacts(pack, brief, root)
                 approved = copy.deepcopy(script)
