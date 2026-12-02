@@ -311,10 +311,10 @@ class ApprovedArtifactsTests(unittest.TestCase):
                     # dialogue instead of weakening the production contract for a
                     # 121-word test-only episode.
                     turns = pack["production"]["script"]["sections"][0]["turns"]
-                    for index in range(10):
+                    for index in range(12):
                         turns.extend([
                             {"speaker": "A", "text": f"لماذا نؤجل الخطوة المهمة رقم {index + 1} رغم أننا نعرف أنها ضرورية لحياتنا؟"},
-                            {"speaker": "B", "text": "هذا جواب واضح ومباشر. " + " ".join(["تفصيل"] * 45) + "."},
+                            {"speaker": "B", "text": "هذا جواب واضح ومباشر. " + " ".join(["تفصيل"] * 38) + "."},
                         ])
                 brief = {"format": fmt}
                 script = owner_pack.build_artifacts(pack, brief, root)
