@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from clean_v2 import derived_short, owner_pack
+from clean_v2 import derived_short, owner_pack, production_package as package
 from clean_v2.contracts import atomic_write_json, compute_brief_sha256
 from clean_v2.media import _gemini38_dialogue_turns, probe_duration
 from clean_v2.pipeline import CleanV2Pipeline
@@ -76,6 +76,13 @@ def long_form_podcast_manifest():
             {"speaker": "A", "text": f"ما الذي يمنعنا من البدء في الخطوة رقم {index + 1} رغم وضوح أثرها؟"},
             {"speaker": "B", "text": answer},
         ])
+    # The first scene anchor spans the opening A/B sentence boundary. Since this
+    # fixture deliberately rewrites the opening B turn, refresh the anchor from
+    # the final fixture text so the ZIP remains a valid approved package.
+    for scene in doc["scenes"]:
+        if scene["section_id"] == "s1":
+            section = next(s for s in doc["script"]["sections"] if s["id"] == "s1")
+            scene["start_text"] = package.spoken_text(package.section_text(section)).split(". ")[0]
     return doc
 
 
