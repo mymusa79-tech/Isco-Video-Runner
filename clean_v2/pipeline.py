@@ -1042,14 +1042,18 @@ def _synthesize_sectioned_voice_pass(
         roles = [role for role, text in voice_units if text]
         from .production_package import spoken_text
         original_units_match = " ".join(" ".join(chunks).split()) == " ".join(section_text.split())
-        spoken_units_match = spoken_text(" ".join(chunks)) == spoken_text(section_text)
         dialogue_qa = fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa"
+        # Delayed identity deliberately moves the host-owned prayer between the
+        # selected B bridge sentence and the remainder of that same authored turn.
+        # Verify the complete dialogue independently of that intentional prayer
+        # insertion, so the invariant catches lost/reordered narration without
+        # incorrectly rejecting the approved bridge -> prayer -> continuation order.
         if dialogue_qa:
-            # The B label is intentionally split across pre/post-prayer voice units,
-            # while the authored narration remains one alternating B turn.
-            if not spoken_units_match:
-                expected_spoken = spoken_text(section_text)
-                actual_spoken = spoken_text(" ".join(chunks))
+            expected_dialogue = spoken_text(section_text.replace(PRAYER_SENTENCE, " "))
+            actual_dialogue = spoken_text(" ".join(chunks).replace(PRAYER_SENTENCE, " "))
+            if expected_dialogue != actual_dialogue or " ".join(chunks).count(PRAYER_SENTENCE) != 1:
+                expected_spoken = expected_dialogue
+                actual_spoken = actual_dialogue
                 raise RuntimeError(
                     "Timeline First voice-unit split changed narration: "
                     f"section={section_id} expected={expected_spoken[:500]!r} "
