@@ -1051,7 +1051,11 @@ def _synthesize_sectioned_voice_pass(
         if dialogue_qa:
             expected_dialogue = spoken_text(section_text.replace(PRAYER_SENTENCE, " "))
             actual_dialogue = spoken_text(" ".join(chunks).replace(PRAYER_SENTENCE, " "))
-            if expected_dialogue != actual_dialogue or " ".join(chunks).count(PRAYER_SENTENCE) != 1:
+            # The prayer belongs to the opening section only. Later sections must
+            # preserve their dialogue without being required to contain it.
+            expected_prayer_count = section_text.count(PRAYER_SENTENCE)
+            actual_prayer_count = " ".join(chunks).count(PRAYER_SENTENCE)
+            if expected_dialogue != actual_dialogue or actual_prayer_count != expected_prayer_count:
                 expected_spoken = expected_dialogue
                 actual_spoken = actual_dialogue
                 raise RuntimeError(
