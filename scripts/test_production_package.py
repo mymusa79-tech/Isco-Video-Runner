@@ -301,10 +301,93 @@ class ApprovedArtifactsTests(unittest.TestCase):
         base = dict(transcript="نفس الكلمات", model=GEMINI38_TTS_MODEL, primary_voice="Charon", questioner_voice="Orus", performance_mode="", provider="test")
         self.assertNotEqual(build_binding(**base), build_binding(**base, performance_direction={"direction": "بهدوء"}))
 
+    def test_delayed_podcast_identity_preserves_remainder_and_following_turns(self):
+        from clean_v2.identity_sequence import inject_spoken_identity
+
+        sections = [{
+            "id": "s1",
+            "narration": (
+                "A: لماذا نؤجل؟ "
+                "B: هذا جواب واضح. بقية الرد الأول. "
+                "A: سؤال ثانٍ؟ B: جواب ثانٍ."
+            ),
+        }]
+        inject_spoken_identity(
+            sections, fmt="podcast", template="dialogue_qa", retention_min_words=2
+        )
+        narration = sections[0]["narration"]
+        self.assertIn("بقية الرد الأول.", narration)
+        self.assertIn("A: سؤال ثانٍ؟", narration)
+        self.assertIn("B: جواب ثانٍ.", narration)
+        self.assertLess(narration.index(PRAYER_SENTENCE), narration.index("A: سؤال ثانٍ؟"))
+
+    def test_delayed_identity_keeps_b_sentences_before_selected_bridge(self):
+        from clean_v2.identity_sequence import inject_spoken_identity
+
+        sections = [{
+            "id": "s1",
+            "narration": (
+                "A: سؤال افتتاحي واضح؟ "
+                "B: هذه الجملة الأولى تشرح السياق. "
+                "وهذه جملة قصيرة تصلح جسرًا. "
+                "A: سؤال المتابعة؟ B: جواب المتابعة."
+            ),
+        }]
+        inject_spoken_identity(
+            sections, fmt="podcast", template="dialogue_qa", retention_min_words=9
+        )
+        narration = sections[0]["narration"]
+        self.assertIn("هذه الجملة الأولى تشرح السياق.", narration)
+        self.assertIn("وهذه جملة قصيرة تصلح جسرًا.", narration)
+        self.assertLess(
+            narration.index("هذه الجملة الأولى تشرح السياق."),
+            narration.index(PRAYER_SENTENCE),
+        )
+        self.assertLess(
+            narration.index(PRAYER_SENTENCE),
+            narration.index("A: سؤال المتابعة؟"),
+        )
+
+
     def test_all_formats_build_without_writing_or_relocating_any_approved_text(self):
         for fmt in ("short", "film", "podcast"):
             with self.subTest(fmt=fmt), tempfile.TemporaryDirectory() as temporary:
                 pack = imported_pack(manifest(fmt)); root = Path(temporary)
+                if fmt == "podcast":
+                    # dialogue_qa now deliberately waits for the 520-word retention
+                    # boundary; give this production fixture a realistic long-form
+                    # dialogue instead of weakening the production contract for a
+                    # 121-word test-only episode.
+                    sections = pack["production"]["script"]["sections"]
+                    # Replace the two short baseline sections with a realistic
+                    # long-form fixture; do not append to baseline turns (some are
+                    # already extended). Keep exactly three B turns in the 46-65 band.
+                    extended_slots = {(0, 0), (1, 0), (1, 1)}
+                    for section_index, section in enumerate(sections):
+                        turns = []
+                        for exchange_index in range(3 if section_index == 0 else 4):
+                            a_text = (
+                                f"في التبادل رقم {exchange_index + 1} أريد أن أفهم لماذا نؤجل الخطوة المهمة "
+                                "رغم أننا نعرف أثرها في حياتنا ونرى نتائج التأجيل كل يوم، "
+                                "ونفكر فيها كثيرًا، ومع ذلك نعود إلى العادات نفسها بدل أن "
+                                "نبدأ بخطوة صغيرة واضحة نستطيع تنفيذها اليوم دون انتظار "
+                                "ظروف مثالية؟"
+                            )
+                            is_extended = (section_index, exchange_index) in extended_slots
+                            b_words = 60 if is_extended else 43
+                            b_text = "هذا جواب واضح ومباشر. " + " ".join(["تفصيل"] * (b_words - 4)) + "."
+                            turns.extend([
+                                {"speaker": "A", "text": a_text},
+                                {"speaker": "B", "text": b_text},
+                            ])
+                        section["turns"] = turns
+                    for scene in pack["production"]["scenes"]:
+                        section = next(
+                            item for item in sections if item["id"] == scene["section_id"]
+                        )
+                        scene["start_text"] = package.spoken_text(
+                            package.section_text(section)
+                        ).split(". ")[0]
                 brief = {"format": fmt}
                 script = owner_pack.build_artifacts(pack, brief, root)
                 approved = copy.deepcopy(script)

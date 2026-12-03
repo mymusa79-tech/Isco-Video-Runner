@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from clean_v2 import derived_short, owner_pack
+from clean_v2 import derived_short, owner_pack, production_package as package
 from clean_v2.contracts import atomic_write_json, compute_brief_sha256
 from clean_v2.media import _gemini38_dialogue_turns, probe_duration
 from clean_v2.pipeline import CleanV2Pipeline
@@ -51,11 +51,48 @@ def parent_fixture(root: Path, *, real_media=False) -> dict:
     return doc
 
 
+def long_form_podcast_manifest():
+    """Use a valid long-form dialogue with unique turns beyond the delayed identity boundary."""
+    doc = manifest("podcast")
+    turns = doc["script"]["sections"][0]["turns"]
+    # Keep the approved opening and scene boundary intact. The short starter
+    # fixture contains two generic long answers; make them concise so the
+    # complete long-form sample has exactly three extended B turns in total.
+    for turn in turns:
+        if turn["speaker"] == "B":
+            turn["text"] = "في البداية بدت الخطوة صغيرة، لكن إكمالها كشف أن الفعل يسبق الحماس ويمنحنا دليلًا عمليًا على قدرتنا على التغيير."
+    # Only three later B turns use the permitted extended length.
+    for index in range(24):
+        answer = (
+            f"في التجربة رقم {index + 1} نبدأ بفعل محدد ونكمل ما نستطيع دون انتظار الظروف المثالية، "
+            "ثم نراجع النتيجة ونتعلم منها ونكرر المحاولة بهدوء وثبات حتى يصبح التغيير جزءًا من يومنا المعتاد. "
+            "لا نطلب من أنفسنا إنجاز كل شيء دفعة واحدة، بل نختار خطوة واضحة ونمنحها وقتًا كافيًا "
+            "ونلاحظ أثرها الحقيقي في حياتنا."
+            if index >= 21 else
+            f"في التجربة رقم {index + 1} نبدأ بفعل محدد اليوم، ثم نراجع ما حدث ونتعلم منه. "
+            "لا ننتظر الظروف المثالية؛ نختار خطوة صغيرة ونكررها بهدوء حتى تصبح جزءًا من يومنا."
+        )
+        turns.extend([
+            {"speaker": "A", "text": f"ما الذي يمنعنا من البدء في الخطوة رقم {index + 1} رغم وضوح أثرها؟"},
+            {"speaker": "B", "text": answer},
+        ])
+    # The first scene anchor spans the opening A/B sentence boundary. Since this
+    # fixture deliberately rewrites the opening B turn, refresh the anchor from
+    # the final fixture text so the ZIP remains a valid approved package.
+    for scene in doc["scenes"]:
+        if scene["section_id"] == "s1":
+            section = next(s for s in doc["script"]["sections"] if s["id"] == "s1")
+            # Anchor the still to the first spoken turn, not a sentence that can
+            # cross the A/B boundary when the opening B wording changes.
+            scene["start_text"] = section["turns"][0]["text"]
+    return doc
+
+
 class DerivativeTests(unittest.TestCase):
     def test_optional_boundary_preparation_failure_keeps_original_voice_pass(self):
         from clean_v2.pipeline import _synthesize_sectioned_voice
         from scripts.test_production_package import imported_pack
-        doc = manifest("podcast")
+        doc = long_form_podcast_manifest()
         question, answer = [t["text"] for t in doc["script"]["sections"][1]["turns"]]
         doc["derivative"] = {"start_text": question, "end_text": answer}
         with tempfile.TemporaryDirectory() as temporary:
@@ -94,10 +131,19 @@ class DerivativeTests(unittest.TestCase):
         from clean_v2.pipeline import _synthesize_sectioned_voice
         from clean_v2.timeline_first import build_voice_owned_timeline
         from scripts.test_production_package import imported_pack
-        doc = manifest("podcast")
-        question, answer = [t["text"] for t in doc["script"]["sections"][1]["turns"]]
-        # Versioned Podcast derivatives must include the complete adjacent B reply,
-        # not only its final sentence; the fixture intentionally exercises that contract.
+        doc = long_form_podcast_manifest()
+        turns = doc["script"]["sections"][0]["turns"]
+        # The final three fixture exchanges are deliberately extended B replies.
+        # Select one by fixed position, then independently assert that it is after
+        # the delayed identity boundary and inside the real derivative contract.
+        self.assertGreaterEqual(len(turns), 6)
+        question_turn, answer_turn = turns[-6], turns[-5]
+        self.assertEqual((question_turn["speaker"], answer_turn["speaker"]), ("A", "B"))
+        words_before = sum(len(turn["text"].split()) for turn in turns[:-6])
+        self.assertGreaterEqual(words_before, 520, "fixture exchange must occur after delayed identity boundary")
+        question, answer = question_turn["text"], answer_turn["text"]
+        self.assertTrue(12 <= len(question.split()) <= 30)
+        self.assertTrue(40 <= len(answer.split()) <= 65)
         end = answer
         doc["derivative"] = {"start_text": question, "end_text": end}
         with tempfile.TemporaryDirectory() as temporary:
@@ -113,7 +159,7 @@ class DerivativeTests(unittest.TestCase):
             self.assertEqual(count, len(voice.spoken))
             self.assertTrue(selected["text"].startswith("A: "+question))
             self.assertTrue(selected["text"].endswith(end))
-            self.assertEqual(selected["start"], next(r["start"] for r in rows if r["section_id"] == "s2"))
+            self.assertEqual(selected["start"], next(r["start"] for r in rows if r["section_id"] == "s1" and question in r["text"]))
 
     def test_pipeline_commits_primary_success_before_an_unexpected_derivative_exception(self):
         from scripts.test_production_package import imported_pack

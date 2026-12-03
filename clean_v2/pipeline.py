@@ -856,14 +856,10 @@ def _synthesize_sectioned_voice_pass(
             prayer_pos = section_text.find(PRAYER_SENTENCE)
             if fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa":
                 continuation_after_prayer = section_text[prayer_pos + len(PRAYER_SENTENCE):].strip() if prayer_pos >= 0 else ""
-                # A delayed identity marker is followed by the unlabelled continuation
-                # of the SAME B turn. A fresh A:/B: label means this is a legacy
-                # hook/prayer/topic sequence; preserve its original split behavior.
-                same_b_turn_continues = bool(
-                    continuation_after_prayer
-                    and not re.match(r"^[AB]:\s+", continuation_after_prayer)
-                )
-                if prayer_pos > 0 and same_b_turn_continues:
+                # The next turn may be an unlabelled continuation of B or a new
+                # labelled A/B turn. Both are delayed placements; preserve the
+                # earlier dialogue as topic and isolate only the final B bridge.
+                if prayer_pos > 0:
                     before_prayer = section_text[:prayer_pos].strip()
                     if index == 1:
                         podcast_hook = _podcast_opening_hook(before_prayer, template="dialogue_qa")
@@ -874,19 +870,37 @@ def _synthesize_sectioned_voice_pass(
                         raise RuntimeError("podcast_dialogue_qa_delayed_bridge_missing")
                     bridge_match = bridge_matches[-1]
                     b_turn = before_prayer[bridge_match.end():].strip()
-                    first_sentence = re.search(r"[.!؟](?=\s|$)", b_turn)
-                    if first_sentence is None:
+                    sentence_boundaries = list(re.finditer(r"[.!؟](?=\s|$)", b_turn))
+                    if not sentence_boundaries:
                         raise RuntimeError("podcast_dialogue_qa_bridge_not_sentence_boundary")
-                    bridge_text = b_turn[:first_sentence.end()].strip()
-                    bridge_words = len(bridge_text.split())
-                    if not 2 <= bridge_words <= 14:
+                    # Select the latest complete short B sentence as the bridge.
+                    # If normalization left later B text before the marker, move that
+                    # untouched suffix after the prayer rather than dropping or reordering it.
+                    bridge_choice = None
+                    for boundary_index, boundary in enumerate(sentence_boundaries):
+                        candidate_start = (
+                            sentence_boundaries[boundary_index - 1].end()
+                            if boundary_index else 0
+                        )
+                        while candidate_start < boundary.start() and b_turn[candidate_start].isspace():
+                            candidate_start += 1
+                        candidate = b_turn[candidate_start:boundary.end()].strip()
+                        if 2 <= len(candidate.split()) <= 14:
+                            bridge_choice = (candidate_start, boundary, candidate)
+                    if bridge_choice is None:
                         raise RuntimeError("podcast_dialogue_qa_bridge_sentence_invalid")
+                    bridge_start, bridge_boundary, bridge_text = bridge_choice
+                    bridge_prefix = b_turn[:bridge_start].strip()
+                    bridge_suffix = b_turn[bridge_boundary.end():].strip()
                     before_bridge = before_prayer[:bridge_match.start()].strip()
+                    if bridge_prefix:
+                        before_bridge = " ".join(part for part in (before_bridge, f"B: {bridge_prefix}") if part)
                     if before_bridge:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(before_bridge))
                     voice_units.append(("intro_bridge", f"B: {bridge_text}"))
                     voice_units.append(("prayer", PRAYER_SENTENCE))
                     continuation = section_text[prayer_pos + len(PRAYER_SENTENCE):].strip()
+                    continuation = " ".join(part for part in (bridge_suffix, continuation) if part).strip()
                     after_prayer = _reattach_dialogue_speaker_label(before_prayer, continuation)
                     if after_prayer:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
@@ -1028,14 +1042,22 @@ def _synthesize_sectioned_voice_pass(
         roles = [role for role, text in voice_units if text]
         from .production_package import spoken_text
         original_units_match = " ".join(" ".join(chunks).split()) == " ".join(section_text.split())
-        spoken_units_match = spoken_text(" ".join(chunks)) == spoken_text(section_text)
         dialogue_qa = fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa"
+        # Delayed identity deliberately moves the host-owned prayer between the
+        # selected B bridge sentence and the remainder of that same authored turn.
+        # Verify the complete dialogue independently of that intentional prayer
+        # insertion, so the invariant catches lost/reordered narration without
+        # incorrectly rejecting the approved bridge -> prayer -> continuation order.
         if dialogue_qa:
-            # The B label is intentionally split across pre/post-prayer voice units,
-            # while the authored narration remains one alternating B turn.
-            if not spoken_units_match:
-                expected_spoken = spoken_text(section_text)
-                actual_spoken = spoken_text(" ".join(chunks))
+            expected_dialogue = spoken_text(section_text.replace(PRAYER_SENTENCE, " "))
+            actual_dialogue = spoken_text(" ".join(chunks).replace(PRAYER_SENTENCE, " "))
+            # The prayer belongs to the opening section only. Later sections must
+            # preserve their dialogue without being required to contain it.
+            expected_prayer_count = section_text.count(PRAYER_SENTENCE)
+            actual_prayer_count = " ".join(chunks).count(PRAYER_SENTENCE)
+            if expected_dialogue != actual_dialogue or actual_prayer_count != expected_prayer_count:
+                expected_spoken = expected_dialogue
+                actual_spoken = actual_dialogue
                 raise RuntimeError(
                     "Timeline First voice-unit split changed narration: "
                     f"section={section_id} expected={expected_spoken[:500]!r} "

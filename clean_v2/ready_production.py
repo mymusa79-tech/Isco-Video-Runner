@@ -107,6 +107,20 @@ def build_story(doc: Mapping[str, Any]) -> dict:
             "beats": beats}
 
 
+def _identity_template_for_document(doc: Mapping[str, Any]) -> str:
+    """Resolve the podcast identity contract from the approved production template.
+
+    Approved Outside the Text packages may carry an empty or non-canonical template
+    label. They still use the delayed dialogue_qa identity sequence. Only the explicit
+    Ala Mahl dialogue template keeps its legacy opening identity timing.
+    """
+    fmt = str(doc.get("format") or "").strip().lower()
+    template = str(doc.get("template") or "").strip()
+    if fmt == "podcast":
+        return "ala_mahl_dialogue" if template == "ala_mahl_dialogue" else "dialogue_qa"
+    return template
+
+
 def build_artifacts(pack: Mapping[str, Any], brief: Mapping[str, Any], out_dir: Path) -> dict:
     from .contextual_cta import CTA_CONTRACT_VERSION, CtaBinding, CtaMode, write_cta_report
     from .owner_film import _brand_signature
@@ -142,6 +156,7 @@ def build_artifacts(pack: Mapping[str, Any], brief: Mapping[str, Any], out_dir: 
     inject_spoken_identity(
         script["sections"], fmt=fmt, opener=opener, closer=closer,
         prayer_enabled=not cinematic_monoclip,
+        template=_identity_template_for_document(doc),
     )
     assert_spoken_identity(script["sections"], fmt=fmt, opener=opener, closer=closer)
     # There is no CTA relocation/rewriting in ZIP mode. A CTA can be part of the
