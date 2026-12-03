@@ -873,21 +873,25 @@ def _synthesize_sectioned_voice_pass(
                     sentence_boundaries = list(re.finditer(r"[.!؟](?=\s|$)", b_turn))
                     if not sentence_boundaries:
                         raise RuntimeError("podcast_dialogue_qa_bridge_not_sentence_boundary")
-                    # Identity injection retains all B text before the selected
-                    # short bridge sentence. Speak that prefix as topic, then isolate
-                    # only the final short sentence for the 2.5-second identity overlay.
-                    bridge_boundary = sentence_boundaries[-1]
-                    bridge_start = (
-                        sentence_boundaries[-2].end()
-                        if len(sentence_boundaries) > 1 else 0
-                    )
-                    while bridge_start < bridge_boundary.start() and b_turn[bridge_start].isspace():
-                        bridge_start += 1
-                    bridge_text = b_turn[bridge_start:bridge_boundary.end()].strip()
-                    bridge_words = len(bridge_text.split())
-                    if not 2 <= bridge_words <= 14:
+                    # Select the latest complete short B sentence as the bridge.
+                    # If normalization left later B text before the marker, move that
+                    # untouched suffix after the prayer rather than dropping or reordering it.
+                    bridge_choice = None
+                    for boundary_index, boundary in enumerate(sentence_boundaries):
+                        candidate_start = (
+                            sentence_boundaries[boundary_index - 1].end()
+                            if boundary_index else 0
+                        )
+                        while candidate_start < boundary.start() and b_turn[candidate_start].isspace():
+                            candidate_start += 1
+                        candidate = b_turn[candidate_start:boundary.end()].strip()
+                        if 2 <= len(candidate.split()) <= 14:
+                            bridge_choice = (candidate_start, boundary, candidate)
+                    if bridge_choice is None:
                         raise RuntimeError("podcast_dialogue_qa_bridge_sentence_invalid")
+                    bridge_start, bridge_boundary, bridge_text = bridge_choice
                     bridge_prefix = b_turn[:bridge_start].strip()
+                    bridge_suffix = b_turn[bridge_boundary.end():].strip()
                     before_bridge = before_prayer[:bridge_match.start()].strip()
                     if bridge_prefix:
                         before_bridge = " ".join(part for part in (before_bridge, f"B: {bridge_prefix}") if part)
@@ -896,6 +900,7 @@ def _synthesize_sectioned_voice_pass(
                     voice_units.append(("intro_bridge", f"B: {bridge_text}"))
                     voice_units.append(("prayer", PRAYER_SENTENCE))
                     continuation = section_text[prayer_pos + len(PRAYER_SENTENCE):].strip()
+                    continuation = " ".join(part for part in (bridge_suffix, continuation) if part).strip()
                     after_prayer = _reattach_dialogue_speaker_label(before_prayer, continuation)
                     if after_prayer:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(after_prayer))
