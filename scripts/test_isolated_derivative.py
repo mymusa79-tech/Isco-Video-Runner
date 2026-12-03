@@ -62,13 +62,13 @@ def long_form_podcast_manifest():
         if turn["speaker"] == "B":
             turn["text"] = "في البداية بدت الخطوة صغيرة، لكن إكمالها كشف أن الفعل يسبق الحماس ويمنحنا دليلًا عمليًا على قدرتنا على التغيير."
     # Only three later B turns use the permitted extended length.
-    for index in range(18):
+    for index in range(24):
         answer = (
             f"في التجربة رقم {index + 1} نبدأ بفعل محدد ونكمل ما نستطيع دون انتظار الظروف المثالية، "
             "ثم نراجع النتيجة ونتعلم منها ونكرر المحاولة بهدوء وثبات حتى يصبح التغيير جزءًا من يومنا المعتاد. "
             "لا نطلب من أنفسنا إنجاز كل شيء دفعة واحدة، بل نختار خطوة واضحة ونمنحها وقتًا كافيًا "
             "ونلاحظ أثرها الحقيقي في حياتنا."
-            if index >= 15 else
+            if index >= 21 else
             f"في التجربة رقم {index + 1} نبدأ بفعل محدد اليوم، ثم نراجع ما حدث ونتعلم منه. "
             "لا ننتظر الظروف المثالية؛ نختار خطوة صغيرة ونكررها بهدوء حتى تصبح جزءًا من يومنا."
         )
@@ -133,22 +133,17 @@ class DerivativeTests(unittest.TestCase):
         from scripts.test_production_package import imported_pack
         doc = long_form_podcast_manifest()
         turns = doc["script"]["sections"][0]["turns"]
-        # Select a complete, uniquely worded A/B exchange after the delayed identity
-        # boundary. Keep the fixture inside the production derivative contract:
-        # A asks 12–30 words and B answers 40–65 words.
-        words_before = 0
-        selected_exchange = None
-        for index in range(len(turns) - 1):
-            current, following = turns[index], turns[index + 1]
-            if current["speaker"] == "A" and following["speaker"] == "B":
-                question_words = len(current["text"].split())
-                answer_words = len(following["text"].split())
-                if words_before >= 520 and 12 <= question_words <= 30 and 40 <= answer_words <= 65:
-                    selected_exchange = (current["text"], following["text"])
-                    break
-            words_before += len(current["text"].split())
-        self.assertIsNotNone(selected_exchange, "fixture must contain a valid post-boundary A/B derivative window")
-        question, answer = selected_exchange
+        # The final three fixture exchanges are deliberately extended B replies.
+        # Select one by fixed position, then independently assert that it is after
+        # the delayed identity boundary and inside the real derivative contract.
+        self.assertGreaterEqual(len(turns), 6)
+        question_turn, answer_turn = turns[-6], turns[-5]
+        self.assertEqual((question_turn["speaker"], answer_turn["speaker"]), ("A", "B"))
+        words_before = sum(len(turn["text"].split()) for turn in turns[:-6])
+        self.assertGreaterEqual(words_before, 520, "fixture exchange must occur after delayed identity boundary")
+        question, answer = question_turn["text"], answer_turn["text"]
+        self.assertTrue(12 <= len(question.split()) <= 30)
+        self.assertTrue(40 <= len(answer.split()) <= 65)
         end = answer
         doc["derivative"] = {"start_text": question, "end_text": end}
         with tempfile.TemporaryDirectory() as temporary:
