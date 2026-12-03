@@ -877,7 +877,12 @@ def _synthesize_sectioned_voice_pass(
                     # short bridge sentence. Speak that prefix as topic, then isolate
                     # only the final short sentence for the 2.5-second identity overlay.
                     bridge_boundary = sentence_boundaries[-1]
-                    bridge_start = b_turn.rfind(" ", 0, bridge_boundary.start()) + 1
+                    bridge_start = (
+                        sentence_boundaries[-2].end()
+                        if len(sentence_boundaries) > 1 else 0
+                    )
+                    while bridge_start < bridge_boundary.start() and b_turn[bridge_start].isspace():
+                        bridge_start += 1
                     bridge_text = b_turn[bridge_start:bridge_boundary.end()].strip()
                     bridge_words = len(bridge_text.split())
                     if not 2 <= bridge_words <= 14:
