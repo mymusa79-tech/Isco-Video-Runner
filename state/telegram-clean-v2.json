@@ -52254,9 +52254,9 @@
           "assets/episode_thumbnail_16x9.png": "068d2be0bdeb0c03f5e8b4215bd828d2a6fb0b57eea80193e053b372565e33ca"
         }
       },
-      "status": "confirmed_pending_dispatch",
+      "status": "dispatched",
       "confirmed_at": "2026-12-03T07:13:12Z",
-      "dispatched_at": null,
+      "dispatched_at": "2026-12-03T07:13:16Z",
       "request_sha256": "6137dc76858c9f16f762497eb92aa55a36a98b29042e6af415a64c19cc8d45bd",
       "owner_art": {
         "zip": {
@@ -52933,6 +52933,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-03T07:13:12Z",
+  "updated_at": "2026-12-03T07:13:16Z",
   "provider_cooldown_until": "2026-10-24T15:41:16.845631Z"
 }
