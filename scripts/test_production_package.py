@@ -321,6 +321,33 @@ class ApprovedArtifactsTests(unittest.TestCase):
         self.assertIn("B: جواب ثانٍ.", narration)
         self.assertLess(narration.index(PRAYER_SENTENCE), narration.index("A: سؤال ثانٍ؟"))
 
+    def test_delayed_identity_keeps_b_sentences_before_selected_bridge(self):
+        from clean_v2.identity_sequence import inject_spoken_identity
+
+        sections = [{
+            "id": "s1",
+            "narration": (
+                "A: سؤال افتتاحي واضح؟ "
+                "B: هذه الجملة الأولى تشرح السياق. "
+                "وهذه جملة قصيرة تصلح جسرًا. "
+                "A: سؤال المتابعة؟ B: جواب المتابعة."
+            ),
+        }]
+        inject_spoken_identity(
+            sections, fmt="podcast", template="dialogue_qa", retention_min_words=9
+        )
+        narration = sections[0]["narration"]
+        self.assertIn("هذه الجملة الأولى تشرح السياق.", narration)
+        self.assertIn("وهذه جملة قصيرة تصلح جسرًا.", narration)
+        self.assertLess(
+            narration.index("هذه الجملة الأولى تشرح السياق."),
+            narration.index(PRAYER_SENTENCE),
+        )
+        self.assertLess(
+            narration.index(PRAYER_SENTENCE),
+            narration.index("A: سؤال المتابعة؟"),
+        )
+
 
     def test_all_formats_build_without_writing_or_relocating_any_approved_text(self):
         for fmt in ("short", "film", "podcast"):
