@@ -637,8 +637,13 @@ def _place_dialogue_qa_identity_after_retention_boundary(
                         continuation = turn_text[sentence_end.end():].strip()
                         following_turns = source[turn_end:].strip()
                         tail = " ".join(part for part in (continuation, following_turns) if part)
+                        # Keep every earlier sentence in this B turn before the
+                        # identity marker. The short selected sentence is the bridge;
+                        # dropping this prefix silently truncated approved dialogue.
+                        prefix = turn_text[:sentence_start].strip()
+                        bridge_turn = " ".join(part for part in (prefix, sentence) if part)
                         section["narration"] = (
-                            f"{source[:match.start()]}B: {sentence} "
+                            f"{source[:match.start()]}B: {bridge_turn} "
                             f"{PODCAST_PRAYER_MARKER} {tail}"
                         ).strip()
                         return
