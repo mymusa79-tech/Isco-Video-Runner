@@ -870,14 +870,22 @@ def _synthesize_sectioned_voice_pass(
                         raise RuntimeError("podcast_dialogue_qa_delayed_bridge_missing")
                     bridge_match = bridge_matches[-1]
                     b_turn = before_prayer[bridge_match.end():].strip()
-                    first_sentence = re.search(r"[.!؟](?=\s|$)", b_turn)
-                    if first_sentence is None:
+                    sentence_boundaries = list(re.finditer(r"[.!؟](?=\s|$)", b_turn))
+                    if not sentence_boundaries:
                         raise RuntimeError("podcast_dialogue_qa_bridge_not_sentence_boundary")
-                    bridge_text = b_turn[:first_sentence.end()].strip()
+                    # Identity injection retains all B text before the selected
+                    # short bridge sentence. Speak that prefix as topic, then isolate
+                    # only the final short sentence for the 2.5-second identity overlay.
+                    bridge_boundary = sentence_boundaries[-1]
+                    bridge_start = b_turn.rfind(" ", 0, bridge_boundary.start()) + 1
+                    bridge_text = b_turn[bridge_start:bridge_boundary.end()].strip()
                     bridge_words = len(bridge_text.split())
                     if not 2 <= bridge_words <= 14:
                         raise RuntimeError("podcast_dialogue_qa_bridge_sentence_invalid")
+                    bridge_prefix = b_turn[:bridge_start].strip()
                     before_bridge = before_prayer[:bridge_match.start()].strip()
+                    if bridge_prefix:
+                        before_bridge = " ".join(part for part in (before_bridge, f"B: {bridge_prefix}") if part)
                     if before_bridge:
                         voice_units.extend(("topic", item) for item in _bounded_voice_chunks(before_bridge))
                     voice_units.append(("intro_bridge", f"B: {bridge_text}"))
