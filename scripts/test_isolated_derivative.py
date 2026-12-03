@@ -132,9 +132,23 @@ class DerivativeTests(unittest.TestCase):
         from clean_v2.timeline_first import build_voice_owned_timeline
         from scripts.test_production_package import imported_pack
         doc = long_form_podcast_manifest()
-        question, answer = [t["text"] for t in doc["script"]["sections"][0]["turns"][-2:]]
+        turns = doc["script"]["sections"][0]["turns"]
         # Select a complete, uniquely worded A/B exchange after the delayed identity
-        # boundary so the test measures the intended post-hook saved-audio units.
+        # boundary. Keep the fixture inside the production derivative contract:
+        # A asks 12–30 words and B answers 40–65 words.
+        words_before = 0
+        selected_exchange = None
+        for index in range(len(turns) - 1):
+            current, following = turns[index], turns[index + 1]
+            if current["speaker"] == "A" and following["speaker"] == "B":
+                question_words = len(current["text"].split())
+                answer_words = len(following["text"].split())
+                if words_before >= 520 and 12 <= question_words <= 30 and 40 <= answer_words <= 65:
+                    selected_exchange = (current["text"], following["text"])
+                    break
+            words_before += len(current["text"].split())
+        self.assertIsNotNone(selected_exchange, "fixture must contain a valid post-boundary A/B derivative window")
+        question, answer = selected_exchange
         end = answer
         doc["derivative"] = {"start_text": question, "end_text": end}
         with tempfile.TemporaryDirectory() as temporary:
