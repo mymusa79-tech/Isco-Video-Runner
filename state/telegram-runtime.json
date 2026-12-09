@@ -1,10 +1,10 @@
 {
   "active": true,
   "scope": "podcast",
-  "kind": "",
+  "kind": "podcast",
   "topic": "أنت لا تحزن على الماضي… أنت تختبئ فيه",
-  "stage": "بدأ الإنتاج",
+  "stage": "🎙️ خارج النص · 1/6 التخطيط ✅",
   "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/48224094473",
   "result": "",
-  "updated_at": 1796788340
+  "updated_at": 1796788441
 }
