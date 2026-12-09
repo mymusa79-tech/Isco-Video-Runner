@@ -53311,9 +53311,9 @@
           "assets/cover.png": "f5fd40eaba00e87a3a2910742a46a924e905bf571f331e980557e310f304b57a"
         }
       },
-      "status": "confirmed_pending_dispatch",
+      "status": "dispatched",
       "confirmed_at": "2026-12-09T03:51:52Z",
-      "dispatched_at": null,
+      "dispatched_at": "2026-12-09T03:51:58Z",
       "request_sha256": "924ebcfc1fa1af35e35f827c3c18bb46110889ff974464d08f3911f388ce5113",
       "owner_art": {
         "zip": {
@@ -53990,6 +53990,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-09T03:51:53Z",
+  "updated_at": "2026-12-09T03:51:58Z",
   "provider_cooldown_until": "2026-10-24T15:41:16.845631Z"
 }
