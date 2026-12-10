@@ -54145,8 +54145,8 @@
           "assets/cover.jpg": "0b8419ffca2be7d7205e44d4a6a11e69dcc2e0608723b74001e1c555048290e2"
         }
       },
-      "status": "awaiting_confirmation",
-      "confirmed_at": null,
+      "status": "confirmed_pending_dispatch",
+      "confirmed_at": "2026-12-10T19:16:19Z",
       "dispatched_at": null,
       "request_sha256": "58b3c907bacfe9067e2bde88f3cfe992a92c2ba930d8ce9c8caf93d28f43503f",
       "owner_art": {
@@ -54154,7 +54154,8 @@
           "file_id": "BQACAgQAAxkBAAIS4Wsa-gGrIQnlRI4resPQ_VTEJT9rAALPIgACtFnZUK_qQ36GJfzYPQQ",
           "sha256": "92100cfd8b5cdea7ab253a7222bd92accb137da31cb26d5c4f3f29d2fb04438f"
         }
-      }
+      },
+      "run_mode": "simple"
     }
   },
   "current_request_id": "req-741365a241fe",
@@ -54823,6 +54824,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-10T19:14:41Z",
+  "updated_at": "2026-12-10T19:16:19Z",
   "provider_cooldown_until": "2026-10-24T15:41:16.845631Z"
 }
