@@ -1,10 +1,10 @@
 {
-  "active": true,
+  "active": false,
   "scope": "podcast",
-  "kind": "podcast",
+  "kind": "",
   "topic": "اليوم الذي تملّه الآن… قد تشتاق إليه",
-  "stage": "🎙️ خارج النص · 6/6 الفحص النهائي ✅",
+  "stage": "اكتمل التشغيل",
   "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/48626140359",
-  "result": "",
-  "updated_at": 1796931468
+  "result": "success",
+  "updated_at": 1796931598
 }
