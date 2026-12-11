@@ -1,10 +1,10 @@
 {
-  "active": true,
+  "active": false,
   "scope": "podcast",
-  "kind": "podcast",
+  "kind": "",
   "topic": "الناس تتصل بك… لكن من يسأل عنك؟",
-  "stage": "🎙️ خارج النص · 6/6 الفحص النهائي ✅",
+  "stage": "اكتمل التشغيل",
   "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/48690890676",
-  "result": "",
-  "updated_at": 1796953810
+  "result": "success",
+  "updated_at": 1796953955
 }
