@@ -1,10 +1,10 @@
 {
-  "active": false,
-  "scope": "podcast",
+  "active": true,
+  "scope": "long",
   "kind": "",
-  "topic": "الناس تتصل بك… لكن من يسأل عنك؟",
-  "stage": "اكتمل التشغيل",
-  "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/48690890676",
-  "result": "success",
-  "updated_at": 1796953955
+  "topic": "أمك تكبر أيضًا… وأنت لا تنتبه",
+  "stage": "بدأ الإنتاج",
+  "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/49028989250",
+  "result": "",
+  "updated_at": 1797111216
 }
