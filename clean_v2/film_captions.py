@@ -222,6 +222,21 @@ def build_srt(events: Sequence[Mapping[str, Any]]) -> str:
     return "\n".join(blocks) + "\n"
 
 
+def _is_delayed_film(root: Path) -> bool:
+    """Delayed-identity film (12 Dec 2026): a logo card overlays the bridge sentence."""
+    import json
+
+    try:
+        timeline = json.loads((Path(root) / "timeline-first.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    if not isinstance(timeline, Mapping):
+        return False
+    kinds = {event.get("kind") for event in timeline.get("identity_events", []) if isinstance(event, Mapping)}
+    # Delayed film: card over speech, no spoken channel definition (legacy timelines carry channel_identity).
+    return "intro" in kinds and "channel_identity" not in kinds
+
+
 def apply_film_captions(*, output_dir: Path, final_path: Path) -> dict[str, Any]:
     root = Path(output_dir)
     try:
@@ -255,7 +270,10 @@ def apply_film_captions(*, output_dir: Path, final_path: Path) -> dict[str, Any]
     if story:
         from .podcast_captions import FONT_SIZE as PODCAST_FONT_SIZE
 
-        ass_text = build_plain_ass(events, speaker_colours=True, font_size=PODCAST_FONT_SIZE, fmt="podcast")
+        # The delayed-identity film wears the Outside the Text look (unboxed, outlined) one step
+        # larger (owner request 12 Dec 2026); story films keep the podcast size.
+        size = FONT_SIZE if _is_delayed_film(root) else PODCAST_FONT_SIZE
+        ass_text = build_plain_ass(events, speaker_colours=True, font_size=size, fmt="podcast")
         srt_text = build_srt(all_spoken_events)
         validate_plain_ass_text(ass_text, len(events))
     else:

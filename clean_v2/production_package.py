@@ -383,6 +383,15 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
             _error("القصة صور ثابتة مولّدة فقط: بلا stock ولا board.")
         if len({scene["asset"] for scene in scenes}) != len(scenes):
             _error("القصة تحتاج صورة مختلفة لكل مشهد؛ لا تكرر ملف الصورة.")
+    if fmt == "film" and doc["template"] != STORY_TEMPLATE:
+        # Delayed identity (12 Dec 2026): hook -> narration -> logo card over a bridge sentence ->
+        # prayer -> narration -> closer. One still picture for the whole episode is just a pack whose
+        # scenes all point to the same asset (static hold); stock and boards keep working.
+        from .identity_sequence import _place_film_identity_after_retention_boundary
+        try:
+            _place_film_identity_after_retention_boundary([{"narration": text} for text in texts.values()])
+        except RuntimeError:
+            _error("الدعاء والتعريف يظهران بعد 520 كلمة على الأقل: اكتب جملة قصيرة (2–14 كلمة، ليست سؤالًا) بعد الكلمة 520، ويبقى بعدها 100 كلمة على الأقل.")
     if cinematic_monoclip:
         # Preserve the three-section Short contract: still / one long video / still.
         if len(scenes) != 3 or [scene["section_id"] for scene in scenes] != ["s1", "s2", "s3"]:

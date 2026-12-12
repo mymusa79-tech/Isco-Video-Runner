@@ -93,12 +93,8 @@ class DirectorLayoutTighteningV1Tests(unittest.TestCase):
                 else:
                     self.assertIn("[v1][prayer]overlay=0:0", filters)
                     self.assertIn("gte(t,3.000)*lt(t,4.500)", filters)
-                    if fmt == "podcast":
-                        self.assertIn("gte(t,2.000)*lt(t,3.000)", filters)  # Podcast V8 keeps its intro
-                    else:
-                        # Film has no independent intro overlay over the hook/prayer boundary.
-                        self.assertNotIn("gte(t,2.000)*lt(t,3.000)", filters)
-                        self.assertNotIn("[intro]", filters)
+                    # Podcast V8 and the delayed film both overlay the intro card on running speech.
+                    self.assertIn("gte(t,2.000)*lt(t,3.000)", filters)
                     self.assertIn("gte(t,10.000)*lt(t,12.000)", filters)
 
     def test_rule_7_format_asset_groups_are_distinct_and_timing_contract_is_shared(self) -> None:

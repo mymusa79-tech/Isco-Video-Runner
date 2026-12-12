@@ -265,7 +265,7 @@ class TelegramTopicResearchV2Tests(unittest.TestCase):
         assert production_engine_sha is not None
 
         workflow = (workflow_dir / "telegram-editorial-control.yml").read_text(encoding="utf-8")
-        research_engine_sha = "f5302e03423b7336d788b1207dde8712e0f25dd8"
+        research_engine_sha = "b360ccd01bee9251695ed0c3bb0d4d43444b0d47"
         self.assertIn(f"ENGINE_SHA: {production_engine_sha}", workflow)
         self.assertIn(f"RESEARCH_ENGINE_SHA: {research_engine_sha}", workflow)
         self.assertNotEqual(production_engine_sha, research_engine_sha)

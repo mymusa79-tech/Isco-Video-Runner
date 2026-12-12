@@ -790,6 +790,56 @@ def _synthesize_sectioned_voice(
     )
 
 
+
+def _film_delayed_voice_units(
+    section_text: str,
+    prayer_pos: int,
+    *,
+    first_section: bool,
+    last_section: bool,
+    closer: str,
+) -> list[tuple[str, str]]:
+    """Voice units of an approved film ZIP with delayed identity.
+
+    Section 1 starts with the hook (first two sentences). The sentence just before the
+    host-owned prayer is the bridge the logo card overlays; the prayer follows it and
+    the narration resumes. Everything else is ordinary topic narration.
+    """
+    from .identity_sequence import _short_opening_hook
+
+    units: list[tuple[str, str]] = []
+    if prayer_pos < 0:
+        before, after = section_text, ""
+    else:
+        before = section_text[:prayer_pos].strip()
+        after = section_text[prayer_pos + len(PRAYER_SENTENCE):].strip()
+    if first_section:
+        hook = _short_opening_hook(before)
+        if not hook:
+            raise RuntimeError("film_delayed_hook_missing")
+        units.append(("hook", hook))
+        before = before[len(hook):].strip()
+    if prayer_pos >= 0:
+        ends = [m.end() for m in re.finditer(r"[.!؟](?=\s|$)", before)]
+        if not ends:
+            raise RuntimeError("film_delayed_bridge_missing")
+        bridge_start = ends[-2] if len(ends) >= 2 else 0
+        bridge = before[bridge_start:ends[-1]].strip()
+        if not 2 <= len(bridge.split()) <= 14:
+            raise RuntimeError("film_delayed_bridge_sentence_invalid")
+        units.extend(("topic", item) for item in _bounded_voice_chunks(before[:bridge_start].strip()) if item)
+        units.append(("intro_bridge", bridge))
+        units.append(("prayer", PRAYER_SENTENCE))
+    else:
+        after = before
+    if last_section and closer and after.endswith(closer):
+        topic = after[: -len(closer)].strip()
+        units.extend(("topic", item) for item in _bounded_voice_chunks(topic) if item)
+        units.append(("outro", closer))
+    else:
+        units.extend(("topic", item) for item in _bounded_voice_chunks(after) if item)
+    return units
+
 def _synthesize_sectioned_voice_pass(
     voice_synthesizer: Any,
     sections: list[dict[str, Any]],
@@ -832,6 +882,11 @@ def _synthesize_sectioned_voice_pass(
     report_path = narration_path.parent / "voice-sections.json"
     from .ready_production import document
     ready_doc = document(narration_path.parent)
+    # Approved film ZIPs carry the delayed identity (see identity_sequence).
+    film_delayed = (
+        fmt == "film" and ready_doc.get("format") == "film"
+        and ready_doc.get("template") != "story"
+    )
     approved_performance = ready_doc.get("performance") or {}
     cinematic_monoclip = (
         fmt == "short"
@@ -852,9 +907,18 @@ def _synthesize_sectioned_voice_pass(
             # The entire approved opening scene is the hook: no prayer voice,
             # no branded opening, no new narrator sentence.
             voice_units.append(("hook", section_text))
-        elif fmt in {"short", "film", "podcast"} and (index == 1 or (fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa" and PRAYER_SENTENCE in section_text)):
+        elif fmt in {"short", "film", "podcast"} and (index == 1 or (fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa" and PRAYER_SENTENCE in section_text) or (film_delayed and PRAYER_SENTENCE in section_text)):
             prayer_pos = section_text.find(PRAYER_SENTENCE)
-            if fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa":
+            if film_delayed:
+                voice_units.extend(
+                    _film_delayed_voice_units(
+                        section_text, prayer_pos,
+                        first_section=index == 1,
+                        last_section=index == len(sections),
+                        closer=" ".join(str(identity_closer or "").split()).strip(),
+                    )
+                )
+            elif fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa":
                 continuation_after_prayer = section_text[prayer_pos + len(PRAYER_SENTENCE):].strip() if prayer_pos >= 0 else ""
                 # The next turn may be an unlabelled continuation of B or a new
                 # labelled A/B turn. Both are delayed placements; preserve the
@@ -1271,7 +1335,7 @@ def _synthesize_sectioned_voice_pass(
             elif (
                 fmt in IDENTITY_TIMELINE_FORMATS
                 and role == "prayer"
-                and (fmt == "podcast" or index == 1)
+                and (fmt == "podcast" or index == 1 or film_delayed)
             ):
                 timing = identity_timing_profile(fmt, template=str(ready_doc.get("template") or ("dialogue_qa" if fmt == "podcast" else "")))
                 pause_path = chunk_path.parent / "post-prayer-silence.wav"
@@ -5896,6 +5960,21 @@ def _run_audio_mastering_stage(
             "v8_outro_with_signature_sfx",
         ]
         if fmt == "podcast"
+        else [
+            "hook",
+            "post_hook_silence_on_story_frame",
+            "narration_uninterrupted_until_retention_floor",
+            "logo_card_overlay_on_bridge_sentence",
+            "prayer_sentence_with_fully_opaque_visual",
+            "post_prayer_silence",
+            "topic_continues",
+            "outro_no_music_fully_opaque",
+            "final_silence_freeze",
+        ]
+        if fmt == "film" and any(
+            isinstance(e, Mapping) and e.get("kind") == "intro"
+            for e in voice_timeline.get("identity_events", [])
+        )
         else [
             "hook",
             "post_hook_silence_on_story_frame",

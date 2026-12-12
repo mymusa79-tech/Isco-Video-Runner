@@ -21,9 +21,13 @@ def build_story(doc: Mapping[str, Any]) -> dict:
 
     beats = []
     # Keep old one-art podcast ZIPs static, but honor new multi-shot editorial plans.
-    podcast_legacy_still = (doc["format"] == "podcast"
-                            and len({scene["asset"] for scene in doc["scenes"]}) == 1
-                            and not any(scene.get("stock") for scene in doc["scenes"]))
+    # A one-picture film (delayed-identity ZIP) is as still as a one-art podcast.
+    podcast_legacy_still = (
+        len({scene["asset"] for scene in doc["scenes"]}) == 1
+        and not any(scene.get("stock") for scene in doc["scenes"])
+        and (doc["format"] == "podcast"
+             or (doc["format"] == "film" and not any(scene.get("board") for scene in doc["scenes"])))
+    )
     three_link_scene_sources = doc.get("stock_policy") == "three_urls_per_scene"
     for section in doc["script"]["sections"]:
         sid = section["id"]
@@ -145,8 +149,10 @@ def build_artifacts(pack: Mapping[str, Any], brief: Mapping[str, Any], out_dir: 
         plan["short_template"] = doc["template"]
     script = validate_script({"title": doc["title"], "sections": sections}, plan)
     opener, closer = _brand_signature() if fmt == "film" else ("", "")
-    if fmt == "film" and doc["template"] == "story":
-        # Same spoken slot as the film definition, but the short story sentence (see identity_sequence).
+    delayed_film = fmt == "film" and doc["template"] != "story"
+    if fmt == "film":
+        # Approved film ZIPs use the delayed identity (hook -> narration -> logo card over a
+        # bridge sentence -> prayer): the card owns the branding, so there is no spoken definition.
         opener = STORY_NO_DEFINITION_OPENER
     # Cinematic Monoclip is explicitly prayer-free from the first imported
     # artifact onward; never insert prayer only to strip it again downstream.
@@ -157,8 +163,12 @@ def build_artifacts(pack: Mapping[str, Any], brief: Mapping[str, Any], out_dir: 
         script["sections"], fmt=fmt, opener=opener, closer=closer,
         prayer_enabled=not cinematic_monoclip,
         template=_identity_template_for_document(doc),
+        delayed_identity=delayed_film,
     )
-    assert_spoken_identity(script["sections"], fmt=fmt, opener=opener, closer=closer)
+    assert_spoken_identity(
+        script["sections"], fmt=fmt, opener=opener, closer=closer,
+        delayed_identity=delayed_film,
+    )
     # There is no CTA relocation/rewriting in ZIP mode. A CTA can be part of the
     # approved text, at the location the author chose.
     write_cta_report(out_dir / "cta-plan.json", CtaBinding(

@@ -66,6 +66,9 @@ _TIMING_PROFILES = {
         "post_prayer_silence_seconds": 0.45,
         "pre_topic_silence_seconds": 0.85,
         "final_silence_seconds": 3.50,
+        # Delayed identity (12 Dec 2026): the logo card overlays real speech for
+        # this long (the approved intro animation has formed the full logo by ~3 s).
+        "intro_duration_seconds": 3.50,
     },
     "podcast": {
         # Outside the Text retention decision (1 Dec 2026): keep the opening
@@ -654,6 +657,55 @@ def _place_dialogue_qa_identity_after_retention_boundary(
         f"required_words={minimum_words} available_words={spoken_words}"
     )
 
+
+FILM_IDENTITY_MIN_WORDS = 520
+FILM_IDENTITY_MIN_WORDS_AFTER = 100
+_FILM_BRIDGE_MIN_WORDS = 2
+_FILM_BRIDGE_MAX_WORDS = 14
+
+
+def _place_film_identity_after_retention_boundary(
+    sections: list[dict[str, Any]],
+    *,
+    minimum_words: int = FILM_IDENTITY_MIN_WORDS,
+) -> None:
+    """Single-narrator twin of the Outside the Text delayed identity.
+
+    Keeps the opening narration uninterrupted for at least ``minimum_words`` spoken
+    words (about 3-4 minutes), then puts the host-owned marker right after the first
+    complete short sentence (2-14 words, not a question) that follows. That sentence
+    is the bridge the logo card overlays; the prayer follows it. No text is invented,
+    deleted or reordered, and enough narration must remain after the prayer.
+    """
+    total_words = sum(len(str(s.get("narration") or "").split()) for s in sections)
+    spoken = 0
+    for section in sections:
+        source = " ".join(str(section.get("narration") or "").split()).strip()
+        start = 0
+        for match in re.finditer(r"[.!؟](?=\s|$)", source):
+            sentence = source[start:match.end()].strip()
+            words = len(sentence.split())
+            spoken += words
+            if (
+                spoken >= minimum_words
+                and _FILM_BRIDGE_MIN_WORDS <= words <= _FILM_BRIDGE_MAX_WORDS
+                and "؟" not in sentence
+                and "?" not in sentence
+                and PRAYER_SENTENCE not in sentence
+                and total_words - spoken >= FILM_IDENTITY_MIN_WORDS_AFTER
+            ):
+                section["narration"] = (
+                    f"{source[:match.end()]} {PODCAST_PRAYER_MARKER} "
+                    f"{source[match.end():].lstrip()}"
+                ).strip()
+                return
+            start = match.end()
+    raise RuntimeError(
+        "film_identity_retention_boundary_missing "
+        f"required_words={minimum_words} available_words={total_words}"
+    )
+
+
 def inject_spoken_identity(
     sections: list[dict[str, Any]],
     *,
@@ -663,6 +715,7 @@ def inject_spoken_identity(
     prayer_enabled: bool = True,
     template: str = "",
     retention_min_words: int = PODCAST_DIALOGUE_QA_IDENTITY_MIN_WORDS,
+    delayed_identity: bool = False,
 ) -> None:
     """Insert host-owned identity without breaking the approved format-specific order.
 
@@ -693,6 +746,22 @@ def inject_spoken_identity(
             if phrase:
                 narration = " ".join(narration.replace(phrase, " ").split()).strip()
         section["narration"] = narration
+
+    if fmt == "film" and delayed_identity:
+        # Approved film ZIP (12 Dec 2026): hook -> uninterrupted narration -> logo card
+        # over a short bridge sentence -> prayer -> narration -> closer. There is no
+        # spoken channel definition; the card owns the branding.
+        for section in sections:
+            section["narration"] = str(section.get("narration") or "").replace(
+                PODCAST_PRAYER_MARKER, " "
+            )
+        _place_film_identity_after_retention_boundary(sections)
+        for section in sections:
+            section["narration"] = str(section.get("narration") or "").replace(
+                PODCAST_PRAYER_MARKER, PRAYER_SENTENCE
+            )
+        _finish_closer(sections, fmt, closer)
+        return
 
     if fmt == "podcast" and template == "dialogue_qa" and retention_min_words > 0:
         # Outside the Text: keep the opening dialogue uninterrupted, then place
@@ -765,11 +834,14 @@ def assert_spoken_identity(
     fmt: str,
     opener: str = "",
     closer: str = "",
+    delayed_identity: bool = False,
 ) -> None:
     if fmt not in {"short", "film", "podcast"} or not sections:
         return
 
     definition = channel_definition(fmt, opener)
+    if fmt == "film" and delayed_identity:
+        definition = ""
     joined = "\n".join(str(item.get("narration") or "") for item in sections)
 
     # Backward-compatible seam for direct repair/unit fixtures that exercise the
@@ -790,6 +862,19 @@ def assert_spoken_identity(
         raise RuntimeError("identity sequence requires exactly one channel-definition sentence")
 
     first = str(sections[0].get("narration") or "")
+    if fmt == "film" and delayed_identity:
+        # Delayed film identity: the prayer sits after the retention floor, with a
+        # short bridge sentence before it and real narration after it.
+        before = joined.split(PRAYER_SENTENCE, 1)[0]
+        after = joined.split(PRAYER_SENTENCE, 1)[1]
+        if len(before.split()) < FILM_IDENTITY_MIN_WORDS:
+            raise RuntimeError("film delayed identity: the prayer came before the retention floor")
+        if len(after.split()) < FILM_IDENTITY_MIN_WORDS_AFTER // 2:
+            raise RuntimeError("film delayed identity: too little narration after the prayer")
+        closer = " ".join(str(closer or "").split()).strip()
+        if closer and joined.count(closer) != 1:
+            raise RuntimeError("identity sequence requires exactly one long-form closer")
+        return
     # The prayer is host-owned text; the Short hook is measured on the script WITHOUT it.
     if fmt == "short":
         hook_source = first.replace(PRAYER_SENTENCE, " ")

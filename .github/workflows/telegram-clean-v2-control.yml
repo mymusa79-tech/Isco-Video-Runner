@@ -34,7 +34,7 @@ jobs:
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       OPENROUTER_CONTENT_MODEL: google/gemma-4-26b-a4b-it:free
       TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
-      ISCO_ENGINE_SHA: 51db5962e69fd348b3b4d80578ff1cd1677dd430
+      ISCO_ENGINE_SHA: 5e88b4f344d384cf024495bfd81a33f680fc70e9
       GITHUB_RUNTIME_TOKEN: ${{ github.token }}
 
     steps:
