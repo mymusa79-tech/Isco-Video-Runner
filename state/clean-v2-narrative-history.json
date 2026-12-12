@@ -1,10 +1,10 @@
 {
   "film": [
-    "paradox",
     "question_answer",
     "question_answer",
     "story_analysis",
-    "story_analysis"
+    "story_analysis",
+    "paradox"
   ],
   "schema_version": 1,
   "short": [
