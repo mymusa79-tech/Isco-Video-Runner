@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 
-RESEARCH_ENGINE_SHA = "f5302e03423b7336d788b1207dde8712e0f25dd8"
+RESEARCH_ENGINE_SHA = "b360ccd01bee9251695ed0c3bb0d4d43444b0d47"
 OLD_ENGINE_SHA = "39d4a0ea613cf266c7b4c561acb4a01216909cd9"
 
 
