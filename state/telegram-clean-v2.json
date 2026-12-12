@@ -55397,9 +55397,9 @@
           "assets/cover_short_2.jpg": "84c3b80f8f3224100206408ce4f6d1e26ef0a353296ff17bb66bc1bb77d2dadd"
         }
       },
-      "status": "confirmed_pending_dispatch",
+      "status": "dispatched",
       "confirmed_at": "2026-12-12T21:33:08Z",
-      "dispatched_at": null,
+      "dispatched_at": "2026-12-12T21:33:12Z",
       "request_sha256": "73a63aafcc3b2c807f472ad976c5cdd0ebd4ed6bd2503803cd7e95fb17c6f1bd",
       "owner_art": {
         "zip": {
@@ -56076,6 +56076,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-12T21:33:08Z",
+  "updated_at": "2026-12-12T21:33:12Z",
   "provider_cooldown_until": "2026-10-24T15:41:16.845631Z"
 }
