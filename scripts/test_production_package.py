@@ -59,11 +59,16 @@ def manifest(fmt="short", template=None):
     return doc
 
 
+def _fixed(name):
+    """Fixed timestamp so two calls give identical ZIP bytes (no 2-second clock flake)."""
+    return zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+
+
 def archive_bytes(doc=None, *, missing=None, extra=None, size=(180, 320)):
     doc = doc or manifest()
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w") as archive:
-        archive.writestr("production.json", json.dumps(doc, ensure_ascii=False))
+        archive.writestr(_fixed("production.json"), json.dumps(doc, ensure_ascii=False))
         written = set()
         for i, scene in enumerate(doc["scenes"]):
             if scene["asset"] == missing or scene["asset"] in written:
@@ -73,9 +78,9 @@ def archive_bytes(doc=None, *, missing=None, extra=None, size=(180, 320)):
             picture.paste((180, 120, 60), (20+i*10, 45, 80+i*10, 200))
             raw = io.BytesIO()
             picture.save(raw, "PNG")
-            archive.writestr(scene["asset"], raw.getvalue())
+            archive.writestr(_fixed(scene["asset"]), raw.getvalue())
         for name, data in (extra or {}).items():
-            archive.writestr(name, data)
+            archive.writestr(_fixed(name), data)
     return stream.getvalue()
 
 
