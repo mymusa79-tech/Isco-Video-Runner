@@ -16,7 +16,8 @@ def film_with_scenes(count: int, fmt: str = "film"):
     scenes, number = [], 0
     for index, section in enumerate(doc["script"]["sections"]):
         sentences = [f"الجملة رقم {index}{k} تحمل فكرة مستقلة وواضحة للمشاهد." for k in range(per_section[index])]
-        section["text"] = " ".join(sentences)
+        filler = [f"هذه جملة تعبئة رقم {index}{k} تكمل الفكرة وتبقي الكلام متصلا بلا توقف." for k in range(30)]
+        section["text"] = " ".join(sentences + filler)
         for sentence in sentences:
             number += 1
             scenes.append({"id": f"image_{number}", "section_id": section["id"],

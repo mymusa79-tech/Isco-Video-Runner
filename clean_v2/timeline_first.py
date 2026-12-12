@@ -326,7 +326,10 @@ def _identity_events(
             ])
         return events
 
-    if fmt == "podcast":
+    # Approved film ZIPs use the delayed identity: logo card over a bridge sentence,
+    # then the prayer, exactly like Outside the Text. It is recognised by the bridge unit.
+    delayed_film = fmt == "film" and intro_bridge is not None
+    if fmt == "podcast" or delayed_film:
         missing = (
             hook is None
             or prayer is None
@@ -367,7 +370,7 @@ def _identity_events(
     ):
         return []
 
-    if fmt == "podcast":
+    if fmt == "podcast" or delayed_film:
         # V8 podcast flow: prayer breath ends exactly where B begins answering.
         # The body music window therefore opens on the first answer sample.
         topic_start = float(post_prayer_silence["end"])
@@ -394,7 +397,7 @@ def _identity_events(
                 "end": float(hook["end"]),
             }
         )
-    if fmt == "podcast" and post_hook_silence is not None:
+    if (fmt == "podcast" or delayed_film) and post_hook_silence is not None:
         events.append(
             {
                 "kind": "post_hook_silence",
@@ -403,11 +406,11 @@ def _identity_events(
                 "end": float(post_hook_silence["end"]),
             }
         )
-    if fmt == "podcast":
+    if fmt == "podcast" or delayed_film:
         if intro_bridge is not None:
             intro_start = float(intro_bridge["start"])
             intro_duration = float(
-                identity_timing_profile("podcast", template="dialogue_qa")["intro_duration_seconds"]
+                identity_timing_profile(fmt, template="dialogue_qa" if fmt == "podcast" else "")["intro_duration_seconds"]
             )
             events.append({
                 "kind": "intro", "source": "measured_B_bridge_voice",
@@ -435,7 +438,7 @@ def _identity_events(
             },
         ]
     )
-    if fmt != "podcast" and identity is not None and pre_topic_silence is not None:
+    if fmt != "podcast" and not delayed_film and identity is not None and pre_topic_silence is not None:
         events.extend(
             [
                 {

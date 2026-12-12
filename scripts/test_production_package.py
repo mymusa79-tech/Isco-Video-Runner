@@ -30,6 +30,12 @@ def manifest(fmt="short", template=None):
         "وفي المساء رأى ما أنجزه، فكتب لنفسه موعدًا بسيطًا للغد. كان التقدم واضحًا في فعل صغير، لا في انتظار شعور كبير كي يتحرك.",
     ]
     sections = [{"id": f"s{i+1}", "text": texts[i]} for i in range(count)]
+    if fmt == "film" and template != "story":
+        # Delayed identity (12 Dec 2026): the prayer waits for at least 520 spoken words, so a
+        # film fixture needs a realistic length; every filler sentence is unique and short.
+        sections = [{"id": f"s{i+1}", "text": texts[i] + " " + " ".join(
+            f"في الخطوة رقم {i * 40 + k} تعلّم شيئًا جديدًا عن نفسه." for k in range(20))}
+            for i in range(count)]
     if fmt == "podcast":
         sections = [{"id": f"s{i+1}", "turns": [
             {"speaker": "A", "text": f"لماذا تبدو الخطوة {i+1} صعبة أحيانًا رغم أننا نعرف ما ينبغي فعله اليوم في حياتنا؟"},
