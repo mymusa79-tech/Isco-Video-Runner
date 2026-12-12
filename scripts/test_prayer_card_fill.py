@@ -20,7 +20,7 @@ class PrayerCardFillTests(unittest.TestCase):
 
     def test_long_form_renderers_use_the_fill_not_black_pad(self) -> None:
         source = Path(timeline_render.__file__).read_text(encoding="utf-8")
-        self.assertEqual(source.count("_prayer_fill_chain(width, height)"), 2)  # podcast and film
+        self.assertEqual(source.count("_prayer_fill_chain(width, height)"), 3)  # podcast, legacy film, delayed film
         self.assertNotIn("{width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black", source)
 
     def test_real_card_on_16_9_has_no_black_side_bars(self) -> None:
