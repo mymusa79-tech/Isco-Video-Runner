@@ -1,10 +1,10 @@
 {
-  "active": true,
+  "active": false,
   "scope": "long",
-  "kind": "long",
+  "kind": "",
   "topic": "الطموح الكسول: لماذا تمنحك الخطة شعور الإنجاز قبل أن تبدأ؟",
-  "stage": "🎬 الطويل · 6/6 الفحص النهائي ✅",
+  "stage": "اكتمل التشغيل",
   "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/49057084735",
-  "result": "",
-  "updated_at": 1797130306
+  "result": "success",
+  "updated_at": 1797130453
 }
