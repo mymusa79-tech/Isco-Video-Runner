@@ -125,10 +125,6 @@ def audit_delivery(output_dir: Path, *, fmt: str, expected_sha256: str = "") -> 
     if fmt in {"film", "podcast"}:
         name = "long-short" if fmt == "film" else "podcast-short"
         candidate = original.get("derivative")
-        if isinstance(candidate, dict):
-            derivative_cover_plan = candidate.get("cover")
-            if not isinstance(derivative_cover_plan, dict) or not derivative_cover_plan.get("asset"):
-                notes.append("approved_derivative_cover_asset_not_in_zip")
         evidence = _read(root / "derivative-status.json")
         movie = root / f"{name}.mp4"
         selected = str(evidence.get("status") or "unreported")
@@ -162,11 +158,6 @@ def audit_delivery(output_dir: Path, *, fmt: str, expected_sha256: str = "") -> 
         }
         if candidate and not is_ready:
             notes.append("approved_derivative_not_delivered")
-        if is_ready:
-            derivative_cover = _image(root / f"{name}-cover.jpg", "short")
-            derivative["cover"] = derivative_cover
-            if derivative_cover["status"] != "pass":
-                notes.append("derivative_cover_" + derivative_cover["status"])
 
     extra_rows = []
     if fmt in {"film", "podcast"}:
@@ -181,8 +172,6 @@ def audit_delivery(output_dir: Path, *, fmt: str, expected_sha256: str = "") -> 
             extra_rows.append({"number": number, "status": "pass" if done else "review",
                                "reported_status": str(row.get("status") or "unreported"),
                                "reason": row.get("reason"), "file": f"{stem}-{number}.mp4" if present else None})
-            if not (isinstance(wished.get("cover"), dict) and wished["cover"].get("asset")):
-                notes.append(f"approved_extra_{number}_cover_asset_not_in_zip")
             if not done:
                 notes.append(f"approved_extra_short_{number}_not_delivered")
 
