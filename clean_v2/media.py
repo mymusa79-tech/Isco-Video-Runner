@@ -5270,6 +5270,40 @@ def _require_cinematic_monoclip_whole_video(
     return clip
 
 
+def _approved_loop_source(output_dir: Path, fmt: str) -> tuple[Path | None, str]:
+    """The package's declared loop clip and its template. A declared clip never falls back to the still."""
+    path = Path(output_dir) / "production.json"
+    if fmt not in {"film", "podcast"} or not path.is_file():
+        return None, ""
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if not doc.get("loop"):
+        return None, ""
+    from .owner_art import art_dir
+
+    directory = art_dir()
+    source = directory / str(doc["loop"]) if directory else None
+    if source is None or not source.is_file():
+        raise RuntimeError("approved_loop_clip_missing")
+    return source, str(doc.get("template") or "")
+
+
+def _build_continuous_loop_body(
+    source: Path, destination: Path, *, width: int, height: int, seconds: float, look: str,
+) -> Path:
+    """One uninterrupted body: the loop keeps its own phase across every scene and identity boundary."""
+    vf = f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},setsar=1,fps=30"
+    if look and look != "null":
+        vf = f"{vf},{look}"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    _run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-stream_loop", "-1", "-i", str(source),
+         "-t", f"{seconds:.3f}", "-vf", vf, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+         "-pix_fmt", "yuv420p", str(destination)],
+        timeout=3600,
+    )
+    return destination
+
+
 def render_video(
     narration_path: Path,
     visual_paths: list[Path],
@@ -5489,7 +5523,16 @@ def render_video(
             body_paths_for_render, body_durations_for_render = timed_paths, timed_durations
             body_section_ids, body_boundary_decisions = timed_ids, timed_decisions
             grade_filters[str(gap_source)] = ""
-        if body_paths_for_render:
+        loop_source, loop_template = _approved_loop_source(output_dir, fmt)
+        if loop_source is not None:
+            from .owner_art import GRADE_PROFILES, grade_profile
+
+            opening_paths_for_render, opening_durations = [], []
+            body_segments = [_build_continuous_loop_body(
+                loop_source, work_dir / "approved-loop-body.mp4", width=width, height=height,
+                seconds=duration, look=GRADE_PROFILES[grade_profile(loop_template, fmt)],
+            )]
+        elif body_paths_for_render:
             body_segments = _build_section_body_segments(
                 work_dir,
                 body_paths_for_render,
