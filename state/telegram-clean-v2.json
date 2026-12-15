@@ -55829,9 +55829,9 @@
           "assets/cover_s4.jpg": "193a2c808f8fd6ff1440f4416607b14610c2484e78d6ad039b6a5a75d54643b4"
         }
       },
-      "status": "confirmed_pending_dispatch",
+      "status": "dispatched",
       "confirmed_at": "2026-12-15T07:39:45Z",
-      "dispatched_at": null,
+      "dispatched_at": "2026-12-15T07:39:53Z",
       "request_sha256": "d22634fa68a0fa2a571d061da9a0742b39c8aaf989ce468178f1bb3d84cf9af5",
       "owner_art": {
         "zip": {
@@ -56508,6 +56508,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-15T07:39:46Z",
+  "updated_at": "2026-12-15T07:39:53Z",
   "provider_cooldown_until": "2026-10-24T15:41:16.845631Z"
 }
