@@ -35,6 +35,7 @@ def render_identity_composition(
         fmt,
         runtime_dir=destination.parent / ".identity-assets",
         template=str(timeline.get("template") or ""),
+        brand=str(timeline.get("brand") or ""),
     )
     for name in ("intro", "prayer", "outro"):
         asset = assets[name]

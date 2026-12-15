@@ -528,6 +528,7 @@ def build_voice_owned_timeline(
         "source": CONTRACT_ID,
         "format": fmt,
         "template": template,
+        "brand": str(approved_document.get("brand") or ""),
         "timeline_owner": "measured_gemini38_voice",
         "voice_seconds_measured": round(voice_seconds, 3),
         "safety_maximum_seconds": maximum,
