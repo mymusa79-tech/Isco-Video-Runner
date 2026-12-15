@@ -1,10 +1,10 @@
 {
   "film": [
-    "question_answer",
     "story_analysis",
     "story_analysis",
     "paradox",
-    "problem_reveal_solution"
+    "problem_reveal_solution",
+    "story_analysis"
   ],
   "schema_version": 1,
   "short": [
