@@ -20,6 +20,7 @@ from .owner_pack import LONG_TYPES, SHORT_TYPES, OwnerPackError
 STORY_TEMPLATE = "story"  # single-narrator story film: ordinary format "film", its own contract below
 STORY_WORDS = (350, 550)  # about 2.5-4.5 minutes spoken: well short of a podcast episode
 STORY_SCENES = (6, 8)
+from .loop_clip import LOOP_ASSET, MAX_LOOP_BYTES, problem as loop_problem
 from .pinned_stock import parse_stock_url
 
 MAX_ZIP_BYTES = 18 * 1024 * 1024  # below Telegram's standard getFile limit
@@ -166,7 +167,7 @@ def spoken_text(text: str) -> str:
 
 def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str, Any]:
     doc = _object(value, {"schema_version", "format", "template", "title", "approval", "script", "performance",
-                          "scenes", "editing", "captions", "cover", "publishing"}, {"derivative", "extra_derivatives", "roles", "stock_policy", "visual_style", "dialogue_contract_version"}, field="production.json")
+                          "scenes", "editing", "captions", "cover", "publishing"}, {"derivative", "extra_derivatives", "roles", "stock_policy", "visual_style", "dialogue_contract_version", "loop"}, field="production.json")
     if type(doc["schema_version"]) is not int or doc["schema_version"] != 1:
         _error("schema_version يجب أن يساوي 1.")
     fmt = doc["format"]
@@ -413,6 +414,14 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
     # Never count a music bed as an Ala Mahl scene image.
     if ala_mahl and len({scene["asset"] for scene in scenes}) != len(scenes):
         _error("على مهل يحتاج صورة أصلية مختلفة لكل مشهد؛ لا تكرر الصورة.")
+    if "loop" in doc:
+        if doc["loop"] != LOOP_ASSET:
+            _error("loop: القيمة الوحيدة المسموحة assets/loop.mp4.")
+        if fmt not in {"film", "podcast"} or doc["template"] == STORY_TEMPLATE:
+            _error("loop متاح للفيلم والبودكاست فقط.")
+        if len({scene["asset"] for scene in scenes}) != 1 or any("stock" in s or "board" in s for s in scenes):
+            _error("loop يحل محل صورة واحدة ثابتة: كل المشاهد بنفس الصورة، بلا stock ولا board.")
+        assets.add(LOOP_ASSET)
     cover = _object(doc["cover"], {"asset", "text"}, field="cover")
     _text(cover["text"], "cover.text", 100, empty=True)
     if len(cover["text"].split()) > 6:
@@ -599,11 +608,12 @@ def inspect_archive(data: bytes) -> dict[str, Any]:
                 if name == "assets/" and item.is_dir():
                     continue
                 from .owner_youtube_music import ASSET as MUSIC_ASSET
-                if name != "production.json" and not (_ASSET.fullmatch(name) or name == MUSIC_ASSET):
+                if name != "production.json" and not (_ASSET.fullmatch(name) or name in {MUSIC_ASSET, LOOP_ASSET}):
                     _error("ملف أو مسار غير مسموح داخل ZIP: " + name[:100])
                 if stat.S_IFMT(mode) not in {0, stat.S_IFREG} or item.is_dir():
                     _error("ZIP يسمح بالملفات العادية فقط.")
-                limit = MAX_JSON_BYTES if name == "production.json" else MAX_IMAGE_BYTES
+                limit = (MAX_JSON_BYTES if name == "production.json"
+                         else MAX_LOOP_BYTES if name == LOOP_ASSET else MAX_IMAGE_BYTES)
                 if item.file_size > limit or item.file_size > max(1, item.compress_size) * 150:
                     _error("ملف ضخم أو نسبة ضغط غير آمنة داخل ZIP.")
                 with archive.open(item) as stream:
@@ -623,9 +633,14 @@ def inspect_archive(data: bytes) -> dict[str, Any]:
                     _error("الملف الصوتي ليس النسخة الموسيقية المعتمدة أو بصمته مختلفة.")
             elif MUSIC_ASSET in files:
                 _error("لا يسمح بملف موسيقى دون اختيار صريح في editing.")
+            if LOOP_ASSET in files:
+                if doc.get("loop") != LOOP_ASSET:
+                    _error("لا يسمح بملف loop.mp4 دون الحقل loop في production.json.")
+                if reason := loop_problem(files[LOOP_ASSET]):
+                    _error(reason)
             from PIL import Image
             for name, content in files.items():
-                if name in {"production.json", MUSIC_ASSET}:
+                if name in {"production.json", MUSIC_ASSET, LOOP_ASSET}:
                     continue
                 with Image.open(io.BytesIO(content)) as image:
                     if image.format not in {"PNG", "JPEG", "WEBP"} or image.width * image.height > MAX_PIXELS or getattr(image, "n_frames", 1) != 1:
