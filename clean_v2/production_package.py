@@ -167,7 +167,7 @@ def spoken_text(text: str) -> str:
 
 def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str, Any]:
     doc = _object(value, {"schema_version", "format", "template", "title", "approval", "script", "performance",
-                          "scenes", "editing", "captions", "cover", "publishing"}, {"derivative", "extra_derivatives", "roles", "stock_policy", "visual_style", "dialogue_contract_version", "loop"}, field="production.json")
+                          "scenes", "editing", "captions", "cover", "publishing"}, {"derivative", "extra_derivatives", "roles", "stock_policy", "visual_style", "dialogue_contract_version", "loop", "brand"}, field="production.json")
     if type(doc["schema_version"]) is not int or doc["schema_version"] != 1:
         _error("schema_version يجب أن يساوي 1.")
     fmt = doc["format"]
@@ -414,6 +414,18 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
     # Never count a music bed as an Ala Mahl scene image.
     if ala_mahl and len({scene["asset"] for scene in scenes}) != len(scenes):
         _error("على مهل يحتاج صورة أصلية مختلفة لكل مشهد؛ لا تكرر الصورة.")
+    if "brand" in doc:
+        if doc["brand"] != "ala_mahl" or fmt != "film" or doc["template"] == STORY_TEMPLATE:
+            _error("brand: القيمة الوحيدة ala_mahl وللفيلم المونولوج فقط.")
+        for label, publishing in (("publishing", doc["publishing"]),
+                                  *((f"derivative.publishing", (doc.get("derivative") or {}).get("publishing")),
+                                    *((f"extra_derivatives[{n}].publishing", (x or {}).get("publishing"))
+                                      for n, x in enumerate(doc.get("extra_derivatives") or [], 1) if isinstance(x, dict)))):
+            if isinstance(publishing, dict):
+                blob = " ".join(str(v) for v in [publishing.get("title", ""), publishing.get("description", ""),
+                                                 *(publishing.get("hashtags") or []), *(publishing.get("tags") or [])]).casefold()
+                if any(other in blob for other in ("نداء اليقظة", "نداء_اليقظة", "خارج النص", "خارج_النص")):
+                    _error(f"{label}: بيانات النشر تخص قناة أخرى؛ على مهل مستقل.")
     if "loop" in doc:
         if doc["loop"] != LOOP_ASSET:
             _error("loop: القيمة الوحيدة المسموحة assets/loop.mp4.")

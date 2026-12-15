@@ -87,7 +87,7 @@ _TIMING_PROFILES = {
 }
 
 
-def identity_timing_profile(fmt: str, *, template: str = "") -> dict[str, float]:
+def identity_timing_profile(fmt: str, *, template: str = "", brand: str = "") -> dict[str, float]:
     if fmt not in _SUPPORTED_IDENTITY_FORMATS:
         raise RuntimeError(f"identity timing unsupported format: {fmt}")
     profile = dict(_TIMING_PROFILES[fmt])
@@ -98,6 +98,9 @@ def identity_timing_profile(fmt: str, *, template: str = "") -> dict[str, float]
         profile["intro_duration_seconds"] = 6.00
     if fmt == "short" and template == "ala_mahl":
         profile["final_silence_seconds"] = ALA_MAHL_OUTRO_SECONDS
+    if fmt == "film" and brand == "ala_mahl":
+        # The approved on-mahl outro plays in full (6.5 s); the intro card keeps the film's 3.5 s window.
+        profile["final_silence_seconds"] = 6.5
     return profile
 
 
@@ -404,8 +407,13 @@ def identity_asset_paths(
     *,
     runtime_dir: Path | None = None,
     template: str = "",
+    brand: str = "",
 ) -> dict[str, Path]:
     """Return the approved per-format identity with no provider call or paid dependency."""
+    if fmt == "film" and brand == "ala_mahl":
+        # Same film, the على مهل channel's own approved intro/outro (never Nidaa marks).
+        intro, outro = _ensure_ala_mahl_podcast_assets(Path(runtime_dir or (Path.cwd() / ".clean-v2-identity-assets")))
+        return {"intro": intro, "prayer": _approved_ala_mahl_image("prayer") or _PRAYER_IMAGE, "outro": outro}
     if fmt == "podcast":
         identity_root = Path(runtime_dir or (Path.cwd() / ".clean-v2-identity-assets"))
         intro, outro = (

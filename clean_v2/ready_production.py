@@ -149,6 +149,8 @@ def build_artifacts(pack: Mapping[str, Any], brief: Mapping[str, Any], out_dir: 
         plan["short_template"] = doc["template"]
     script = validate_script({"title": doc["title"], "sections": sections}, plan)
     opener, closer = _brand_signature() if fmt == "film" else ("", "")
+    if doc.get("brand") == "ala_mahl":
+        closer = ""  # the channel outro card carries the sign-off; never the Nidaa spoken closer
     delayed_film = fmt == "film" and doc["template"] != "story"
     if fmt == "film":
         # Approved film ZIPs use the delayed identity (hook -> narration -> logo card over a
