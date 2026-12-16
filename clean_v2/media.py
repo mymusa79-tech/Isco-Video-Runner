@@ -5287,6 +5287,46 @@ def _approved_loop_source(output_dir: Path, fmt: str) -> tuple[Path | None, str]
     return source, str(doc.get("template") or "")
 
 
+def _approved_scene_loops(output_dir: Path, fmt: str) -> tuple[dict[str, Path], str]:
+    """Per-scene loop clips keyed by section id (production order) and the template. A declared clip never falls back."""
+    path = Path(output_dir) / "production.json"
+    if fmt not in {"film", "podcast"} or not path.is_file():
+        return {}, ""
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    clips = {str(scene["section_id"]): str(scene["loop"]) for scene in doc.get("scenes", [])
+             if isinstance(scene, Mapping) and scene.get("loop")}
+    if not clips:
+        return {}, ""
+    from .owner_art import art_dir
+
+    directory = art_dir()
+    found: dict[str, Path] = {}
+    for section_id, relative in clips.items():
+        source = directory / relative if directory else None
+        if source is None or not source.is_file():
+            raise RuntimeError("approved_loop_clip_missing")
+        found[section_id] = source
+    return found, str(doc.get("template") or "")
+
+
+def _scene_loop_intervals(section_ids: list[str], durations: list[float], scenes: list[str]) -> list[tuple[str, float]]:
+    """One (section_id, seconds) interval per scene change; identity gaps keep playing the scene before them."""
+    if not scenes or len(section_ids) != len(durations):
+        raise RuntimeError("approved_scene_loops_need_timeline")
+    intervals: list[tuple[str, float]] = []
+    current = scenes[0]
+    for section_id, seconds in zip(section_ids, durations):
+        if section_id != "__identity__":
+            if section_id not in scenes:
+                raise RuntimeError("approved_scene_loop_section_missing")
+            current = section_id
+        if intervals and intervals[-1][0] == current:
+            intervals[-1] = (current, intervals[-1][1] + float(seconds))
+        elif float(seconds) > 0:
+            intervals.append((current, float(seconds)))
+    return intervals
+
+
 def _build_continuous_loop_body(
     source: Path, destination: Path, *, width: int, height: int, seconds: float, look: str,
 ) -> Path:
@@ -5524,6 +5564,9 @@ def render_video(
             body_section_ids, body_boundary_decisions = timed_ids, timed_decisions
             grade_filters[str(gap_source)] = ""
         loop_source, loop_template = _approved_loop_source(output_dir, fmt)
+        scene_loops, scene_loop_template = ({}, "") if loop_source is not None else _approved_scene_loops(output_dir, fmt)
+        if scene_loops and not visual_schedule:
+            raise RuntimeError("approved_scene_loops_need_timeline")
         if loop_source is not None:
             from .owner_art import GRADE_PROFILES, grade_profile
 
@@ -5532,6 +5575,19 @@ def render_video(
                 loop_source, work_dir / "approved-loop-body.mp4", width=width, height=height,
                 seconds=duration, look=GRADE_PROFILES[grade_profile(loop_template, fmt)],
             )]
+        elif scene_loops:
+            from .owner_art import GRADE_PROFILES, grade_profile
+
+            opening_paths_for_render, opening_durations = [], []
+            scene_look = GRADE_PROFILES[grade_profile(scene_loop_template, fmt)]
+            body_segments = [
+                _build_continuous_loop_body(
+                    scene_loops[section_id], work_dir / f"approved-scene-loop-{number:02d}.mp4",
+                    width=width, height=height, seconds=seconds, look=scene_look,
+                )
+                for number, (section_id, seconds) in enumerate(
+                    _scene_loop_intervals(list(body_section_ids), list(body_durations_for_render), list(scene_loops)), 1)
+            ]
         elif body_paths_for_render:
             body_segments = _build_section_body_segments(
                 work_dir,
