@@ -20,6 +20,14 @@ remains byte-for-byte unchanged.
 | `after-sunset` | quiet dialogue; `podcast`, `film` |
 | `nebula` | restrained wonder; `podcast`, `film` |
 | `in-battery` | subtle tension; `film` |
+| `after-sunset-128` | same song as `after-sunset`, owner's 128 kbps transcode (16 Dec 2026); `podcast`, `film` |
+| `from-here-on-in` | reflective; `podcast`, `film` |
+| `turn-in-the-sun` | warm and hopeful; `podcast`, `film` |
+| `winter-largo` | calm classical (Vivaldi, Golden Cut Reborn); `podcast`, `film` |
+
+The four 16 Dec 2026 entries are the 128 kbps transcodes made with
+`ffmpeg -vn -codec:a libmp3lame -b:a 128k -ar 44100 -ac 2 -map_metadata -1`. Only their SHA-256 is
+registered; no audio is in the repository. The editor picks one track per approved ZIP.
 
 **Legal and editorial gate:** these are specific files the owner uploaded,
 described as YouTube Audio Library downloads. The runner verifies the exact

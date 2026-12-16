@@ -32,6 +32,20 @@ TRACKS: dict[str, dict[str, Any]] = {
     "in-battery": {"title": "In Battery", "artist": "Density & Time",
         "sha256": "ca9d708ac6856eea67943637c927d8cd935bcae31180433471fca6bfa63c33f9",
         "formats": ("film",), "mood": "gentle_tension"},
+    # 16 Dec 2026: owner's four monologue beds, each the 128 kbps transcode
+    # (ffmpeg -vn -codec:a libmp3lame -b:a 128k -ar 44100 -ac 2 -map_metadata -1) of the original download.
+    "after-sunset-128": {"title": "After Sunset", "artist": "Alex Jones & Xander Jones",
+        "sha256": "cb1f6e16b3b114c0e2802d946af47b19d4df3a5a57014bb2718715f7b19ce439",
+        "formats": ("podcast", "film"), "mood": "quiet_dialogue"},
+    "from-here-on-in": {"title": "From Here on In", "artist": "Everet Almond",
+        "sha256": "eeaf3cab60ae8d106e5520545c2e665a923304dfa6d9bce1fa8d8e2b2d0e916c",
+        "formats": ("podcast", "film"), "mood": "reflective"},
+    "turn-in-the-sun": {"title": "Turn In The Sun", "artist": "Simon Herody",
+        "sha256": "6ba75bc82fb735a028e14491b7a9588c65f14992d97060674306156a8dd9a2b5",
+        "formats": ("podcast", "film"), "mood": "warm_hopeful"},
+    "winter-largo": {"title": "Winter (Largo) from The Four Seasons, Op. 8", "artist": "Antonio Vivaldi - Golden Cut Reborn",
+        "sha256": "d9c3e8317dc76fe768ae341bf314c2b65f294904c0ed4e4df148163246a64298",
+        "formats": ("podcast", "film"), "mood": "calm_classical"},
 }
 
 
