@@ -1,4 +1,4 @@
-"""Optional approved loop clip for a one-picture Film / Podcast package.
+"""Optional approved loop clip(s) for a Film / Podcast package: one clip for a one-picture package, or one clip per scene.
 
 ``production.json`` declares ``"loop": "assets/loop.mp4"``. The single approved still stays
 the scene asset (planning, review, covers); at render time the clip repeats continuously
@@ -9,6 +9,7 @@ FFmpeg exists (production), the clip is also decoded in full before any voice is
 """
 from __future__ import annotations
 
+import re
 import shutil
 import struct
 import subprocess
@@ -16,6 +17,7 @@ import tempfile
 from pathlib import Path
 
 LOOP_ASSET = "assets/loop.mp4"
+SCENE_LOOP = re.compile(r"assets/loop_[0-9]{2}\.mp4\Z")  # one loop per scene: loop_01.mp4, loop_02.mp4 ...
 MAX_LOOP_BYTES = 10 * 1024 * 1024
 MIN_SECONDS, MAX_SECONDS = 2.0, 12.0
 MIN_WIDTH, MAX_WIDTH, MAX_HEIGHT = 1280, 1920, 1088
