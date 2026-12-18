@@ -1,10 +1,10 @@
 {
-  "active": true,
+  "active": false,
   "scope": "long",
-  "kind": "long",
+  "kind": "",
   "topic": "الأمل القاتل: ثلاث سنوات تنتظر «السنة الجاية»",
-  "stage": "🎬 الطويل · 6/6 الفحص النهائي ✅",
+  "stage": "اكتمل التشغيل",
   "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/50244841064",
-  "result": "",
-  "updated_at": 1797578742
+  "result": "success",
+  "updated_at": 1797578872
 }
