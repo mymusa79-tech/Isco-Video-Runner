@@ -57,6 +57,42 @@ class ApprovedZipHoldTests(unittest.TestCase):
                 self.assertIn("zoompan", vf)
                 self.assertIn("on/", vf)
 
+    def test_new_film_camera_moves_are_moving_and_distinct(self):
+        filters = {}
+        for movement in ("zoom_out", "push_in", "pan_left", "pan_right"):
+            with self.subTest(movement=movement):
+                vf = self._filter(movement, respect_hold=True, seconds=12)
+                self.assertIn("zoompan", vf)
+                self.assertIn("on/", vf)
+                self.assertNotIn("0.04*", vf)  # no punch-in stacked on the new moves
+                filters[movement] = vf
+        self.assertEqual(len(set(filters.values())), 4)
+        self.assertIn("1.0+0.18*", filters["push_in"])
+
+    def test_editing_grade_is_validated_and_optional(self):
+        from clean_v2 import production_package as package
+        from clean_v2 import owner_pack
+
+        for value in ("film", "natural", "warm"):
+            with self.subTest(grade=value):
+                doc = manifest()
+                doc["editing"] = {"music": "none", "grade": value}
+                package.inspect_archive(archive_bytes(doc))
+        doc = manifest()
+        doc["editing"] = {"music": "none", "grade": "neon"}
+        with self.assertRaises(owner_pack.OwnerPackError):
+            package.inspect_archive(archive_bytes(doc))
+        doc = manifest()
+        doc["scenes"][0]["motion"] = "pan_right"
+        package.inspect_archive(archive_bytes(doc))
+        doc["scenes"][0]["motion"] = "spin"
+        with self.assertRaises(owner_pack.OwnerPackError):
+            package.inspect_archive(archive_bytes(doc))
+
+    def test_grade_profiles_registered(self):
+        for name in ("natural", "warm"):
+            self.assertIn(name, owner_art.GRADE_PROFILES)
+
     def test_approved_zip_acquisition_preserves_motion_and_transition(self):
         doc = manifest("short")
         doc["scenes"][0]["motion"] = "hold"
