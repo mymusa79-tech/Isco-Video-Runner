@@ -28,6 +28,11 @@ GRADE_PROFILES = {  # one gentle look per format so stock and the editor's image
     "short": "eq=contrast=1.05:saturation=0.92,colorbalance=rs=-0.01:bs=0.02",
     "ala_mahl": "eq=contrast=1.02:saturation=0.90,colorbalance=rs=0.04:bs=-0.04",
 }
+EDITING_GRADE_PROFILES = {  # opt-in looks for editing.grade in an approved ZIP; "film" keeps the format default
+    "natural": "eq=contrast=1.02:saturation=1.0",
+    "warm": "eq=contrast=1.03:saturation=0.98,colorbalance=rs=0.03:bs=-0.03",
+}
+EDITING_GRADES = ("film",) + tuple(EDITING_GRADE_PROFILES)
 PINNED_FADE_SECONDS = 0.8  # dissolve from a short pinned clip into the approved image
 _IMAGE_RE = re.compile(r"^image-(\d+)\.jpg$")
 
@@ -80,6 +85,8 @@ def normalize_image(source: Path, destination: Path, size: tuple[int, int] = (WI
 MOTION_SUPERSAMPLE = 3
 HOLD_PUSH = 0.035         # "hold" still breathes: a barely visible push-in over the shot
 ZOOM_PUSH = 0.10          # slow_zoom: a clear but gentle push-in
+PUSH_IN = 0.18            # push_in: a decisive push toward the subject
+PAN_EXTRA = 0.08          # pan_left / pan_right: a straight sideways drift over an 8% enlarged frame
 PUNCH_PUSH = 0.04         # an editor's punch-in on a long still shot
 PUNCH_SECONDS = 0.45
 PUNCH_EVERY = 7.0         # a long still gets a punch-in about every 7 s, never faster
@@ -120,6 +127,14 @@ def make_motion_clip(
     centre_x, centre_y = "iw/2-(iw/zoom/2)", "ih/2-(ih/zoom/2)"
     if motion_kind == "slow_zoom":
         zoom, x, y = f"1.0+{ZOOM_PUSH}*{eased}", centre_x, centre_y
+    elif motion_kind == "zoom_out":
+        zoom, x, y = f"1.0+{ZOOM_PUSH}*(1-{eased})", centre_x, centre_y
+    elif motion_kind == "push_in":
+        zoom, x, y = f"1.0+{PUSH_IN}*{eased}", centre_x, centre_y
+    elif motion_kind in {"pan_left", "pan_right"}:
+        zoom = f"{1 + PAN_EXTRA:.4f}"
+        sweep = eased if motion_kind == "pan_right" else f"(1-{eased})"
+        x, y = f"(iw-iw/zoom)*{sweep}", "(ih-ih/zoom)/2"
     elif motion_kind == "hold":
         zoom, x, y = (
             ("1.0", "0", "0") if respect_hold
@@ -773,6 +788,9 @@ class OwnerArtVisualSource:
         if not clips:
             raise RuntimeError("approved_package_has_no_images")
         look = grade_profile(str(doc.get("template") or ""), str(doc.get("format") or fmt))
+        chosen = (doc.get("editing") or {}).get("grade")
+        if chosen in EDITING_GRADES and look != "podcast":
+            look = chosen if chosen != "film" else look
         for clip, row in zip(clips, rights):
             if row.get("board_rendered"):
                 continue  # explanatory boards keep their own colours
@@ -827,7 +845,7 @@ def grade_clip(clip: Path, profile: str) -> str:
         from .media import _run, probe_duration
 
         _run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(clip), "-vf",
-              GRADE_PROFILES[profile] + ",format=yuv420p", "-an", "-c:v", "libx264", "-preset", "ultrafast",
+              {**GRADE_PROFILES, **EDITING_GRADE_PROFILES}[profile] + ",format=yuv420p", "-an", "-c:v", "libx264", "-preset", "ultrafast",
               "-crf", "20", "-pix_fmt", "yuv420p", str(graded)], timeout=600)
         if abs(probe_duration(graded) - probe_duration(clip)) > 0.2:
             raise RuntimeError("duration_changed")

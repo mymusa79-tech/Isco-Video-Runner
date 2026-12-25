@@ -76,6 +76,7 @@ def _text(value: Any, field: str, maximum: int = 1000, *, empty: bool = False) -
 # verified) pins the exact clip or photo; it is only a string and the client still reviews the result.
 ALA_MAHL_STOCK_MAX = 2  # ambient/object inserts only; characters stay approved images
 # Scene and stock counts are planned per video (no fixed count). These are only technical safety limits.
+MOTIONS = ("slow_pan", "slow_zoom", "hold", "zoom_out", "push_in", "pan_left", "pan_right")
 SCENE_MAX = {"short": 14, "film": 60, "podcast": 40}  # podcast can now change visuals at dialogue anchors
 STOCK_MAX_SCENES = {"short": 14, "film": 60, "podcast": 16}  # legacy ZIP cap; new three-link packs cover every scene
 THREE_LINK_STOCK_POLICY = "three_urls_per_scene"  # explicit contract for newly authored packages
@@ -249,16 +250,18 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
         _text(direction, f"performance.{key}", 800, empty=key == "direction")
         if key in {"A", "B"} and fmt != "podcast":
             _error("توجيهات A/B للبودكاست فقط.")
-    editing = _object(doc["editing"], {"music"}, {"track_id", "asset", "delay_seconds"}, field="editing")
+    editing = _object(doc["editing"], {"music"}, {"track_id", "asset", "delay_seconds", "grade"}, field="editing")
+    if "grade" in editing and editing["grade"] not in ("film", "natural", "warm"):
+        _error("editing.grade: استخدم film أو natural أو warm فقط.")
     if cinematic_monoclip and editing.get("music") != "none":
         _error("BW Monoclip: لا موسيقى في الشورت السينمائي.")
     music_asset = None
     if editing["music"] == "none":
-        if len(editing) != 1:
+        if set(editing) - {"grade"} != {"music"}:
             _error("editing.music=none: لا تضف بيانات موسيقى.")
     elif editing["music"] == "youtube_audio_library":
         from .owner_youtube_music import ASSET, valid_track
-        if set(editing) - {"delay_seconds"} != {"music", "track_id", "asset"}:
+        if set(editing) - {"delay_seconds", "grade"} != {"music", "track_id", "asset"}:
             _error("موسيقى يوتيوب: يلزم track_id وasset فقط مع delay_seconds اختياري.")
         if editing["asset"] != ASSET or not valid_track(editing["track_id"], fmt, doc["template"]):
             _error("المقطوعة غير معتمدة لهذا النوع أو مسار الملف الموسيقي غير صالح.")
@@ -319,8 +322,8 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
             _error("رتّب المشاهد بحسب النص؛ أول مشهد في كل قسم يبدأ من أول كلماته.")
         prior = order
         covered.add(sid)
-        if scene["motion"] not in ("slow_pan", "slow_zoom", "hold") or scene["transition"] not in ("cut", "dissolve"):
-            _error("المونتاج يدعم slow_pan / slow_zoom / hold وانتقال cut / dissolve فقط.")
+        if scene["motion"] not in MOTIONS or scene["transition"] not in ("cut", "dissolve"):
+            _error("المونتاج يدعم slow_pan / slow_zoom / hold / zoom_out / push_in / pan_left / pan_right وانتقال cut / dissolve فقط.")
     board_scenes = [scene for scene in scenes if "board" in scene]
     if board_scenes:
         from .board_scene import BOARD_MAX_SCENES
