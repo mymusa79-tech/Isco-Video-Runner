@@ -91,7 +91,8 @@ class ApprovedZipHoldTests(unittest.TestCase):
 
     def test_grade_profiles_registered(self):
         for name in ("natural", "warm"):
-            self.assertIn(name, owner_art.GRADE_PROFILES)
+            self.assertIn(name, owner_art.EDITING_GRADE_PROFILES)
+            self.assertNotIn(name, owner_art.GRADE_PROFILES)
 
     def test_approved_zip_acquisition_preserves_motion_and_transition(self):
         doc = manifest("short")

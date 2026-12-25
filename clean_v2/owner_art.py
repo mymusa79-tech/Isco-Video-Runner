@@ -27,10 +27,12 @@ GRADE_PROFILES = {  # one gentle look per format so stock and the editor's image
     "film": "eq=contrast=1.04:saturation=0.90,colorbalance=rs=-0.01:bs=0.02",
     "short": "eq=contrast=1.05:saturation=0.92,colorbalance=rs=-0.01:bs=0.02",
     "ala_mahl": "eq=contrast=1.02:saturation=0.90,colorbalance=rs=0.04:bs=-0.04",
-    "natural": "eq=contrast=1.02:saturation=1.0",  # editing.grade=natural: the images keep their own colour
-    "warm": "eq=contrast=1.03:saturation=0.98,colorbalance=rs=0.03:bs=-0.03",  # editing.grade=warm
 }
-EDITING_GRADES = ("film", "natural", "warm")
+EDITING_GRADE_PROFILES = {  # opt-in looks for editing.grade in an approved ZIP; "film" keeps the format default
+    "natural": "eq=contrast=1.02:saturation=1.0",
+    "warm": "eq=contrast=1.03:saturation=0.98,colorbalance=rs=0.03:bs=-0.03",
+}
+EDITING_GRADES = ("film",) + tuple(EDITING_GRADE_PROFILES)
 PINNED_FADE_SECONDS = 0.8  # dissolve from a short pinned clip into the approved image
 _IMAGE_RE = re.compile(r"^image-(\d+)\.jpg$")
 
@@ -843,7 +845,7 @@ def grade_clip(clip: Path, profile: str) -> str:
         from .media import _run, probe_duration
 
         _run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", str(clip), "-vf",
-              GRADE_PROFILES[profile] + ",format=yuv420p", "-an", "-c:v", "libx264", "-preset", "ultrafast",
+              {**GRADE_PROFILES, **EDITING_GRADE_PROFILES}[profile] + ",format=yuv420p", "-an", "-c:v", "libx264", "-preset", "ultrafast",
               "-crf", "20", "-pix_fmt", "yuv420p", str(graded)], timeout=600)
         if abs(probe_duration(graded) - probe_duration(clip)) > 0.2:
             raise RuntimeError("duration_changed")
