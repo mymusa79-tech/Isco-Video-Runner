@@ -83,9 +83,20 @@ class FilmCaptionsTests(unittest.TestCase):
             self.assertNotIn("اللهم", " ".join(e["text"] for e in events))
             self.assertNotIn("هنا نداء", " ".join(e["text"] for e in events))
             self.assertIn(mode, {
-                "measured_audio_units_char_weighted",
+                "measured_audio_units_word_weighted",
                 "measured_audio_units_snapped_to_pauses",
             })
+
+    def test_caption_timing_uses_word_count_not_character_count(self) -> None:
+        from clean_v2.podcast_captions import align_phrases
+
+        # A long Arabic word must not receive several times the display duration
+        # of a short word merely because it contains more characters.
+        tagged = [("", "المساعدة"), ("", "لا"), ("", "تأتي"), ("", "دائمًا")]
+        placed = align_phrases(tagged, 4.0, [])
+        rates = [len(text.split()) / (end - start) for _speaker, text, start, end in placed]
+        self.assertLess(max(rates) - min(rates), 0.01)
+        self.assertAlmostEqual(sum(end - start for _s, _t, start, end in placed), 4.0, places=3)
 
     def test_film_render_does_not_draw_second_intro(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
