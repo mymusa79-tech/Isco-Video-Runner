@@ -800,7 +800,11 @@ class OwnerArtVisualSource:
             if clip is None:
                 clip = make_motion_clip(asset, output_dir / f"visual-owner-{beat['id']}.mp4", seconds=seconds,
                                         direction=index, portrait=fmt == "short", motion_kind=beat["owner_motion"],
-                                        respect_hold=True)
+                                        # Film masters reject long exact-frame freezes. A ZIP "hold" is
+                                        # still a held composition, but it must retain a restrained camera
+                                        # drift so adjacent owner stills cannot become a multi-minute freeze.
+                                        # Podcast keeps its authored truly-static hold behavior.
+                                        respect_hold=(fmt != "film"))
             clips.append(clip)
             rights.append({**dict(beat), "beat_id": beat["id"], "provider": PROVIDER,
                            "asset_id": beat["owner_asset"], "local_file": clip.name, "source_actual": PROVIDER,
