@@ -151,12 +151,15 @@ def align_phrases(
             turns[-1].append(index)
         else:
             turns.append([index])
-    turn_weights = [sum(max(1, len(tagged[i][1])) for i in group) for group in turns]
+    # Captions are read word-by-word, not character-by-character. Character weighting
+    # can compress short Arabic words into very brief cues even when the whole spoken
+    # chunk is comfortably paced, causing false reading-speed failures and flashes.
+    turn_weights = [sum(max(1, len(tagged[i][1].split())) for i in group) for group in turns]
     turn_cuts = align_boundaries(turn_weights, duration, pauses)
     placed: list[tuple[str, str, float, float]] = []
     for group, left, right in zip(turns, turn_cuts, turn_cuts[1:]):
         inner = [p - left for p in pauses if left + 0.3 < p < right - 0.3]
-        cuts = align_boundaries([max(1, len(tagged[i][1])) for i in group], right - left, inner)
+        cuts = align_boundaries([max(1, len(tagged[i][1].split())) for i in group], right - left, inner)
         for i, a, b in zip(group, cuts, cuts[1:]):
             placed.append((tagged[i][0], tagged[i][1], left + a, left + b))
     return placed
@@ -209,7 +212,7 @@ def build_events(output_dir: Path, *, fmt: str = "podcast", caption_roles=CAPTIO
                     "start": round(start + left, 3), "end": round(start + right, 3),
                     "text": chunk, "speaker": speaker,
                 })
-    mode = "measured_audio_units_snapped_to_pauses" if snapped else "measured_audio_units_char_weighted"
+    mode = "measured_audio_units_snapped_to_pauses" if snapped else "measured_audio_units_word_weighted"
     return events, mode
 
 
