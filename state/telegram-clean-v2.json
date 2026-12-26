@@ -9725,6 +9725,21 @@
       "selected_at": "2026-12-21T10:27:33Z",
       "created_at": "2026-12-21T10:27:33Z",
       "source": "owner_script"
+    },
+    {
+      "idea_id": "idea-da46bd0b13",
+      "title": "لماذا تخجل أن تطلب المساعدة؟ والأبحاث تقول إنك تخطئ الحساب",
+      "normalized_title": "لماذا تخجل ان تطلب المساعدة؟ والابحاث تقول انك تخطي الحساب",
+      "market_query": "لماذا تخجل أن تطلب المساعدة؟ والأبحاث تقول إنك تخطئ الحساب",
+      "knowledge_query_en": "",
+      "reason": "نص جاهز كتبه المالك",
+      "market_score": 0,
+      "market_evidence": {},
+      "research_pack": [],
+      "selected": true,
+      "selected_at": "2026-12-26T14:38:43Z",
+      "created_at": "2026-12-26T14:38:43Z",
+      "source": "owner_script"
     }
   ],
   "sessions": {
@@ -56510,9 +56525,682 @@
         "started_at": "2026-12-21T10:28:40Z",
         "finished_at": "2026-12-21T10:50:31Z"
       }
+    },
+    "req-ac80833acbfc": {
+      "schema_version": 1,
+      "request_id": "req-ac80833acbfc",
+      "source": "clean_v2_telegram_owner_script",
+      "scope": "long",
+      "approved_by_user": true,
+      "approved_topic": "لماذا تخجل أن تطلب المساعدة؟ والأبحاث تقول إنك تخطئ الحساب",
+      "research_pack": [
+        {
+          "source_title": "نص كتبه المالك",
+          "source_type": "owner_authored",
+          "claim_scope": "النص بكامله من كتابة المالك ومسؤوليته؛ لا يُضاف إليه شيء."
+        }
+      ],
+      "idea_id": "idea-da46bd0b13",
+      "selected_at": "2026-12-26T14:38:43Z",
+      "owner_pack": {
+        "schema_version": 1,
+        "format": "film",
+        "title": "لماذا تخجل أن تطلب المساعدة؟ والأبحاث تقول إنك تخطئ الحساب",
+        "production": {
+          "schema_version": 1,
+          "format": "film",
+          "template": "story_analysis",
+          "title": "لماذا تخجل أن تطلب المساعدة؟ والأبحاث تقول إنك تخطئ الحساب",
+          "approval": {
+            "status": "approved",
+            "reviewer": "Claude"
+          },
+          "script": {
+            "sections": [
+              {
+                "id": "s1",
+                "text": "تحتاج مساعدة منذ أسبوع، وما زلت صامتًا لأنك واثق تمامًا أنهم سيرفضون طلبك. والمفاجأة أن الأبحاث العلمية تقول إنك تخطئ الحساب، وبفارق كبير جدًا، قبل أن تطلب حتى. تعرف هذا الشعور جيدًا. تفتح المحادثة، تكتب الجملة، تقرؤها مرة ثانية، ثم تمسحها وتقول لنفسك: لا أريد أن أزعجه. تقنع نفسك أنك ستتدبر الأمر وحدك، وأن غيرك مشغول، وأن الطلب أكبر من أن يُطلب. وفي رأسك مشهد جاهز: سيتردد، ثم يعتذر بأدب، وتخرج أنت من الموقف وقد خسرت شيئًا من كرامتك. وربما جرّبتها مرة: ضاقت بك الدنيا في مسألة ما، وكان هناك شخص يعرف الحل، وبينك وبينه رسالة واحدة. وبقيت الرسالة في المسودات. ليس لأنك لا تعرف كيف تكتبها، بل لأنك لا تحتمل أن ترى الرد الذي تتوقعه. وهذا المشهد مقنع جدًا، حتى إنك لا تسأل نفسك: هل هو حقيقة أم تقدير؟ تتعامل معه كأنه حقيقة، وتبني عليه قرارات كاملة. تؤجل المشروع، أو تتعب أسبوعًا في شيء كان يكفيه اتصال من دقيقتين، أو تبقى وحدك في مشكلة كان في إمكان أحدهم أن يحلها لك بجملة واحدة."
+              },
+              {
+                "id": "s2",
+                "text": "والآن الأرقام. في عام ألفين وثمانية نشر الباحثان فرانسيس فلين وفانيسا ليك دراسة في مجلة الشخصية وعلم النفس الاجتماعي، وطلبا من المشاركين أن يخرجوا فيطلبوا مساعدة مباشرة من غرباء. وقبل أن ينطلق كل مشارك، سألاه: كم شخصًا تتوقع أن تسأل حتى يوافق واحد؟ وكان الاتفاق قبل التجربة شبه تام: الناس يخافون. بل إن المشاركين كانوا في البداية مذعورين من فكرة أن يذهبوا ويطلبوا من غريب شيئًا. وتقول الباحثة ليك إنهم كانوا يعودون إلى المختبر بعد ذلك مبتسمين ويقولون: لا نصدق كم كان الناس لطفاء. وكانت النتيجة أن الناس قللوا من احتمال الموافقة بما يصل إلى خمسين في المئة. وعاد المشاركون مندهشين من لطف الناس. وفي سنوات البحث التي تلت ذلك، طلب المشاركون طلبات مختلفة من أكثر من أربعة عشر ألف غريب، كاستعارة هاتف أو ملء استبيان. وفي إحدى التجارب توقعوا أن يحتاجوا إلى سؤال عشرة أشخاص ليحققوا هدفهم، فحققوه بعد ستة فقط. ستة بدل عشرة. تخيّل كم من طلب لم يُطلب في حياتك لأن أحدًا قال لك، أو قلت لنفسك: لن يوافق."
+              },
+              {
+                "id": "s3",
+                "text": "لماذا نخطئ إلى هذا الحد؟ هنا الجزء الذي يغيّر نظرتك. حين تكون أنت الطالب، تنشغل بتكلفة العطاء: سيضيع وقته، سيتعب، قد لا يريد. وهذه هي الحسابات الوحيدة التي تراها. أما هو فيرى شيئًا لا تراه أنت: تكلفة أن يقول لا. أن يرفض شخصًا ينظر في عينيه يعني أن يبدو بخيلًا أو قاسيًا، أمام ذلك الشخص وأمام نفسه. وهو يعرف أنك لن تنسى ما قاله. فيجد نفسه تحت ضغط لطيف يدفعه إلى نعم، من غير أن يشعر. ولهذا تقول فانيسا بونز، وهي نفسها فانيسا ليك صاحبة الدراسة، إن قوة الأعراف الاجتماعية تجعل قول لا أصعب بكثير من قول نعم. وهذا ما وجدته الدراسة في تجربتها السادسة: الطالبون لا يقدّرون تكلفة الرفض، لأنهم يفكرون في تكلفة العطاء فقط. ولهذا تفوز الموافقة في أغلب الأحيان، وأنت لا تعرف. وكلما صمتّ أكثر، دفعت ثمن خوف لا يوجد إلا في رأسك."
+              },
+              {
+                "id": "s4",
+                "text": "وماذا لو رفض فعلًا؟ سيحدث ذلك أحيانًا، ولا بأس. فالرفض معلومة عن وقته وظروفه وطاقته في ذلك اليوم، وليس حكمًا عليك ولا على قيمتك. قد يكون مشغولًا، وقد يكون متعبًا، وقد لا يملك ما تحتاجه أصلًا. ولا شيء من هذا يخصك. والفرق كبير بين شخص يتوقع الرفض في كل مرة فلا يسأل، وشخص يعرف أن أغلب من يسأل سيوافقون، فيسأل ويتحمل المرة التي يسمع فيها: لا. الأول يخسر دائمًا من غير أن يجرب، لأن الرفض الذي يخافه لا يحدث إلا في خياله هو. والثاني يربح في الأغلب لأنه حاول، ويخسر أحيانًا لأنه إنسان، وهذا ثمن عادل لحياة لا يحكمها الخوف. وتأمل ما تدفعه أنت اليوم ثمنًا للصمت: أسابيع من القلق، ومشاريع مؤجلة، وعلاقات لا تتقدم لأن أحدًا لم يمنح الآخر فرصة أن يكون كريمًا. هذه كلفة حقيقية، وأنت تدفعها كل يوم. إذن المشكلة ليست في الناس. المشكلة في الحساب الذي تفعله قبل أن تطلب. وما دام الحساب هو الخطأ، فإصلاحه أسهل مما تظن. وهذا ما سنفعله الآن: كيف نحلها."
+              },
+              {
+                "id": "s5",
+                "text": "الخطوة الأولى: اختر شخصًا واحدًا، وطلبًا واحدًا صغيرًا. لا تبدأ بأكبر ما في حياتك. ابدأ بشيء يضيف إلى يومه دقيقتين، كأن تسأله عن رأيه في أمر، أو أن يدلّك على شخص. الثانية: اطلب وجهًا لوجه إن استطعت. أظهر بحث من جامعة كورنيل أن الطلب أمام الشخص نفسه يحقق أعلى نسبة موافقة، وإن لم تستطع فاتصال صوتي أو بالفيديو أفضل من رسالة مكتوبة. الثالثة: كن محددًا. لا تقل: أحتاج مساعدة. قل: هل تستطيع أن تراجع معي هذه الورقة الليلة عشر دقائق؟ الطلب الواضح أسهل في الموافقة وأسهل في التنفيذ. الرابعة: امنحه مخرجًا كريمًا. قل: إن لم يناسبك فلا مشكلة إطلاقًا. هذا لا يضعف طلبك، بل يجعل موافقته حرة. وإن كان الطلب لشخص قريب منك، فلا تجعله مقدمة طويلة. قل: أحتاج إليك في أمر، هل عندك دقيقتان؟ وإن كان لزميل في العمل: هل تسمح لي أن آخذ رأيك في هذه النقطة؟ وإن كان لشخص لم تكلمه منذ زمن، فابدأ بسلام صادق، ثم قل ما تحتاجه. الناس يتقبلون الصراحة أكثر مما نظن. الخامسة: إن قال لا، فاسأل غيره. فأنت لا تحتاج إلى موافقة الجميع، تحتاج إلى واحد فقط. وأخيرًا، افعل هذا خلال الأسبوع القادم، لا الشهر القادم. فالتأجيل يمنح الخوف وقتًا ليكبر. ربما لن يرفض أحد. وربما ينتظر من يحبك أن تطلب منه. تذكّر هذه الجملة: السؤال الذي لا تسأله رفضٌ تقدّمه لنفسك قبل أن يقدمه لك غيرك."
+              }
+            ]
+          },
+          "performance": {
+            "direction": "Strong, vivid, high-energy Modern Standard Arabic, like a sharp friend telling you something that just blew his mind, speaking clearly louder and more present than a normal narrator. Never calm, never soothing, never sleepy, and never a sermon: no preaching tone, no solemn lecturing, no wise-old-man gravity, no moralizing. Firm attack on the first word of each sentence, hard stress on surprising words and numbers, quick punchy pace in the hook and the research, short decisive pauses after key points so they land. Vary the delivery: explosive hook, brisk curious facts, a half-smile of recognition, then an upbeat, confident, practical how-to. Powerful chest voice, strong projection, but no shouting, no screaming, no distortion. Every word crisp and clear."
+          },
+          "scenes": [
+            {
+              "id": "image_1",
+              "section_id": "s1",
+              "asset": "assets/scene_01.jpg",
+              "start_text": "تحتاج مساعدة منذ أسبوع، وما زلت صامتًا لأنك واثق تمامًا أنهم سيرفضون طلبك.",
+              "motion": "hold",
+              "transition": "cut",
+              "clip": "assets/clip_01.mp4"
+            },
+            {
+              "id": "image_2",
+              "section_id": "s1",
+              "asset": "assets/scene_02.jpg",
+              "start_text": "والمفاجأة أن الأبحاث العلمية تقول إنك تخطئ الحساب، وبفارق كبير جدًا، قبل أن تطلب حتى.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_3",
+              "section_id": "s1",
+              "asset": "assets/scene_03.jpg",
+              "start_text": "تعرف هذا الشعور جيدًا.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_4",
+              "section_id": "s1",
+              "asset": "assets/scene_04.jpg",
+              "start_text": "تفتح المحادثة، تكتب الجملة، تقرؤها مرة ثانية، ثم تمسحها وتقول لنفسك: لا أريد أن أزعجه.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_5",
+              "section_id": "s1",
+              "asset": "assets/scene_05.jpg",
+              "start_text": "تقنع نفسك أنك ستتدبر الأمر وحدك، وأن غيرك مشغول، وأن الطلب أكبر من أن يُطلب.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_6",
+              "section_id": "s1",
+              "asset": "assets/scene_06.jpg",
+              "start_text": "وفي رأسك مشهد جاهز: سيتردد، ثم يعتذر بأدب، وتخرج أنت من الموقف وقد خسرت شيئًا من كرامتك.",
+              "motion": "hold",
+              "transition": "cut"
+            },
+            {
+              "id": "image_7",
+              "section_id": "s1",
+              "asset": "assets/scene_07.jpg",
+              "start_text": "وربما جرّبتها مرة: ضاقت بك الدنيا في مسألة ما، وكان هناك شخص يعرف الحل، وبينك وبينه رسالة واحدة.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_8",
+              "section_id": "s1",
+              "asset": "assets/scene_08.jpg",
+              "start_text": "وبقيت الرسالة في المسودات.",
+              "motion": "hold",
+              "transition": "cut"
+            },
+            {
+              "id": "image_9",
+              "section_id": "s1",
+              "asset": "assets/scene_09.jpg",
+              "start_text": "وهذا المشهد مقنع جدًا، حتى إنك لا تسأل نفسك: هل هو حقيقة أم تقدير؟",
+              "motion": "slow_zoom",
+              "transition": "dissolve",
+              "board": {
+                "layout": "row",
+                "theme": "slate",
+                "title": "ثمن الصمت",
+                "items": [
+                  {
+                    "label": "تؤجل المشروع",
+                    "at_text": "تؤجل المشروع"
+                  },
+                  {
+                    "label": "تتعب أسبوعًا",
+                    "at_text": "تتعب أسبوعًا"
+                  },
+                  {
+                    "label": "تبقى وحدك",
+                    "at_text": "تبقى وحدك"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "image_10",
+              "section_id": "s2",
+              "asset": "assets/scene_10.jpg",
+              "start_text": "والآن الأرقام.",
+              "motion": "slow_pan",
+              "transition": "dissolve",
+              "board": {
+                "layout": "row",
+                "theme": "editorial",
+                "title": "الدراسة في ثلاث نقاط",
+                "items": [
+                  {
+                    "label": "2008: دراسة فلين وليك",
+                    "at_text": "ألفين وثمانية"
+                  },
+                  {
+                    "label": "طلب مساعدة من غرباء",
+                    "at_text": "مساعدة مباشرة من غرباء"
+                  },
+                  {
+                    "label": "كم تتوقع أن تسأل؟",
+                    "at_text": "كم شخصًا تتوقع"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "image_11",
+              "section_id": "s2",
+              "asset": "assets/scene_11.jpg",
+              "start_text": "وكان الاتفاق قبل التجربة شبه تام: الناس يخافون.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_12",
+              "section_id": "s2",
+              "asset": "assets/scene_12.jpg",
+              "start_text": "بل إن المشاركين كانوا في البداية مذعورين من فكرة أن يذهبوا ويطلبوا من غريب شيئًا.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_13",
+              "section_id": "s2",
+              "asset": "assets/scene_13.jpg",
+              "start_text": "وتقول الباحثة ليك إنهم كانوا يعودون إلى المختبر بعد ذلك مبتسمين ويقولون: لا نصدق كم كان الناس لطفاء.",
+              "motion": "hold",
+              "transition": "cut"
+            },
+            {
+              "id": "image_14",
+              "section_id": "s2",
+              "asset": "assets/scene_14.jpg",
+              "start_text": "وكانت النتيجة أن الناس قللوا من احتمال الموافقة بما يصل إلى خمسين في المئة.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_15",
+              "section_id": "s2",
+              "asset": "assets/scene_15.jpg",
+              "start_text": "وعاد المشاركون مندهشين من لطف الناس.",
+              "motion": "hold",
+              "transition": "cut"
+            },
+            {
+              "id": "image_16",
+              "section_id": "s2",
+              "asset": "assets/scene_16.jpg",
+              "start_text": "وفي سنوات البحث التي تلت ذلك، طلب المشاركون طلبات مختلفة من أكثر من أربعة عشر ألف غريب، كاستعارة هاتف أو ملء استبيان.",
+              "motion": "slow_pan",
+              "transition": "dissolve",
+              "board": {
+                "layout": "compare",
+                "theme": "editorial",
+                "title": "توقعوا وحصلوا",
+                "items": [
+                  {
+                    "label": "توقعوا: عشرة أشخاص",
+                    "at_text": "توقعوا أن يحتاجوا إلى سؤال عشرة أشخاص"
+                  },
+                  {
+                    "label": "الواقع: ستة فقط",
+                    "at_text": "فحققوه بعد ستة فقط"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "image_17",
+              "section_id": "s2",
+              "asset": "assets/scene_17.jpg",
+              "start_text": "تخيّل كم من طلب لم يُطلب في حياتك لأن أحدًا قال لك، أو قلت لنفسك: لن يوافق.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_18",
+              "section_id": "s3",
+              "asset": "assets/scene_18.jpg",
+              "start_text": "لماذا نخطئ إلى هذا الحد؟",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_19",
+              "section_id": "s3",
+              "asset": "assets/scene_19.jpg",
+              "start_text": "حين تكون أنت الطالب، تنشغل بتكلفة العطاء: سيضيع وقته، سيتعب، قد لا يريد.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_20",
+              "section_id": "s3",
+              "asset": "assets/scene_20.jpg",
+              "start_text": "أما هو فيرى شيئًا لا تراه أنت: تكلفة أن يقول لا.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_21",
+              "section_id": "s3",
+              "asset": "assets/scene_21.jpg",
+              "start_text": "وهو يعرف أنك لن تنسى ما قاله.",
+              "motion": "hold",
+              "transition": "cut"
+            },
+            {
+              "id": "image_22",
+              "section_id": "s3",
+              "asset": "assets/scene_22.jpg",
+              "start_text": "فيجد نفسه تحت ضغط لطيف يدفعه إلى نعم، من غير أن يشعر.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_23",
+              "section_id": "s3",
+              "asset": "assets/scene_23.jpg",
+              "start_text": "ولهذا تقول فانيسا بونز، وهي نفسها فانيسا ليك صاحبة الدراسة، إن قوة الأعراف الاجتماعية تجعل قول لا أصعب بكثير من قول نعم.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_24",
+              "section_id": "s3",
+              "asset": "assets/scene_24.jpg",
+              "start_text": "وهذا ما وجدته الدراسة في تجربتها السادسة: الطالبون لا يقدّرون تكلفة الرفض، لأنهم يفكرون في تكلفة العطاء فقط.",
+              "motion": "hold",
+              "transition": "cut"
+            },
+            {
+              "id": "image_25",
+              "section_id": "s3",
+              "asset": "assets/scene_25.jpg",
+              "start_text": "ولهذا تفوز الموافقة في أغلب الأحيان، وأنت لا تعرف.",
+              "motion": "hold",
+              "transition": "dissolve",
+              "clip": "assets/clip_02.mp4"
+            },
+            {
+              "id": "image_26",
+              "section_id": "s4",
+              "asset": "assets/scene_26.jpg",
+              "start_text": "وماذا لو رفض فعلًا؟",
+              "motion": "hold",
+              "transition": "dissolve",
+              "clip": "assets/clip_03.mp4"
+            },
+            {
+              "id": "image_27",
+              "section_id": "s4",
+              "asset": "assets/scene_27.jpg",
+              "start_text": "سيحدث ذلك أحيانًا، ولا بأس.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_28",
+              "section_id": "s4",
+              "asset": "assets/scene_28.jpg",
+              "start_text": "قد يكون مشغولًا، وقد يكون متعبًا، وقد لا يملك ما تحتاجه أصلًا.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_29",
+              "section_id": "s4",
+              "asset": "assets/scene_29.jpg",
+              "start_text": "والفرق كبير بين شخص يتوقع الرفض في كل مرة فلا يسأل، وشخص يعرف أن أغلب من يسأل سيوافقون، فيسأل ويتحمل المرة التي يسمع فيها: لا.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_30",
+              "section_id": "s4",
+              "asset": "assets/scene_30.jpg",
+              "start_text": "الأول يخسر دائمًا من غير أن يجرب، لأن الرفض الذي يخافه لا يحدث إلا في خياله هو.",
+              "motion": "slow_pan",
+              "transition": "dissolve",
+              "board": {
+                "layout": "compare",
+                "theme": "slate",
+                "title": "من يسأل ومن لا يسأل",
+                "items": [
+                  {
+                    "label": "يصمت: يخسر بلا محاولة",
+                    "at_text": "الأول يخسر دائمًا من غير أن يجرب"
+                  },
+                  {
+                    "label": "يسأل: يربح غالبًا",
+                    "at_text": "والثاني يربح في الأغلب لأنه حاول"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "image_31",
+              "section_id": "s4",
+              "asset": "assets/scene_31.jpg",
+              "start_text": "وتأمل ما تدفعه أنت اليوم ثمنًا للصمت: أسابيع من القلق، ومشاريع مؤجلة، وعلاقات لا تتقدم لأن أحدًا لم يمنح الآخر فرصة أن يكون كريمًا.",
+              "motion": "hold",
+              "transition": "dissolve",
+              "clip": "assets/clip_04.mp4"
+            },
+            {
+              "id": "image_32",
+              "section_id": "s4",
+              "asset": "assets/scene_32.jpg",
+              "start_text": "هذه كلفة حقيقية، وأنت تدفعها كل يوم.",
+              "motion": "hold",
+              "transition": "cut",
+              "clip": "assets/clip_05.mp4"
+            },
+            {
+              "id": "image_33",
+              "section_id": "s4",
+              "asset": "assets/scene_33.jpg",
+              "start_text": "إذن المشكلة ليست في الناس.",
+              "motion": "hold",
+              "transition": "dissolve",
+              "clip": "assets/clip_06.mp4"
+            },
+            {
+              "id": "image_34",
+              "section_id": "s4",
+              "asset": "assets/scene_34.jpg",
+              "start_text": "المشكلة في الحساب الذي تفعله قبل أن تطلب.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_35",
+              "section_id": "s4",
+              "asset": "assets/scene_35.jpg",
+              "start_text": "وهذا ما سنفعله الآن: كيف نحلها.",
+              "motion": "hold",
+              "transition": "cut"
+            },
+            {
+              "id": "image_36",
+              "section_id": "s5",
+              "asset": "assets/scene_36.jpg",
+              "start_text": "الخطوة الأولى: اختر شخصًا واحدًا، وطلبًا واحدًا صغيرًا.",
+              "motion": "slow_pan",
+              "transition": "dissolve",
+              "board": {
+                "layout": "row",
+                "theme": "paper",
+                "title": "الخطوتان الأوليان",
+                "items": [
+                  {
+                    "label": "طلب صغير لشخص واحد",
+                    "at_text": "اختر شخصًا واحدًا"
+                  },
+                  {
+                    "label": "اطلب وجهًا لوجه",
+                    "at_text": "اطلب وجهًا لوجه"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "image_37",
+              "section_id": "s5",
+              "asset": "assets/scene_37.jpg",
+              "start_text": "الثالثة: كن محددًا.",
+              "motion": "slow_zoom",
+              "transition": "dissolve",
+              "board": {
+                "layout": "compare",
+                "theme": "paper",
+                "title": "الثالثة: كن محددًا",
+                "items": [
+                  {
+                    "label": "غامض: أحتاج مساعدة",
+                    "at_text": "لا تقل: أحتاج مساعدة"
+                  },
+                  {
+                    "label": "محدد: عشر دقائق الليلة",
+                    "at_text": "هل تستطيع أن تراجع معي هذه الورقة الليلة عشر دقائق"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "image_38",
+              "section_id": "s5",
+              "asset": "assets/scene_38.jpg",
+              "start_text": "الرابعة: امنحه مخرجًا كريمًا.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_39",
+              "section_id": "s5",
+              "asset": "assets/scene_39.jpg",
+              "start_text": "قل: إن لم يناسبك فلا مشكلة إطلاقًا.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_40",
+              "section_id": "s5",
+              "asset": "assets/scene_40.jpg",
+              "start_text": "وإن كان الطلب لشخص قريب منك، فلا تجعله مقدمة طويلة.",
+              "motion": "slow_pan",
+              "transition": "dissolve",
+              "board": {
+                "layout": "row",
+                "theme": "paper",
+                "title": "ثلاثة مواقف",
+                "items": [
+                  {
+                    "label": "قريب: دقيقتان",
+                    "at_text": "أحتاج إليك في أمر"
+                  },
+                  {
+                    "label": "زميل: رأيك في نقطة",
+                    "at_text": "هل تسمح لي أن آخذ رأيك"
+                  },
+                  {
+                    "label": "قديم: سلام ثم طلب",
+                    "at_text": "فابدأ بسلام صادق"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "image_41",
+              "section_id": "s5",
+              "asset": "assets/scene_41.jpg",
+              "start_text": "الخامسة: إن قال لا، فاسأل غيره.",
+              "motion": "hold",
+              "transition": "dissolve",
+              "clip": "assets/clip_07.mp4"
+            },
+            {
+              "id": "image_42",
+              "section_id": "s5",
+              "asset": "assets/scene_42.jpg",
+              "start_text": "فأنت لا تحتاج إلى موافقة الجميع، تحتاج إلى واحد فقط.",
+              "motion": "hold",
+              "transition": "dissolve",
+              "clip": "assets/clip_08.mp4"
+            },
+            {
+              "id": "image_43",
+              "section_id": "s5",
+              "asset": "assets/scene_43.jpg",
+              "start_text": "وأخيرًا، افعل هذا خلال الأسبوع القادم، لا الشهر القادم.",
+              "motion": "hold",
+              "transition": "dissolve",
+              "clip": "assets/clip_09.mp4"
+            },
+            {
+              "id": "image_44",
+              "section_id": "s5",
+              "asset": "assets/scene_44.jpg",
+              "start_text": "وربما ينتظر من يحبك أن تطلب منه.",
+              "motion": "hold",
+              "transition": "dissolve",
+              "clip": "assets/clip_10.mp4"
+            },
+            {
+              "id": "image_45",
+              "section_id": "s5",
+              "asset": "assets/scene_45.jpg",
+              "start_text": "تذكّر هذه الجملة: السؤال الذي لا تسأله رفضٌ تقدّمه لنفسك قبل أن يقدمه لك غيرك.",
+              "motion": "hold",
+              "transition": "dissolve"
+            }
+          ],
+          "editing": {
+            "music": "none"
+          },
+          "captions": {
+            "font": "Cairo Bold",
+            "max_lines": 2,
+            "enabled": true
+          },
+          "cover": {
+            "asset": "assets/cover.jpg",
+            "text": "لماذا تخجل أن تطلب؟"
+          },
+          "publishing": {
+            "title": "لماذا تخجل أن تطلب المساعدة؟ والأبحاث تقول إنك تخطئ الحساب",
+            "description": "تحتاج مساعدة وتصمت لأنك واثق أنهم سيرفضون. أبحاث علم النفس الاجتماعي تقول إن الناس يوافقون أكثر بكثير مما نتوقع. حلقة تشرح لماذا نخطئ التقدير، وكيف تطلب بطريقة ترفع فرصة الموافقة، وخطوة صغيرة تبدأ بها هذا الأسبوع.",
+            "hashtags": [
+              "#طلب_المساعدة"
+            ]
+          },
+          "derivative": {
+            "start_text": "أما هو فيرى شيئًا لا تراه أنت: تكلفة أن يقول لا.",
+            "end_text": "لأنهم يفكرون في تكلفة العطاء فقط.",
+            "hook": "لماذا يصعب عليهم قول لا؟",
+            "cover": {
+              "asset": "assets/cover_s1.jpg",
+              "text": "لماذا يصعب عليهم قول لا؟"
+            },
+            "publishing": {
+              "title": "لماذا يصعب عليهم قول لا؟",
+              "description": "لماذا نتوقع الرفض أكثر مما يحدث؟ شاهد الشرح الكامل.",
+              "hashtags": [
+                "#طلب_المساعدة"
+              ]
+            }
+          },
+          "extra_derivatives": [
+            {
+              "start_text": "بل إن المشاركين كانوا في البداية مذعورين من فكرة أن يذهبوا ويطلبوا من غريب شيئًا.",
+              "end_text": "وعاد المشاركون مندهشين من لطف الناس.",
+              "hook": "ذعر ثم ابتسامة",
+              "cover": {
+                "asset": "assets/cover_s2.jpg",
+                "text": "كانوا مذعورين ثم ابتسموا"
+              },
+              "publishing": {
+                "title": "ذعر ثم ابتسامة",
+                "description": "ماذا حدث حين خرج المشاركون ليطلبوا من غرباء؟ شاهد الشرح الكامل.",
+                "hashtags": [
+                  "#طلب_المساعدة"
+                ]
+              }
+            }
+          ]
+        },
+        "dialogue_report": {},
+        "zip_sha256": "8c7b59bd29db9a2c10a7e615d78f5e7e0e1c7f6718b9014e2c3d4f6c69848899",
+        "asset_sha256": {
+          "assets/clip_01.mp4": "2fed26637d052e99497572488e98743e3f924b43c30647342dc3bca8e3204ff9",
+          "assets/clip_02.mp4": "bdeca71a6977172d56098d3fc6470c2475d507860835835a9d98ac9bed372e88",
+          "assets/clip_03.mp4": "d2e2edde274ec69179eaab62c748439bed045e937336a49c6dc915711e70e9ed",
+          "assets/clip_04.mp4": "63841b352d6ef27ea595eb8e17b475122cd24428b5e45ae1c1b1e246a33c344e",
+          "assets/clip_05.mp4": "01f4966a1607b7794736854b3c84f74a0a5e6b0c4c2c272fa20c86f58038b308",
+          "assets/clip_06.mp4": "ac75c2222074c9292aac8ce0e257e00d8f43ba37cf5f022423f64f383d04fa92",
+          "assets/clip_07.mp4": "955371b7b4a0f90beb1d4266038e04bfc981e600145a9ed1797d68c1b570faad",
+          "assets/clip_08.mp4": "aa53e14f14ca13f5c44c5c440af9f046db03ab3edf6ed3e302e9236ccecb6655",
+          "assets/clip_09.mp4": "041188b29d1a49011e64df8cddbe1a127bc2188348325e96080549b36b7214e0",
+          "assets/clip_10.mp4": "9cd666f96e0dbd5798c37c495026979dd3023dbf16f763536741d74530fee62d",
+          "assets/cover.jpg": "596d965f19883cf46812317383670b870ef812c52883426db9626d66ffa5c99e",
+          "assets/cover_s1.jpg": "e2656e5f3eb04e0008e68fab7f8c50e97a51cb8474cd463bb7266bb1e6668527",
+          "assets/cover_s2.jpg": "2a0d5772854a5f07d4a3c2c2da53b74fd589771aaec104d547290771981112de",
+          "assets/scene_01.jpg": "da890848d5e0b09e928e6828ba55b55385c15821ffe5019b7c2a7fc839dbac37",
+          "assets/scene_02.jpg": "481ac6a9fd0cc3383843d261754eb1ecf101aca278f62b3448673bdd0d52cdcf",
+          "assets/scene_03.jpg": "a08243d909d8c4ffac3c467d9dee8f9b845e2306935a3673e1cff6e0d8e952ba",
+          "assets/scene_04.jpg": "bd23772c1aba7280187e90b9642523a843f0a00652ab60e8baecde71668f6300",
+          "assets/scene_05.jpg": "2adfc379401ba372ee7f2b2278cc07459c978e1197df5578f03bc9aac0a7b033",
+          "assets/scene_06.jpg": "e829c84e320f6ecce314116f2b5734a67387c3f460b34c2bd1ff3c2800c066dc",
+          "assets/scene_07.jpg": "cebe902a11ca7b06af44d929517e3335d70aed4527a3190c51631489e5a8398f",
+          "assets/scene_08.jpg": "9bb59fcdfd6e12893bf6562959b09f7345ef104f97a9f955edc601c8c6a7da0b",
+          "assets/scene_09.jpg": "9bb59fcdfd6e12893bf6562959b09f7345ef104f97a9f955edc601c8c6a7da0b",
+          "assets/scene_10.jpg": "9bb59fcdfd6e12893bf6562959b09f7345ef104f97a9f955edc601c8c6a7da0b",
+          "assets/scene_11.jpg": "aa0cd40b9de4f95905bb7f5bcbc4bd2e90ac3584f97e735864882bbe57326a35",
+          "assets/scene_12.jpg": "77c4d1400c111e7350d8b6e8a62432b5caaeeed2798e536f305e864a24f4c13d",
+          "assets/scene_13.jpg": "7085bf36025a6b00df6f18e241e292a2b1f32b2364ac3325d45c74cc93042cae",
+          "assets/scene_14.jpg": "08e37282ca50d2276ff91178ece176829d06aaeffe9b46eecbfa6bb51338372d",
+          "assets/scene_15.jpg": "912392a3df48e024ba7fdcb886627fab859513d91c853e86dd92286c26c89963",
+          "assets/scene_16.jpg": "912392a3df48e024ba7fdcb886627fab859513d91c853e86dd92286c26c89963",
+          "assets/scene_17.jpg": "fecdfd69901de4631280d5b05285f1e31e3c60fea63e446434a58af73f23e8b0",
+          "assets/scene_18.jpg": "6d6c0ef9b78f31dc8418bc45e11129c47f5503bc4cb0ac771855cd47d59db69b",
+          "assets/scene_19.jpg": "8eccd651c98b9c2d98261a18ee392e7eee007f860420a9422c84660c6318f958",
+          "assets/scene_20.jpg": "56b88936b6abe38a8b6e9929239dd36b7c9afd589ce66d0aff26deb9de084e2a",
+          "assets/scene_21.jpg": "a8de973142de0f81dde95b38c72918812a5a1405790d16b68f1d4d0635402815",
+          "assets/scene_22.jpg": "d9e3a28ddb38dfdae30fb42e009d57c441231ed677ead5c6242d25626017c21a",
+          "assets/scene_23.jpg": "e7fdd34dbc8d9a8bf2dfdeb023d7cef7280601f8fd7c5c22376dcc01e94f4c9e",
+          "assets/scene_24.jpg": "67f5bf904dc311095e5daef6b023424aae27ed815991ab77618e4b0fb49cbc5c",
+          "assets/scene_25.jpg": "ca4a9c708fb630b0273b1c2e09da50c4bb55027203730580da35de6f2e19ae87",
+          "assets/scene_26.jpg": "3763b423cbd1f9a598e3acaada43e2efba947ee950f86cff291b6267b388b0c7",
+          "assets/scene_27.jpg": "617d02a4a626d194de156454feec2cef8379eb723275383b1ef8fa661c914a13",
+          "assets/scene_28.jpg": "543a39100207a65a77ca8ca84daa7dc1ea8b520acd1e6f9755c05ade907ad25c",
+          "assets/scene_29.jpg": "3b31d7bfdf2dcc85b188582739a9b5e93514e9349ccb00eef2f7b936fcc0cf13",
+          "assets/scene_30.jpg": "3b31d7bfdf2dcc85b188582739a9b5e93514e9349ccb00eef2f7b936fcc0cf13",
+          "assets/scene_31.jpg": "8b0df2344ef6d20dbe184c9bf14d32823333bd78cd51074df3082fe8e01248c5",
+          "assets/scene_32.jpg": "b256d49be0b5d95c481fe555eabd566203f44317a513114ee58050bc76a6d17b",
+          "assets/scene_33.jpg": "1df92712e664825e6a88f9f412ebb93d1536f8f0199c496cb72af4e61211bed5",
+          "assets/scene_34.jpg": "978da8490f678cdce9e66446a2e8947da117c9db4cc7f294d0b18a8fb880f9b5",
+          "assets/scene_35.jpg": "92fde47c2078229e889aaefc11c91bb7ad5ec40a6b607159ff4b7c2f94a492e1",
+          "assets/scene_36.jpg": "92fde47c2078229e889aaefc11c91bb7ad5ec40a6b607159ff4b7c2f94a492e1",
+          "assets/scene_37.jpg": "92fde47c2078229e889aaefc11c91bb7ad5ec40a6b607159ff4b7c2f94a492e1",
+          "assets/scene_38.jpg": "11b1a66de2cead985bce334d16b731bf379d0604cb4fc8bd5d0a30bf7cac2a3a",
+          "assets/scene_39.jpg": "3ea57a38931ac0d287fe79a18bedc99c0f7dc1afc4700107f011b35546f2d2c5",
+          "assets/scene_40.jpg": "3ea57a38931ac0d287fe79a18bedc99c0f7dc1afc4700107f011b35546f2d2c5",
+          "assets/scene_41.jpg": "393a64ca7317f559919c4c36320fe8a7f22a99bbd810253cf041c274d2cbe119",
+          "assets/scene_42.jpg": "9fb1e7ff55bd1efc363e764ec3b1beb07d3528fb4c49aee3cf69f05e6e81f07d",
+          "assets/scene_43.jpg": "9dc63955d743f7ff4b42c50576045e477484c32c7ae2695ef84a229ffccda580",
+          "assets/scene_44.jpg": "504a0644a994416139889750ad192b0f4161eae46864299742b9e6c7776a86d3",
+          "assets/scene_45.jpg": "d9cbf210e8053a657c34983fd97fb5676e356abc5aca935144da7f0bfc8a988d"
+        }
+      },
+      "status": "awaiting_confirmation",
+      "confirmed_at": null,
+      "dispatched_at": null,
+      "request_sha256": "4880d1e0c1271aa2e9ed17d4afd724ebebd559f364968a50204b1b4d59522fa3",
+      "owner_art": {
+        "zip": {
+          "file_id": "BQACAgQAAxkBAAITYGsv0VZyLiaYFeqfCSiEcXR7xjMYAAJCIgACgL2AUXFX2vK6qlSdPQQ",
+          "sha256": "8c7b59bd29db9a2c10a7e615d78f5e7e0e1c7f6718b9014e2c3d4f6c69848899"
+        }
+      }
     }
   },
-  "current_request_id": "req-ca497cd1d0d2",
+  "current_request_id": "req-ac80833acbfc",
   "youtube_snapshots": [
     {
       "captured_at": "2026-09-24T13:20:43Z",
@@ -57178,6 +57866,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-21T10:50:31Z",
+  "updated_at": "2026-12-26T14:38:44Z",
   "provider_cooldown_until": "2026-10-24T15:41:16.845631Z"
 }
