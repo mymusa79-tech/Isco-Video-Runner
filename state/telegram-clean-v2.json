@@ -57893,9 +57893,9 @@
           "assets/scene_45.jpg": "d9cbf210e8053a657c34983fd97fb5676e356abc5aca935144da7f0bfc8a988d"
         }
       },
-      "status": "confirmed_pending_dispatch",
+      "status": "dispatched",
       "confirmed_at": "2026-12-26T17:19:12Z",
-      "dispatched_at": null,
+      "dispatched_at": "2026-12-26T17:19:16Z",
       "request_sha256": "2af65d5553715cc86270ae8ac7f8eef9c5fa073b1586b137809b1047bdf41ecb",
       "owner_art": {
         "zip": {
@@ -58572,6 +58572,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-26T17:19:12Z",
+  "updated_at": "2026-12-26T17:19:16Z",
   "provider_cooldown_until": "2026-12-26T15:38:58.234942Z"
 }
