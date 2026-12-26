@@ -18,6 +18,7 @@ from pathlib import Path
 
 LOOP_ASSET = "assets/loop.mp4"
 SCENE_LOOP = re.compile(r"assets/loop_[0-9]{2}\.mp4\Z")  # one loop per scene: loop_01.mp4, loop_02.mp4 ...
+SCENE_CLIP = re.compile(r"assets/clip_[0-9]{2}\.mp4\Z")  # a looping shot for ONE scene among still scenes: clip_01.mp4 ...
 MAX_LOOP_BYTES = 10 * 1024 * 1024
 MIN_SECONDS, MAX_SECONDS = 2.0, 12.0
 MIN_WIDTH, MAX_WIDTH, MAX_HEIGHT = 1280, 1920, 1088

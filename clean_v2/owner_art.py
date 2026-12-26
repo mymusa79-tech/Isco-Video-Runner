@@ -178,6 +178,21 @@ def make_motion_clip(
     return destination
 
 
+def make_loop_scene_clip(source: Path, destination: Path, *, seconds: float, portrait: bool = False) -> Path:
+    """An approved looping shot repeated (never stretched) to fill this scene's slot."""
+    from .media import _run
+
+    seconds = max(2.0, float(seconds))
+    width, height = (720, 1280) if portrait else (CLIP_WIDTH, CLIP_HEIGHT)
+    vf = (f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
+          "setsar=1,fps=30,format=yuv420p")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    _run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-stream_loop", "-1", "-i", str(source),
+          "-t", f"{seconds:.3f}", "-vf", vf, "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "22",
+          "-pix_fmt", "yuv420p", str(destination)], timeout=1800)
+    return destination
+
+
 # The eight owner Film types have distinct, restrained pacing. This remains the
 # SAME image sequencer: the type changes rhythm, not media ownership or narration.
 PACE_BY_TYPE = {
@@ -409,7 +424,7 @@ class OwnerArtVisualSource:
 
         stock = dict(beat["owner_stock"])
         query, alternate = stock["query_en"], stock.get("query_alt_en", "")
-        single = {k: v for k, v in beat.items() if k not in {"owner_asset", "owner_motion", "owner_transition", "owner_stock"}}
+        single = {k: v for k, v in beat.items() if k not in {"owner_asset", "owner_motion", "owner_transition", "owner_stock", "owner_clip"}}
         single.update(stock_query_en=query, stock_query_alt_en=alternate, source_preference="stock_motion",
                       _ai_fallback_pass=True)
         sub_plan = {
@@ -776,6 +791,12 @@ class OwnerArtVisualSource:
             clip = None
             if beat.get("owner_board"):
                 clip, board_note = self._board_clip(beat, output_dir, fmt, seconds)
+            if clip is None and beat.get("owner_clip"):
+                source = self._directory / beat["owner_clip"]
+                if not source.is_file():
+                    raise RuntimeError("approved_package_clip_missing:" + beat["owner_clip"])
+                clip = make_loop_scene_clip(source, output_dir / f"visual-owner-{beat['id']}.mp4",
+                                            seconds=seconds, portrait=fmt == "short")
             if clip is None:
                 clip = make_motion_clip(asset, output_dir / f"visual-owner-{beat['id']}.mp4", seconds=seconds,
                                         direction=index, portrait=fmt == "short", motion_kind=beat["owner_motion"],

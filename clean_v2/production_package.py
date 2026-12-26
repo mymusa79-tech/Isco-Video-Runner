@@ -20,7 +20,7 @@ from .owner_pack import LONG_TYPES, SHORT_TYPES, OwnerPackError
 STORY_TEMPLATE = "story"  # single-narrator story film: ordinary format "film", its own contract below
 STORY_WORDS = (350, 550)  # about 2.5-4.5 minutes spoken: well short of a podcast episode
 STORY_SCENES = (6, 8)
-from .loop_clip import LOOP_ASSET, MAX_LOOP_BYTES, SCENE_LOOP, problem as loop_problem
+from .loop_clip import LOOP_ASSET, MAX_LOOP_BYTES, SCENE_CLIP, SCENE_LOOP, problem as loop_problem
 from .pinned_stock import parse_stock_url
 
 MAX_ZIP_BYTES = 18 * 1024 * 1024  # below Telegram's standard getFile limit
@@ -288,7 +288,7 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
     prior = (-1, -1)
     covered = set()
     for scene in scenes:
-        _object(scene, {"id", "section_id", "asset", "start_text", "motion", "transition"}, {"stock", "board", "loop"}, field="scene")
+        _object(scene, {"id", "section_id", "asset", "start_text", "motion", "transition"}, {"stock", "board", "loop", "clip"}, field="scene")
         if three_per_scene:
             stock_spec = scene.get("stock")
             if not (isinstance(stock_spec, dict)
@@ -429,6 +429,19 @@ def validate_manifest(value: Any, available: set[str] | None = None) -> dict[str
                                                  *(publishing.get("hashtags") or []), *(publishing.get("tags") or [])]).casefold()
                 if any(other in blob for other in ("نداء اليقظة", "نداء_اليقظة", "خارج النص", "خارج_النص")):
                     _error(f"{label}: بيانات النشر تخص قناة أخرى؛ على مهل مستقل.")
+    scene_clips = [scene["clip"] for scene in scenes if "clip" in scene]
+    if scene_clips:
+        if fmt != "film" or doc["template"] == STORY_TEMPLATE:
+            _error("clip المشهد متاح للفيلم فقط (غير قالب story).")
+        if "loop" in doc or any("loop" in scene for scene in scenes):
+            _error("clip لا يجتمع مع loop: اختر لوبًا واحدًا للحلقة أو لقطات لوب لمشاهد محددة.")
+        if any(not isinstance(item, str) or not SCENE_CLIP.fullmatch(item) for item in scene_clips):
+            _error("clip المشهد يجب أن يكون مثل assets/clip_01.mp4.")
+        if len(set(scene_clips)) != len(scene_clips):
+            _error("ملف clip لا يتكرر بين المشاهد.")
+        if any(("stock" in scene or "board" in scene) and "clip" in scene for scene in scenes):
+            _error("المشهد الواحد: clip أو stock أو board، لا أكثر من واحد.")
+        assets.update(scene_clips)
     scene_loops = [scene["loop"] for scene in scenes if "loop" in scene]
     if scene_loops:
         if "loop" in doc:
@@ -638,12 +651,12 @@ def inspect_archive(data: bytes) -> dict[str, Any]:
                 if name == "assets/" and item.is_dir():
                     continue
                 from .owner_youtube_music import ASSET as MUSIC_ASSET
-                if name != "production.json" and not (_ASSET.fullmatch(name) or name in {MUSIC_ASSET, LOOP_ASSET} or SCENE_LOOP.fullmatch(name)):
+                if name != "production.json" and not (_ASSET.fullmatch(name) or name in {MUSIC_ASSET, LOOP_ASSET} or SCENE_LOOP.fullmatch(name) or SCENE_CLIP.fullmatch(name)):
                     _error("ملف أو مسار غير مسموح داخل ZIP: " + name[:100])
                 if stat.S_IFMT(mode) not in {0, stat.S_IFREG} or item.is_dir():
                     _error("ZIP يسمح بالملفات العادية فقط.")
                 limit = (MAX_JSON_BYTES if name == "production.json"
-                         else MAX_LOOP_BYTES if name == LOOP_ASSET or SCENE_LOOP.fullmatch(name) else MAX_IMAGE_BYTES)
+                         else MAX_LOOP_BYTES if name == LOOP_ASSET or SCENE_LOOP.fullmatch(name) or SCENE_CLIP.fullmatch(name) else MAX_IMAGE_BYTES)
                 if item.file_size > limit or item.file_size > max(1, item.compress_size) * 150:
                     _error("ملف ضخم أو نسبة ضغط غير آمنة داخل ZIP.")
                 with archive.open(item) as stream:
@@ -668,6 +681,13 @@ def inspect_archive(data: bytes) -> dict[str, Any]:
                     _error("لا يسمح بملف loop.mp4 دون الحقل loop في production.json.")
                 if reason := loop_problem(files[LOOP_ASSET]):
                     _error(reason)
+            declared_scene_clips = {scene.get("clip") for scene in doc["scenes"] if scene.get("clip")}
+            for name in files:
+                if SCENE_CLIP.fullmatch(name):
+                    if name not in declared_scene_clips:
+                        _error("لا يسمح بملف clip دون إعلانه في المشهد: " + name)
+                    if reason := loop_problem(files[name]):
+                        _error(f"{name}: {reason}")
             declared_scene_loops = {scene.get("loop") for scene in doc["scenes"] if scene.get("loop")}
             for name in files:
                 if SCENE_LOOP.fullmatch(name):
@@ -677,7 +697,7 @@ def inspect_archive(data: bytes) -> dict[str, Any]:
                         _error(f"{name}: {reason}")
             from PIL import Image
             for name, content in files.items():
-                if name in {"production.json", MUSIC_ASSET, LOOP_ASSET} or SCENE_LOOP.fullmatch(name):
+                if name in {"production.json", MUSIC_ASSET, LOOP_ASSET} or SCENE_LOOP.fullmatch(name) or SCENE_CLIP.fullmatch(name):
                     continue
                 with Image.open(io.BytesIO(content)) as image:
                     if image.format not in {"PNG", "JPEG", "WEBP"} or image.width * image.height > MAX_PIXELS or getattr(image, "n_frames", 1) != 1:
