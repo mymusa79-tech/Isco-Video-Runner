@@ -98,6 +98,7 @@ def build_story(doc: Mapping[str, Any]) -> dict:
                 "owner_asset": scene["asset"],
                 "owner_motion": "hold" if podcast_legacy_still else scene["motion"],
                 "owner_transition": "cut" if podcast_legacy_still else scene["transition"],
+                **({"owner_clip": scene["clip"]} if scene.get("clip") else {}),
                 **({"owner_stock": {k: (copy.deepcopy(v) if k == "urls" else str(v).strip())
                                    for k, v in stock.items()}} if stock else {}),
                 # Dialogue Podcast stays on its one approved background even if
