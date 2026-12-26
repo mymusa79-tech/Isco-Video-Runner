@@ -42,6 +42,39 @@ def derivative_candidates(doc: Mapping[str, Any] | None) -> list[dict]:
     return ([primary] if isinstance(primary, dict) else []) + extras
 
 
+def window_performance(section_text: str, candidates: list[Mapping[str, Any]]) -> list[tuple[str, str]]:
+    """(window text, direction) for every derivative that carries its own `performance.direction`.
+
+    The first voice pass already cuts the section at each derivative's start and end, so the
+    fragment between those cuts is the Short's own passage and can be performed on its own terms.
+    """
+    flat = " ".join(str(section_text or "").split())
+    found: list[tuple[str, str]] = []
+    for candidate in candidates:
+        direction = str((candidate.get("performance") or {}).get("direction") or "").strip()
+        start = " ".join(str(candidate.get("start_text") or "").split())
+        end = " ".join(str(candidate.get("end_text") or "").split())
+        if not direction or not start or not end or flat.count(start) != 1:
+            continue
+        left = flat.index(start)
+        right = flat.find(end, left)
+        if right < 0:
+            continue
+        found.append((flat[left:right + len(end)], direction))
+    return found
+
+
+def direction_for_chunk(chunk_text: str, windows: list[tuple[str, str]]) -> str:
+    """The derivative's own direction when this voice fragment lies inside its passage, else ''."""
+    flat = " ".join(str(chunk_text or "").split())
+    if len(flat) < 20:
+        return ""
+    for window, direction in windows:
+        if flat in window:
+            return direction
+    return ""
+
+
 def _read(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 

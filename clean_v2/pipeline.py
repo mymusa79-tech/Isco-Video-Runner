@@ -1089,7 +1089,7 @@ def _synthesize_sectioned_voice_pass(
                 str(podcast_promo.get("text") or ""),
             )
 
-        from .derived_short import derivative_candidates, split_voice_units
+        from .derived_short import derivative_candidates, direction_for_chunk, split_voice_units, window_performance
         original_voice_units = voice_units
         try:
             # The primary Short and every extra Short of the episode need their sentence
@@ -1104,6 +1104,7 @@ def _synthesize_sectioned_voice_pass(
 
         chunks = [text for _role, text in voice_units if text]
         roles = [role for role, text in voice_units if text]
+        _derivative_windows = window_performance(section_text, derivative_candidates(ready_doc))
         from .production_package import spoken_text
         original_units_match = " ".join(" ".join(chunks).split()) == " ".join(section_text.split())
         dialogue_qa = fmt == "podcast" and str(ready_doc.get("template") or "dialogue_qa") == "dialogue_qa"
@@ -1154,6 +1155,11 @@ def _synthesize_sectioned_voice_pass(
                 chunk_role = roles[chunk_index - 1]
                 direction_kw = ({"performance_direction": approved_performance}
                                 if approved_performance and chunk_role in {"hook", "topic", "outro"} else {})
+                if chunk_role in {"hook", "topic", "outro"}:
+                    # A derived Short may carry its own, stronger delivery for its passage.
+                    _own = direction_for_chunk(chunk_text, _derivative_windows)
+                    if _own:
+                        direction_kw = {"performance_direction": {"direction": _own}}
                 effective_performance_mode = ""
                 requested_performance_mode = str(performance_mode or "").strip()
                 if requested_performance_mode:

@@ -518,7 +518,7 @@ MAX_EXTRA_DERIVATIVES = 4  # one primary derivative + up to four extra Shorts pe
 
 def _validate_derivative(doc: Mapping[str, Any], texts: Mapping[str, str], fmt: str,
                          derivative: Any, field: str, assets: set) -> None:
-    _object(derivative, {"start_text", "end_text"}, {"cover", "publishing", "hook"}, field=field)
+    _object(derivative, {"start_text", "end_text"}, {"cover", "publishing", "hook", "performance"}, field=field)
     if fmt == "short":
         _error("المشتق متاح للفيلم والبودكاست فقط.")
     for key in ("start_text", "end_text"):
@@ -528,6 +528,10 @@ def _validate_derivative(doc: Mapping[str, Any], texts: Mapping[str, str], fmt: 
         _text(derivative["hook"], f"{field}.hook", 40)
         if len(derivative["hook"].split()) > 7:
             _error(f"{field}.hook: لا يتجاوز 7 كلمات.")
+    if "performance" in derivative:
+        # The Short's passage may be voiced with its own, stronger delivery (same voice, other direction).
+        own = _object(derivative["performance"], {"direction"}, field=f"{field}.performance")
+        _text(own["direction"], f"{field}.performance.direction", 800)
     if "cover" in derivative:
         # The derived Short's own cover, designed by the editor (portrait 9:16), never a frame crop.
         dcover = _object(derivative["cover"], {"asset", "text"}, field=f"{field}.cover")
