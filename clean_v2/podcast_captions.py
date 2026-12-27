@@ -85,6 +85,8 @@ def _read_json(path: Path) -> Any:
         return None
 
 
+# Same ceiling as film_captions.MAX_WORDS_PER_SECOND (kept local: film_captions imports this module).
+READABLE_WORDS_PER_SECOND = 6.0
 SPEECH_ONSET_LEAD_SECONDS = 0.05  # the next caption appears this long before the voice resumes
 
 
@@ -204,6 +206,12 @@ def build_events(output_dir: Path, *, fmt: str = "podcast", caption_roles=CAPTIO
         scale = (end - start) / max(float(unit.get("duration_seconds") or (end - start)), 1e-6)
         pauses = [p * scale for p in pauses]
         placed = align_phrases(tagged, end - start, pauses)
+        if any(len(chunk.split()) / max(right - left, 1e-6) > READABLE_WORDS_PER_SECOND
+               for _speaker, chunk, left, right in placed):
+            # A pause snap squeezed a phrase into a flash (a fast, punchy voice breaks often).
+            # Word-weighted cuts keep the chunk's own pace, which is always readable.
+            pauses = []
+            placed = align_phrases(tagged, end - start, pauses)
         if pauses and any(abs(a - p) < 0.05 for _s, _c, a, _b in placed[1:] for p in pauses):
             snapped += 1
         for speaker, chunk, left, right in placed:
