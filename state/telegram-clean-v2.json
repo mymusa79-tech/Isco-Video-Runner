@@ -59261,8 +59261,8 @@
           "assets/scene_42.jpg": "bea1648439bf086a867bbd950ebf1be2799cd9e93ba7d6bd9a02c1dd409b2b0a"
         }
       },
-      "status": "awaiting_confirmation",
-      "confirmed_at": null,
+      "status": "confirmed_pending_dispatch",
+      "confirmed_at": "2026-12-27T07:59:27Z",
       "dispatched_at": null,
       "request_sha256": "9d880bda2556dc90f3a179779cdae0406367d529ff30613cd41b4d23d0e46dd5",
       "owner_art": {
@@ -59270,7 +59270,8 @@
           "file_id": "BQACAgQAAxkBAAITjWswxQLU7JverbYCWvxrTS-U3YCvAALMHgACgL2IUf8fwqlILW4AAT0E",
           "sha256": "4dd996e42d7936bc3d78b8bb5344f9ec9fdeb8097aceec5110468dee050e66d7"
         }
-      }
+      },
+      "run_mode": "simple"
     }
   },
   "current_request_id": "req-d2128adc9fe0",
@@ -59939,6 +59940,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-27T07:58:22Z",
+  "updated_at": "2026-12-27T07:59:27Z",
   "provider_cooldown_until": "2026-12-26T18:01:34.396510Z"
 }
