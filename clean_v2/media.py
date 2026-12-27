@@ -4232,6 +4232,29 @@ def _write_edit_decision_contract(
     return report
 
 
+def _delayed_film_story_window(timeline: Mapping[str, Any]) -> dict[str, Any] | None:
+    """The uninterrupted narration between the hook and the delayed identity card.
+
+    A delayed-identity Film speaks hook -> narration (>= 520 words) -> card over a bridge
+    sentence -> prayer -> narration. Only hook and topic used to own pictures, so every
+    scene authored for that middle stretch was dropped and the last hook picture froze
+    for minutes. That stretch now owns its own scenes as a "story" window.
+    """
+    if str(timeline.get("format") or "") != "film":
+        return None
+    events = [e for e in timeline.get("identity_events", []) if isinstance(e, Mapping)]
+    by_kind = {str(e.get("kind")): e for e in events}
+    hook, intro = by_kind.get("hook"), by_kind.get("intro")
+    if hook is None or intro is None or "channel_identity" in by_kind:
+        return None
+    gap = by_kind.get("post_hook_silence")
+    start = max(float(hook["end"]), float(gap["end"]) if gap else 0.0)
+    end = float(intro["start"])
+    if end - start < 1.0:
+        return None
+    return {"kind": "story", "source": "measured_voice_timeline", "start": start, "end": end}
+
+
 def _exact_section_seconds_from_timeline(
     output_dir: Path,
 ) -> dict[str, float] | None:
@@ -4261,6 +4284,10 @@ def _exact_section_seconds_from_timeline(
             event for event in identity
             if isinstance(event, Mapping) and event.get("kind") in {"hook", "topic"}
         ]
+        if windows and isinstance(payload, Mapping):
+            story_window = _delayed_film_story_window(payload)
+            if story_window:
+                windows.append(story_window)
         result[section_id] = (
             sum(max(0.0, min(end, float(event["end"])) - max(start, float(event["start"])))
                 for event in windows)
@@ -4387,6 +4414,9 @@ def _voice_owned_visual_schedule(
         raise RuntimeError("timeline render requires selected visual section ownership")
     windows = [e for e in timeline.get("identity_events", [])
                if isinstance(e, Mapping) and e.get("kind") in {"hook", "topic"}]
+    story_window = _delayed_film_story_window(timeline)
+    if story_window:
+        windows.append(story_window)
     assets = (_rights_manifest_payload(output_dir) or {}).get("assets", [])
     by_file = {str(a.get("local_file")): a for a in assets if isinstance(a, Mapping)}
     try:
@@ -4416,13 +4446,43 @@ def _voice_owned_visual_schedule(
                         (str(by_file.get(paths[i].name, {}).get("role") or "") == "hook") == (kind == "hook")]
             if not selected:
                 selected = indexes if len(content) == 1 else []
-            if not selected:
+            if not selected and not story_window:
                 raise RuntimeError(f"timeline content visual missing: {sid}/{kind}")
-            selected_paths = [paths[i] for i in selected]
             raw_text = narration.get(sid, "")
+            if story_window and kind in {"story", "topic"} and raw_text:
+                from .identity_sequence import PRAYER_SENTENCE
+                before_prayer, _sep, after_prayer = raw_text.partition(PRAYER_SENTENCE)
+                if kind == "story":
+                    if sid == str(timeline["section_events"][0].get("section_id")):
+                        from .short_timed_text import _select_event_text
+                        first = _select_event_text(raw_text, "hook")
+                        if before_prayer.startswith(first):
+                            before_prayer = before_prayer[len(first):]
+                    raw_text, part = before_prayer, True
+                elif _sep:
+                    raw_text, part = after_prayer, True
+                else:
+                    part = False
+                if part:
+                    spoken_part = words(raw_text)
+
+                    def inside(i: int) -> bool:
+                        anchor = words(str(by_file.get(paths[i].name, {}).get("writer_anchor_ar") or ""))
+                        return bool(anchor) and any(
+                            spoken_part[p:p + len(anchor)] == anchor for p in range(len(spoken_part)))
+                    selected = [i for i in selected if inside(i)]
+                if not selected:
+                    continue  # the previous picture is held; never a missing-visual failure
+            if not selected:
+                continue
+            selected_paths = [paths[i] for i in selected]
             if kind == "hook" and raw_text:
                 from .short_timed_text import _select_event_text
                 raw_text = _select_event_text(raw_text, "hook")
+            elif kind == "story":
+                pass  # raw_text is already the narration between the hook and the card
+            elif kind == "topic" and story_window and raw_text:
+                pass  # raw_text is already the narration after the prayer
             elif kind == "topic" and start > float(section["start"]) and raw_text:
                 from .identity_sequence import PRAYER_SENTENCE
                 raw_text = raw_text.split(PRAYER_SENTENCE, 1)[-1].strip()
