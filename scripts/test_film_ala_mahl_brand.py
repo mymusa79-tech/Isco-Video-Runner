@@ -67,8 +67,8 @@ class BrandIdentityTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as folder:
             assets = identity_asset_paths("film", runtime_dir=Path(folder), brand="ala_mahl")
-            self.assertEqual(assets["intro"].name, "intro_16x9.mp4")
-            self.assertEqual(assets["outro"].name, "outro_16x9.mp4")
+            self.assertEqual(assets["intro"].name, "intro_story_16x9.mp4")
+            self.assertEqual(assets["outro"].name, "outro_story_16x9.mp4")
             self.assertNotEqual(assets["outro"], identity_asset_paths("film")["outro"])
             self.assertAlmostEqual(identity_timing_profile("film", brand="ala_mahl")["final_silence_seconds"],
                                    probe_duration(assets["outro"]), delta=0.15)
@@ -89,7 +89,7 @@ class BrandIdentityTests(unittest.TestCase):
             root = Path(folder)
             timeline_render.render_identity_composition(root / "a.mp4", root / "b.mp4", fmt="film", timeline=timeline)
             command = run.call_args.args[0]
-            self.assertTrue(any(str(item).endswith("outro_16x9.mp4") for item in command))
+            self.assertTrue(any(str(item).endswith("outro_story_16x9.mp4") for item in command))
             self.assertFalse(any("long_outro" in str(item) for item in command))
 
 
