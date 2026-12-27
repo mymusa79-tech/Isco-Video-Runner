@@ -100,7 +100,12 @@ def identity_timing_profile(fmt: str, *, template: str = "", brand: str = "") ->
         profile["final_silence_seconds"] = ALA_MAHL_OUTRO_SECONDS
     if fmt == "film" and brand == "ala_mahl":
         # The approved on-mahl outro plays in full (6.5 s); the intro card keeps the film's 3.5 s window.
-        profile["final_silence_seconds"] = 6.5
+        profile["final_silence_seconds"] = (
+            _ALA_MAHL_VIDEO_SECONDS["outro_story"]
+            if _approved_ala_mahl_video("outro_story") is not None
+            and _approved_ala_mahl_video("intro_story") is not None
+            else 6.5
+        )
     return profile
 
 
@@ -216,7 +221,7 @@ def _approved_ala_mahl_image(kind: str) -> Path | None:
     return path
 
 
-_ALA_MAHL_VIDEO_SECONDS = {"intro": 6.0, "outro": 6.5}
+_ALA_MAHL_VIDEO_SECONDS = {"intro": 6.0, "outro": 6.5, "intro_story": 3.5, "outro_story": 6.0}
 _ALA_MAHL_VIDEO_SIZES = frozenset({(1280, 720), (1920, 1080)})
 _ALA_MAHL_VIDEO_MAX_BYTES = 20 * 1024 * 1024
 
@@ -412,7 +417,14 @@ def identity_asset_paths(
     """Return the approved per-format identity with no provider call or paid dependency."""
     if fmt == "film" and brand == "ala_mahl":
         # Same film, the على مهل channel's own approved intro/outro (never Nidaa marks).
-        intro, outro = _ensure_ala_mahl_podcast_assets(Path(runtime_dir or (Path.cwd() / ".clean-v2-identity-assets")))
+        # Warm story intro/outro (owner logo, no «بودكاست» tagline) when installed; otherwise
+        # the podcast pair as before.
+        story_intro = _approved_ala_mahl_video("intro_story")
+        story_outro = _approved_ala_mahl_video("outro_story")
+        if story_intro is not None and story_outro is not None:
+            intro, outro = story_intro, story_outro
+        else:
+            intro, outro = _ensure_ala_mahl_podcast_assets(Path(runtime_dir or (Path.cwd() / ".clean-v2-identity-assets")))
         return {"intro": intro, "prayer": _approved_ala_mahl_image("prayer") or _PRAYER_IMAGE, "outro": outro}
     if fmt == "podcast":
         identity_root = Path(runtime_dir or (Path.cwd() / ".clean-v2-identity-assets"))

@@ -460,6 +460,22 @@ class AlaMahlPodcastTests(unittest.TestCase):
             self.assertEqual(ala["intro"].name, "intro_16x9.mp4")
             self.assertEqual(ala["outro"].name, "outro_16x9.mp4")
 
+    def test_film_ala_mahl_uses_story_intro_outro(self):
+        for kind in ("intro_story", "outro_story"):
+            self.assertTrue(identity._approved_ala_mahl_video(kind).is_file())
+        with tempfile.TemporaryDirectory() as temporary:
+            film = identity.identity_asset_paths(
+                "film", template="story_analysis", brand="ala_mahl", runtime_dir=Path(temporary)
+            )
+            self.assertEqual(film["intro"].name, "intro_story_16x9.mp4")
+            self.assertEqual(film["outro"].name, "outro_story_16x9.mp4")
+            nidaa = identity.identity_asset_paths("film", template="story_analysis", runtime_dir=Path(temporary))
+            self.assertNotIn("ala_mahl_podcast_approved", str(nidaa["intro"]))
+            podcast = identity.identity_asset_paths(
+                "podcast", template="ala_mahl_dialogue", runtime_dir=Path(temporary)
+            )
+            self.assertEqual(podcast["intro"].name, "intro_16x9.mp4")
+
 
 if __name__ == "__main__":
     unittest.main()
