@@ -1,10 +1,10 @@
 {
-  "active": true,
+  "active": false,
   "scope": "long",
-  "kind": "long",
+  "kind": "",
   "topic": "لماذا تخجل أن تطلب المساعدة؟ والأبحاث تقول إنك تخطئ الحساب",
-  "stage": "🎬 الطويل · 6/6 الفحص النهائي ✅",
+  "stage": "اكتمل التشغيل",
   "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/52032710467",
-  "result": "",
-  "updated_at": 1798333331
+  "result": "success",
+  "updated_at": 1798333500
 }
