@@ -59962,9 +59962,9 @@
           "assets/scene_59.jpg": "c158dd9bbd137dc69ac59edeffe5eaf3af75cf4af5cf51e342df75a1231958fe"
         }
       },
-      "status": "confirmed_pending_dispatch",
+      "status": "dispatched",
       "confirmed_at": "2026-12-30T09:50:09Z",
-      "dispatched_at": null,
+      "dispatched_at": "2026-12-30T09:50:13Z",
       "request_sha256": "f79d0065e756c9587ff0f692634f8334d866b219dc0ce7ba6af181d97af3b2b4",
       "owner_art": {
         "zip": {
@@ -60641,6 +60641,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-30T09:50:09Z",
+  "updated_at": "2026-12-30T09:50:13Z",
   "provider_cooldown_until": "2026-12-26T18:01:34.396510Z"
 }
