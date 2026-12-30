@@ -59,6 +59,8 @@ def render_identity_composition(
     # film (approved ZIP) shows the logo card over its bridge sentence.
     events_by_kind = {str(e.get("kind")): e for e in timeline.get("identity_events", []) if isinstance(e, Mapping)}
     delayed_film = fmt == "film" and "intro" in events_by_kind
+    brand_story_audio = (delayed_film and assets["outro"].name == "outro_story_16x9.mp4"
+                         and assets["intro"].name == "intro_story_16x9.mp4")
     intro_start, intro_end = bounds("intro") if (fmt == "podcast" or delayed_film) else (0.0, 0.0)
     prayer_start, prayer_end = bounds("prayer")
     outro_start, outro_end = bounds("outro")
@@ -152,6 +154,23 @@ def render_identity_composition(
         )
         audio_map = "0:a:0"
         audio_codec = ["-c:a", "copy"]
+        if brand_story_audio:
+            # The approved على مهل story intro/outro carry their own sound. Mix it in at
+            # the card windows; without this the 6 s outro is silent and Final Master QC
+            # blocks it as an interior audio dropout.
+            filters += (
+                f";[1:a]atrim=duration={intro_duration:.3f},asetpts=PTS-STARTPTS,"
+                f"volume=0.6,adelay={int(round(intro_start * 1000))}:all=1,"
+                f"aformat=sample_rates=48000:channel_layouts=mono[aintro];"
+                f"[3:a]atrim=duration={outro_duration:.3f},asetpts=PTS-STARTPTS,"
+                f"adelay={int(round(outro_start * 1000))}:all=1,"
+                f"aformat=sample_rates=48000:channel_layouts=mono[aoutro];"
+                f"[0:a]aformat=sample_rates=48000:channel_layouts=mono[avoice];"
+                f"[avoice][aintro][aoutro]amix=inputs=3:normalize=0:duration=first:"
+                f"dropout_transition=0,alimiter=limit=0.89:level=disabled[aout]"
+            )
+            audio_map = "[aout]"
+            audio_codec = ["-c:a", "aac", "-b:a", "192k"]
     else:
         # Film: no visual intro over the hook/prayer boundary.  The branded
         # asset remains reserved for the *spoken* channel definition only.
