@@ -112,6 +112,31 @@ class DelayedFilmIdentityTests(unittest.TestCase):
         self.assertNotIn("fade=t=out", filters)
         self.assertEqual(command[command.index("-map", command.index("[vout]")) + 1], "0:a:0")
 
+    def test_ala_mahl_story_identity_sound_is_mixed_not_dropped(self):
+        # The approved story intro/outro carry sound; a silent outro tail is an interior
+        # audio dropout that Final Master QC blocks.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = {}
+            for key, name in (("intro", "intro_story_16x9.mp4"), ("prayer", "prayer.asset"), ("outro", "outro_story_16x9.mp4")):
+                assets[key] = root / name
+                assets[key].write_bytes(b"A" * 2048)
+            timeline = {"voice_seconds_measured": 40.0, "identity_events": [
+                {"kind": "intro", "start": 20.0, "end": 23.5},
+                {"kind": "prayer", "start": 24.0, "end": 27.0},
+                {"kind": "outro", "start": 34.0, "end": 40.0},
+                {"kind": "final_silence", "start": 34.0, "end": 40.0}]}
+            with mock.patch("clean_v2.timeline_render.identity_asset_paths", return_value=assets), \
+                 mock.patch("clean_v2.timeline_render.subprocess.run") as run:
+                render_identity_composition(root / "s.mp4", root / "d.mp4", fmt="film", timeline=timeline)
+        command = run.call_args.args[0]
+        filters = command[command.index("-filter_complex") + 1]
+        self.assertIn("adelay=34000:all=1", filters)
+        self.assertIn("adelay=20000:all=1", filters)
+        self.assertIn("amix=inputs=3", filters)
+        self.assertEqual(command[command.index("-map", command.index("[vout]")) + 1], "[aout]")
+        self.assertNotIn("copy", command[command.index("-c:a"):command.index("-c:a") + 2])
+
     def test_film_captions_use_the_unboxed_podcast_look_one_step_larger(self):
         from clean_v2.podcast_captions import FONT_SIZE as podcast_size
         self.assertGreater(film_captions.FONT_SIZE, podcast_size)
