@@ -1,10 +1,10 @@
 {
-  "active": true,
+  "active": false,
   "scope": "long",
-  "kind": "long",
+  "kind": "",
   "topic": "أنا شبعانة",
-  "stage": "🎬 الطويل · 5/6 المونتاج ✅",
+  "stage": "توقف التشغيل",
   "run_url": "https://github.com/mymusa79-tech/Isco-Video-Runner/actions/runs/52724796786",
-  "result": "",
-  "updated_at": 1798628280
+  "result": "failure",
+  "updated_at": 1798628649
 }
