@@ -9785,6 +9785,21 @@
       "selected_at": "2026-12-27T07:58:22Z",
       "created_at": "2026-12-27T07:58:22Z",
       "source": "owner_script"
+    },
+    {
+      "idea_id": "idea-7b05b82f66",
+      "title": "أنا شبعانة",
+      "normalized_title": "انا شبعانة",
+      "market_query": "أنا شبعانة",
+      "knowledge_query_en": "",
+      "reason": "نص جاهز كتبه المالك",
+      "market_score": 0,
+      "market_evidence": {},
+      "research_pack": [],
+      "selected": true,
+      "selected_at": "2026-12-30T09:49:42Z",
+      "created_at": "2026-12-30T09:49:42Z",
+      "source": "owner_script"
     }
   ],
   "sessions": {
@@ -59288,9 +59303,678 @@
         "started_at": "2026-12-27T07:59:52Z",
         "finished_at": "2026-12-27T08:25:17Z"
       }
+    },
+    "req-e40e1ac3f199": {
+      "schema_version": 1,
+      "request_id": "req-e40e1ac3f199",
+      "source": "clean_v2_telegram_owner_script",
+      "scope": "long",
+      "approved_by_user": true,
+      "approved_topic": "أنا شبعانة",
+      "research_pack": [
+        {
+          "source_title": "نص كتبه المالك",
+          "source_type": "owner_authored",
+          "claim_scope": "النص بكامله من كتابة المالك ومسؤوليته؛ لا يُضاف إليه شيء."
+        }
+      ],
+      "idea_id": "idea-7b05b82f66",
+      "selected_at": "2026-12-30T09:49:42Z",
+      "owner_pack": {
+        "schema_version": 1,
+        "format": "film",
+        "title": "أنا شبعانة",
+        "production": {
+          "schema_version": 1,
+          "format": "film",
+          "template": "story_analysis",
+          "brand": "ala_mahl",
+          "title": "أنا شبعانة",
+          "approval": {
+            "status": "approved",
+            "reviewer": "Claude"
+          },
+          "script": {
+            "sections": [
+              {
+                "id": "s1",
+                "text": "أم ماجد تقول جملة واحدة كل مساء: «أنا شبعانة». ماجد عمره ثمانية وثلاثون عاما؛ سمع هذه الجملة آلاف المرات، ولم يسأل مرة واحدة. حتى مساء الأربعاء… ابنته لين تدفع طبقها وتقول: «أنا شبعانة»، فتسقط الملعقة من يده."
+              },
+              {
+                "id": "s2",
+                "text": "تلك الليلة لا ينام ماجد؛ يجلس في المطبخ ويراقب أمه. تضع أمام كل واحد صحنا، ثم تقف عند الباب، تنتظر. حين يقوم آخرهم، تجمع الصحون، وتأكل ما بقي فيها، واقفة، بسرعة، كأنها تسرق. يحصي الصحون في الحوض: كومة كاملة، ولا صحن لها. ثلاث ليال، والمشهد نفسه؛ يرفع غطاء القدر: طبخت لبيت كامل، وأكلت من القاع. تلتفت فجأة: «لماذا لم تنم يا ماجد؟» — «لا أستطيع». — «اشرب شيئا ساخنا». تضع أمامه كوب شاي. «وأنت؟» — «أنا؟ شبعانة». يقول لنفسه: «ربما هذه عادتها»… ثم يتذكر."
+              },
+              {
+                "id": "s3",
+                "text": "يوم الأحد: أمه واقفة عند الموقد، تأكل وحدها من قاع القدر، من الأرز المحروق. يوم الثلاثاء: أمه تجمع فتات الخبز عن المفرش، وتضعه في فمها. وكان يسألها عن الدجاج، فتقول: «أنا أحب الرقبة»، وكان يصدق؛ طفل في العاشرة يصدق أن أمه تحب الرقبة. وكانت تقول: «الأكل للصغار، والكبار يتدبرون أمرهم»، وكان يظنها تمزح. وفي الأعياد، تعطي كل واحد منهم أول قطعة، وتجلس هي في المطبخ: «أنتم أولا». وحين يعود جائعا من المدرسة، تضع له الغداء كله، وتجلس أمامه تنظر إليه: «هذا يكفيني». وحين يمرض أحدهم، تطبخ له الحساء، وتشرب هي الماء الذي طبخ فيه. وفي عيد ميلاده العاشر، قطعت له الكعكة سبع قطع؛ له، ولإخوته الثلاثة، ولأبيه، وللضيوف. قال لها: «وأنت؟» قالت: «شبعت من العجين». سبع قطع… ولا قطعة لها."
+              },
+              {
+                "id": "s4",
+                "text": "يسأل أخته هدى، فتضحك ضحكة حزينة: «جربت مرة؛ وضعت أمامها طبقا وقلت لها كلي أولا. قامت أمي، دخلت غرفتها، وأغلقت الباب ساعة كاملة. وحين خرجت قالت لي: لا تفعلي هذا مرة أخرى». ويسأل أخاه سالم: «اشتريت لها وجبة كاملة من مطعم، شكرتني، وأعطتها لجارتنا، ولم تأكل لقمة». ومنذ ذلك اليوم، لا أحد يجرؤ؛ والمائدة نفسها، والجميع يتظاهر. يذهب إلى أبيه ويسأله؛ يسكت أبوه طويلا، ثم يقول: «كنت أظنها نسيت». ويضيف بصوت منخفض: «في تلك السنة، كنت أجلس كل صباح أمام الدكان المغلق، أنظر إلى الباب، ولا أنظر إلى بيتي». فيذهب إلى خالته؛ يجلسان في المطبخ، وتقشر هي البرتقال. «لماذا لا تأكل أمي؟» تتوقف يد الخالة، وتنظر إلى الباب: «ألم تخبرك؟ قالت لي ألا أخبر الأولاد». «أرجوك يا خالتي، أنا ابنها». تضع السكين، تتنهد: «حسنا… ستعرف»."
+              },
+              {
+                "id": "s5",
+                "text": "وتحكي له: كان أبوه بلا عمل سنة كاملة؛ الدكان مغلق، والإيجار متأخر. ثلاثمئة وخمسة وستون يوما، والأولاد أربعة يأكلون كل يوم، وكانت أمه تقف عند الموقد وتبتسم: «أنا أكلت في المطبخ». يسألها أصغرهم: «ماما، لماذا لا تأكلين معنا؟» — «أنا طباخة، والطباخ لا يجوع». باعت سوارها الذهبي، واشترت به كيس أرز وزيتا، ولم يعرف أحد. وكانت الخالة تحضر لها الطعام سرا، فترفض وتقول: «أنت أولى بأولادك». عرض عليها الجيران أن يساعدوها، فقالت: «نحن بخير، الحمد لله»، ولم تأخذ شيئا. ويوم زفاف ابنة الجيران، ذهبت الأم، وعادت بقطعة حلوى في منديل، أعطتها لأصغر أولادها، وقالت: «أكلت هناك حتى شبعت». وفي الليل، بعد أن ينام الجميع، تجلس وحدها، وتأكل كسرة خبز يابس، ومعها كوب ماء. مرة واحدة خرج ماجد من غرفته، وكان عمره عشر سنوات؛ رأى ضوء المطبخ، ورأى أمه. أخفت الخبز في كفها، وقالت: «نم يا حبيبي، جئت أشرب ماء»، ونام. انتهت السنة، وعاد الأب إلى دكانه، وامتلأت الثلاجة. وفي أول جمعة، اشترى الأب دجاجة كاملة؛ أكل الأولاد حتى شبعوا، ونظرت الأم إلى صحنها الفارغ، وقالت: «أنا شبعانة»، ولم تتوقف عن قولها بعد ذلك اليوم. لكن العادة لم تنته… ثلاثون سنة، والجملة نفسها كل مساء. والآن، يعود ماجد إلى مائدة الجمعة، وفي رأسه قرار واحد. يصل مبكرا؛ أمه في المطبخ منذ السادسة تقلب القدر: «اجلس يا ولدي، لا تتعب نفسك». يحمل الأطباق بنفسه. المائدة ممتدة، سبعة صحون، العائلة كلها حاضرة، وأمه تجلس أخيرا على الطرف: «أنا شبعانة». يقف ماجد، يأخذ أفضل قطعة، ويضعها أمامها. يتجمد الجميع؛ ملعقة سالم في الهواء، وهدى تغطي فمها. تنهض: «السلطة تحتاج…» — «أعرف عن ذلك الشتاء». صمت. «من قال لك؟» — «خالتي». تجلس، تنظر إلى يديها: «كان شتاء واحدا فقط». «شتاء واحد يا أمي، وثلاثون سنة؛ والصحن ممتلئ الآن، وهذه المرة نحن الذين نملؤه». يقف أبوه، يضع قطعة من صحنه في صحنها بلا كلمة؛ ثم سالم، ثم هدى، ثم الخالة… الصحن يمتلئ. تهمس: «ثلاثون سنة، ولا أعرف كيف آكل أمام الجميع». تقول هدى: «جربت قبل سنوات وفشلت». تقول أمها: «لم تفشلي؛ كنت خائفة، ظننت أنكم إن عرفتم ستحملون الذنب». «الذنب كان ينتظرنا ثلاثين سنة يا أمي، ونحن لا نعرف». وسالم، الأكبر، يمسح عينيه بكمه؛ هو أيضا يتذكر ذلك الشتاء. «سنعلمك». يبتسم ماجد: «ابدئي بلقمة واحدة». تأخذ اللقمة الأولى ببطء، وعيناها لامعتان. وتصعد لين إلى حجرها ومعها حبة بطاطا: «أنا شبعانة يا جدتي، كلي أنت». تضحك أم ماجد لأول مرة منذ سنوات: «يكفي! سأنفجر»، ويضحك الجميع. تسألها لين: «لماذا تبكين يا جدتي؟» — «لأنني سعيدة». — «الناس تبكي حين تكون سعيدة؟» — «أحيانا». يمد أبوه يده، ويمسك يدها لأول مرة أمام الجميع: «كان شتاء وانتهى يا أم ماجد». وفي آخر المساء، يقطع ماجد كعكة؛ تسع قطع هذه المرة، ويضع أولها أمامها، ثم يجلس بجانبها، ويضع صحنه بجانب صحنها، ويأكلان معا. اكتب في التعليق: ما الجملة التي كانت أمك تقولها ولم تفهمها إلا بعد أن كبرت؟ وفي ذلك المساء، لم تكن أم ماجد آخر من يترك المائدة."
+              }
+            ]
+          },
+          "performance": {
+            "direction": "Warm, intimate Arabic storyteller, close-mic and unhurried, like a son quietly remembering one winter. Plain spoken, never preachy or theatrical. Narration is calm with small human lifts. Keep dialogue light and natural: Lin's 'I'm full' is casual and childlike. The mother's 'أنا شبعانة' is always tired, soft and quick, a habit not a complaint. Majed's questions are low and careful. Slow slightly and drop the volume at the reveal in section 3 and at the empty plate. Short pause before the sentence about thirty years of the same line. In the final section let the warmth open up; the closing line is gentle, smiling, never sentimental."
+          },
+          "scenes": [
+            {
+              "id": "image_1",
+              "section_id": "s1",
+              "asset": "assets/scene_01.jpg",
+              "start_text": "أم ماجد تقول جملة واحدة كل مساء: «أنا شبعانة».",
+              "motion": "slow_zoom",
+              "transition": "cut"
+            },
+            {
+              "id": "image_2",
+              "section_id": "s1",
+              "asset": "assets/scene_02.jpg",
+              "start_text": "ماجد عمره ثمانية وثلاثون عاما؛ سمع هذه الجملة آلاف المرات، ولم يسأل مرة واحدة.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_3",
+              "section_id": "s1",
+              "asset": "assets/scene_03.jpg",
+              "start_text": "حتى مساء الأربعاء… ابنته لين تدفع طبقها وتقول: «أنا شبعانة»، فتسقط الملعقة من يده.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_4",
+              "section_id": "s2",
+              "asset": "assets/scene_04.jpg",
+              "start_text": "تلك الليلة لا ينام ماجد؛ يجلس في المطبخ ويراقب أمه.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_5",
+              "section_id": "s2",
+              "asset": "assets/scene_05.jpg",
+              "start_text": "تضع أمام كل واحد صحنا، ثم تقف عند الباب، تنتظر.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_6",
+              "section_id": "s2",
+              "asset": "assets/scene_06.jpg",
+              "start_text": "يحصي الصحون في الحوض: كومة كاملة، ولا صحن لها.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_7",
+              "section_id": "s2",
+              "asset": "assets/scene_07.jpg",
+              "start_text": "تلتفت فجأة: «لماذا لم تنم يا ماجد؟» — «لا أستطيع».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_8",
+              "section_id": "s2",
+              "asset": "assets/scene_08.jpg",
+              "start_text": "يقول لنفسه: «ربما هذه عادتها»… ثم يتذكر.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_9",
+              "section_id": "s3",
+              "asset": "assets/scene_09.jpg",
+              "start_text": "يوم الأحد: أمه واقفة عند الموقد، تأكل وحدها من قاع القدر، من الأرز المحروق.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_10",
+              "section_id": "s3",
+              "asset": "assets/scene_10.jpg",
+              "start_text": "يوم الثلاثاء: أمه تجمع فتات الخبز عن المفرش، وتضعه في فمها.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_11",
+              "section_id": "s3",
+              "asset": "assets/scene_11.jpg",
+              "start_text": "وكان يسألها عن الدجاج، فتقول: «أنا أحب الرقبة»، وكان يصدق؛ طفل في العاشرة يصدق أن أمه تحب الرقبة.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_12",
+              "section_id": "s3",
+              "asset": "assets/scene_12.jpg",
+              "start_text": "وكانت تقول: «الأكل للصغار، والكبار يتدبرون أمرهم»، وكان يظنها تمزح.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_13",
+              "section_id": "s3",
+              "asset": "assets/scene_13.jpg",
+              "start_text": "وفي الأعياد، تعطي كل واحد منهم أول قطعة، وتجلس هي في المطبخ: «أنتم أولا».",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_14",
+              "section_id": "s3",
+              "asset": "assets/scene_14.jpg",
+              "start_text": "وفي عيد ميلاده العاشر، قطعت له الكعكة سبع قطع؛ له، ولإخوته الثلاثة، ولأبيه، وللضيوف.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_15",
+              "section_id": "s3",
+              "asset": "assets/scene_15.jpg",
+              "start_text": "قال لها: «وأنت؟» قالت: «شبعت من العجين».",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_16",
+              "section_id": "s3",
+              "asset": "assets/scene_16.jpg",
+              "start_text": "سبع قطع… ولا قطعة لها.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_17",
+              "section_id": "s4",
+              "asset": "assets/scene_17.jpg",
+              "start_text": "يسأل أخته هدى، فتضحك ضحكة حزينة: «جربت مرة؛ وضعت أمامها طبقا وقلت لها كلي أولا.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_18",
+              "section_id": "s4",
+              "asset": "assets/scene_18.jpg",
+              "start_text": "قامت أمي، دخلت غرفتها، وأغلقت الباب ساعة كاملة.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_19",
+              "section_id": "s4",
+              "asset": "assets/scene_19.jpg",
+              "start_text": "وحين خرجت قالت لي: لا تفعلي هذا مرة أخرى».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_20",
+              "section_id": "s4",
+              "asset": "assets/scene_20.jpg",
+              "start_text": "ويسأل أخاه سالم: «اشتريت لها وجبة كاملة من مطعم، شكرتني، وأعطتها لجارتنا، ولم تأكل لقمة».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_21",
+              "section_id": "s4",
+              "asset": "assets/scene_21.jpg",
+              "start_text": "ومنذ ذلك اليوم، لا أحد يجرؤ؛ والمائدة نفسها، والجميع يتظاهر.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_22",
+              "section_id": "s4",
+              "asset": "assets/scene_22.jpg",
+              "start_text": "يذهب إلى أبيه ويسأله؛ يسكت أبوه طويلا، ثم يقول: «كنت أظنها نسيت».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_23",
+              "section_id": "s4",
+              "asset": "assets/scene_23.jpg",
+              "start_text": "ويضيف بصوت منخفض: «في تلك السنة، كنت أجلس كل صباح أمام الدكان المغلق، أنظر إلى الباب، ولا أنظر إلى بيتي».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_24",
+              "section_id": "s4",
+              "asset": "assets/scene_24.jpg",
+              "start_text": "فيذهب إلى خالته؛ يجلسان في المطبخ، وتقشر هي البرتقال.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_25",
+              "section_id": "s4",
+              "asset": "assets/scene_25.jpg",
+              "start_text": "«لماذا لا تأكل أمي؟» تتوقف يد الخالة، وتنظر إلى الباب: «ألم تخبرك؟",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_26",
+              "section_id": "s4",
+              "asset": "assets/scene_26.jpg",
+              "start_text": "«أرجوك يا خالتي، أنا ابنها».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_27",
+              "section_id": "s4",
+              "asset": "assets/scene_27.jpg",
+              "start_text": "تضع السكين، تتنهد: «حسنا… ستعرف».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_28",
+              "section_id": "s5",
+              "asset": "assets/scene_28.jpg",
+              "start_text": "وتحكي له: كان أبوه بلا عمل سنة كاملة؛ الدكان مغلق، والإيجار متأخر.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_29",
+              "section_id": "s5",
+              "asset": "assets/scene_29.jpg",
+              "start_text": "ثلاثمئة وخمسة وستون يوما، والأولاد أربعة يأكلون كل يوم، وكانت أمه تقف عند الموقد وتبتسم: «أنا أكلت في المطبخ».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_30",
+              "section_id": "s5",
+              "asset": "assets/scene_30.jpg",
+              "start_text": "باعت سوارها الذهبي، واشترت به كيس أرز وزيتا، ولم يعرف أحد.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_31",
+              "section_id": "s5",
+              "asset": "assets/scene_31.jpg",
+              "start_text": "ويوم زفاف ابنة الجيران، ذهبت الأم، وعادت بقطعة حلوى في منديل، أعطتها لأصغر أولادها، وقالت: «أكلت هناك حتى شبعت».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_32",
+              "section_id": "s5",
+              "asset": "assets/scene_32.jpg",
+              "start_text": "وفي الليل، بعد أن ينام الجميع، تجلس وحدها، وتأكل كسرة خبز يابس، ومعها كوب ماء.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_33",
+              "section_id": "s5",
+              "asset": "assets/scene_33.jpg",
+              "start_text": "مرة واحدة خرج ماجد من غرفته، وكان عمره عشر سنوات؛ رأى ضوء المطبخ، ورأى أمه.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_34",
+              "section_id": "s5",
+              "asset": "assets/scene_34.jpg",
+              "start_text": "انتهت السنة، وعاد الأب إلى دكانه، وامتلأت الثلاجة.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_35",
+              "section_id": "s5",
+              "asset": "assets/scene_35.jpg",
+              "start_text": "وفي أول جمعة، اشترى الأب دجاجة كاملة؛ أكل الأولاد حتى شبعوا، ونظرت الأم إلى صحنها الفارغ، وقالت: «أنا شبعانة»، ولم تتوقف عن قولها بعد ذلك اليوم.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_36",
+              "section_id": "s5",
+              "asset": "assets/scene_36.jpg",
+              "start_text": "لكن العادة لم تنته… ثلاثون سنة، والجملة نفسها كل مساء.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_37",
+              "section_id": "s5",
+              "asset": "assets/scene_37.jpg",
+              "start_text": "والآن، يعود ماجد إلى مائدة الجمعة، وفي رأسه قرار واحد.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_38",
+              "section_id": "s5",
+              "asset": "assets/scene_38.jpg",
+              "start_text": "يصل مبكرا؛ أمه في المطبخ منذ السادسة تقلب القدر: «اجلس يا ولدي، لا تتعب نفسك».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_39",
+              "section_id": "s5",
+              "asset": "assets/scene_39.jpg",
+              "start_text": "المائدة ممتدة، سبعة صحون، العائلة كلها حاضرة، وأمه تجلس أخيرا على الطرف: «أنا شبعانة».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_40",
+              "section_id": "s5",
+              "asset": "assets/scene_40.jpg",
+              "start_text": "يقف ماجد، يأخذ أفضل قطعة، ويضعها أمامها.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_41",
+              "section_id": "s5",
+              "asset": "assets/scene_41.jpg",
+              "start_text": "يتجمد الجميع؛ ملعقة سالم في الهواء، وهدى تغطي فمها.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_42",
+              "section_id": "s5",
+              "asset": "assets/scene_42.jpg",
+              "start_text": "تنهض: «السلطة تحتاج…» — «أعرف عن ذلك الشتاء».",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_43",
+              "section_id": "s5",
+              "asset": "assets/scene_43.jpg",
+              "start_text": "صمت.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_44",
+              "section_id": "s5",
+              "asset": "assets/scene_44.jpg",
+              "start_text": "تجلس، تنظر إلى يديها: «كان شتاء واحدا فقط».",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_45",
+              "section_id": "s5",
+              "asset": "assets/scene_45.jpg",
+              "start_text": "«شتاء واحد يا أمي، وثلاثون سنة؛ والصحن ممتلئ الآن، وهذه المرة نحن الذين نملؤه».",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_46",
+              "section_id": "s5",
+              "asset": "assets/scene_46.jpg",
+              "start_text": "يقف أبوه، يضع قطعة من صحنه في صحنها بلا كلمة؛ ثم سالم، ثم هدى، ثم الخالة… الصحن يمتلئ.",
+              "motion": "hold",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_47",
+              "section_id": "s5",
+              "asset": "assets/scene_47.jpg",
+              "start_text": "تهمس: «ثلاثون سنة، ولا أعرف كيف آكل أمام الجميع».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_48",
+              "section_id": "s5",
+              "asset": "assets/scene_48.jpg",
+              "start_text": "تقول هدى: «جربت قبل سنوات وفشلت».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_49",
+              "section_id": "s5",
+              "asset": "assets/scene_49.jpg",
+              "start_text": "تقول أمها: «لم تفشلي؛ كنت خائفة، ظننت أنكم إن عرفتم ستحملون الذنب».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_50",
+              "section_id": "s5",
+              "asset": "assets/scene_50.jpg",
+              "start_text": "«الذنب كان ينتظرنا ثلاثين سنة يا أمي، ونحن لا نعرف».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_51",
+              "section_id": "s5",
+              "asset": "assets/scene_51.jpg",
+              "start_text": "وسالم، الأكبر، يمسح عينيه بكمه؛ هو أيضا يتذكر ذلك الشتاء.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_52",
+              "section_id": "s5",
+              "asset": "assets/scene_52.jpg",
+              "start_text": "«سنعلمك».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_53",
+              "section_id": "s5",
+              "asset": "assets/scene_53.jpg",
+              "start_text": "وتصعد لين إلى حجرها ومعها حبة بطاطا: «أنا شبعانة يا جدتي، كلي أنت».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_54",
+              "section_id": "s5",
+              "asset": "assets/scene_54.jpg",
+              "start_text": "تضحك أم ماجد لأول مرة منذ سنوات: «يكفي!",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_55",
+              "section_id": "s5",
+              "asset": "assets/scene_55.jpg",
+              "start_text": "تسألها لين: «لماذا تبكين يا جدتي؟» — «لأنني سعيدة».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_56",
+              "section_id": "s5",
+              "asset": "assets/scene_56.jpg",
+              "start_text": "يمد أبوه يده، ويمسك يدها لأول مرة أمام الجميع: «كان شتاء وانتهى يا أم ماجد».",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_57",
+              "section_id": "s5",
+              "asset": "assets/scene_57.jpg",
+              "start_text": "وفي آخر المساء، يقطع ماجد كعكة؛ تسع قطع هذه المرة، ويضع أولها أمامها، ثم يجلس بجانبها، ويضع صحنه بجانب صحنها، ويأكلان معا.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_58",
+              "section_id": "s5",
+              "asset": "assets/scene_58.jpg",
+              "start_text": "اكتب في التعليق: ما الجملة التي كانت أمك تقولها ولم تفهمها إلا بعد أن كبرت؟",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            },
+            {
+              "id": "image_59",
+              "section_id": "s5",
+              "asset": "assets/scene_59.jpg",
+              "start_text": "وفي ذلك المساء، لم تكن أم ماجد آخر من يترك المائدة.",
+              "motion": "slow_zoom",
+              "transition": "dissolve"
+            }
+          ],
+          "editing": {
+            "music": "none"
+          },
+          "captions": {
+            "font": "Cairo Bold",
+            "max_lines": 2,
+            "enabled": true
+          },
+          "cover": {
+            "asset": "assets/cover.jpg",
+            "text": "أنا شبعانة"
+          },
+          "publishing": {
+            "title": "أنا شبعانة",
+            "description": "ماجد سمع جملة أمه «أنا شبعانة» آلاف المرات ولم يسألها مرة. حتى سمعها من ابنته. قصة قصيرة عن أمّ كانت تأكل آخر ما يبقى.\n\nاكتب في التعليق: ما الجملة التي كانت أمك تقولها ولم تفهمها إلا بعد أن كبرت؟\n\nالصوت مولّد بالذكاء الاصطناعي.",
+            "hashtags": [
+              "#قصة",
+              "#الأم",
+              "#على_مهل"
+            ]
+          },
+          "derivative": {
+            "start_text": "وكانت تقول: «الأكل للصغار، والكبار يتدبرون أمرهم»، وكان يظنها تمزح.",
+            "end_text": "سبع قطع… ولا قطعة لها.",
+            "hook": "سبع قطع… ولا قطعة لها",
+            "cover": {
+              "asset": "assets/cover_a.jpg",
+              "text": "سبع قطع ولا قطعة لها"
+            },
+            "publishing": {
+              "title": "سبع قطع ولا قطعة لها",
+              "description": "كانت تقول إن الأكل للصغار. شاهد القصة كاملة على القناة.",
+              "hashtags": [
+                "#قصة",
+                "#الأم",
+                "#على_مهل"
+              ]
+            }
+          },
+          "extra_derivatives": [
+            {
+              "start_text": "يقف ماجد، يأخذ أفضل قطعة، ويضعها أمامها.",
+              "end_text": "يقف أبوه، يضع قطعة من صحنه في صحنها بلا كلمة؛ ثم سالم، ثم هدى، ثم الخالة… الصحن يمتلئ.",
+              "hook": "ماجد يضع القطعة أمام أمه",
+              "cover": {
+                "asset": "assets/cover_b.jpg",
+                "text": "ماجد يضع القطعة أمام أمه"
+              },
+              "publishing": {
+                "title": "ماجد يضع القطعة أمام أمه",
+                "description": "ثلاثون سنة والجملة نفسها، حتى وضع القطعة أمامها. شاهد القصة كاملة على القناة.",
+                "hashtags": [
+                  "#قصة",
+                  "#الأم",
+                  "#على_مهل"
+                ]
+              }
+            }
+          ]
+        },
+        "dialogue_report": {},
+        "zip_sha256": "7b2fdc075a2c634262deaaa805bdd1df2aab08dce0072402b7bca9a9756178bc",
+        "asset_sha256": {
+          "assets/cover.jpg": "d0a8bc16cf748b4cca7148b563afc1b71c9c5d467511c36905756adc4c411969",
+          "assets/cover_a.jpg": "708fb41adf277a88048f71f0fbc5ab90dbd8102ac43abe99884ba85050c277db",
+          "assets/cover_b.jpg": "3c6f62a41da76e810ea6ca09c959182ab01ffa1729667d6ecc966d58f55c52ef",
+          "assets/scene_01.jpg": "4c478e8a2259531e9d918d9dfc5b7cbae1bfc5ef8685583bdb29280aeef6fd84",
+          "assets/scene_02.jpg": "1793604b166ae7b87957160e55a5f8bbaebca753bf0f25f7f5be3d85f5b613ff",
+          "assets/scene_03.jpg": "d62194608c603b55151a113304427d39dcf1cc47f7e2b5900291e6af1bfd4e34",
+          "assets/scene_04.jpg": "169cda5048e724b679fcd2bfc41809e481f1734a2354adb63941cabe0c099308",
+          "assets/scene_05.jpg": "05d84d38642d27d963f4336cf9dd50e7436776c3d4f7f7d9f37159a3261f98be",
+          "assets/scene_06.jpg": "1a823ae1559ea5b4072fd4afc4eaa6dfafa9c1ecbcfbd8b78248348b2d92946d",
+          "assets/scene_07.jpg": "dff2dc0c5594a86d09c8f6c558638e89ee3711e216510331d2d9e5e3e9ecae5c",
+          "assets/scene_08.jpg": "46c64df32a44fcc9354d654430c403a25d0822ac924b4afbd7ff0d20b2b74964",
+          "assets/scene_09.jpg": "c52c21c780edb63a5b4877682d92eee9a8fad681e430e51fdb91a4cbcad18fed",
+          "assets/scene_10.jpg": "25941f2703748a2384314cad27ad456da99d7c59e4311ff96a915ea3355997f9",
+          "assets/scene_11.jpg": "24fe80e065ced2ed15b2d1fd209c1de06ee511644e63f9c7de617e8b2e3d283d",
+          "assets/scene_12.jpg": "7d1d3bf2ea53b85c7c11cb2857549fe7b56023e90c678e7ca8d0ad622398c6b0",
+          "assets/scene_13.jpg": "556aef9163df2c8303144ee3990055f4e6ed1b093ea8a9eede58ac2437ad8bb6",
+          "assets/scene_14.jpg": "c18dd5b6d3198986e16a02e12b77d0e150d2576a5929169ce7e08f39e1865cdd",
+          "assets/scene_15.jpg": "c72e192d497a09f3967710db7326bcc69ed06475c2a747065971fb8e5ef1b6bc",
+          "assets/scene_16.jpg": "78ad7868a1aca6f87b5670777851e4be7175bbbd2e11a59ff96b21cde13d7d6c",
+          "assets/scene_17.jpg": "64af6a443d858a84622c6c04af275b3e2a62f7cd6cbee4e31d7b2749a429539b",
+          "assets/scene_18.jpg": "643bc1f3cee631ed0807a0922c4414f203a8303ad207b55f451fc40dfc8fc46d",
+          "assets/scene_19.jpg": "943bcaebf37eeac03c54616ad42cc8c369c200aec4eed9c88118feb643b65646",
+          "assets/scene_20.jpg": "d6deabe79597cb2e5f90c7e6bec5e3c9d79931e52be8509665dbd60188c055c0",
+          "assets/scene_21.jpg": "ad220d1bbee248fba2829e9731a11daab49a4bd2ac4d0de06ae14d548901373e",
+          "assets/scene_22.jpg": "053f147baa2eea45cc336717edda4a8007d8698230ab537fa29d9fb30faad7bc",
+          "assets/scene_23.jpg": "3bfc88848a6dc44def4bab33267c6a5a2add9b8e24d0742b4597981f2dfb4fd1",
+          "assets/scene_24.jpg": "39552d4d77d4f1e69db6ab4e429ca0fa03477b5c82d6eac19cd14b860e003727",
+          "assets/scene_25.jpg": "727af7977b2c7327c60e5bf96dc7178aefe9153246b186ac6845856130d0c403",
+          "assets/scene_26.jpg": "fdbea0ed2bf0ad557a63dd34a4af141d9d66d2b7940a79425e516ad5ac5237f0",
+          "assets/scene_27.jpg": "b3899ebbdc270a268bce2de792899de1659d1a22fb1efe46c87e0675d2d77db1",
+          "assets/scene_28.jpg": "97558e602b3d3eec6ea13913018ff48a14f72dcfdb74858cef183cb2d2af847f",
+          "assets/scene_29.jpg": "1b5925c36b6dbde8cc2d2ce34c0e9f55f963b110b3abc0a741463e6e65f11e2a",
+          "assets/scene_30.jpg": "a77e5e2c43a0d51e75ae1e584aac7b51086d60bb52b03c4f32f899f610dd5b77",
+          "assets/scene_31.jpg": "a68eee77a994b0fdd8e7cf7b28e32905000555974f08cecb51fb334ee8c99b1b",
+          "assets/scene_32.jpg": "d82d0c1c4611ea7351f3ea6d52c3d4b4a697782cdbbec4f0144342a4720054ec",
+          "assets/scene_33.jpg": "74f2e0689a9f731194ac94ea394b5a93fbfe731233034ff60f4e2cc9b4ae4a06",
+          "assets/scene_34.jpg": "864a9cdaa6f4867869184584d896573dc026cb8fc0fd97a2ba96b5268ea07699",
+          "assets/scene_35.jpg": "61e7a9228daac95b9164e53ba2ce5440459092ccbd39fae205e6367b451d18dd",
+          "assets/scene_36.jpg": "b1835927bd863764fc92a799c4e4877b0a644fbd86648fead20c92048bbbe561",
+          "assets/scene_37.jpg": "d6b2ebef6110203cc95f149dafcf098af387e43526834e0ce9b7b2b77e20eecc",
+          "assets/scene_38.jpg": "2de19e06969f1471486e534601cfb533ae1178bac56929d96dcb2639038ce9bc",
+          "assets/scene_39.jpg": "eaf58d2843e8296c1a8f7fc0553fe8666fe6d4e494be469fb0224a2bb41e173f",
+          "assets/scene_40.jpg": "9611f9cc9ae85cd990c91fd4054587ec90ce2b6dd428b822f7b7d9199232c399",
+          "assets/scene_41.jpg": "3c25bd6fc88daa83655b922e74aad1085c9e7b5a5b8607f20682a883c7d7a98d",
+          "assets/scene_42.jpg": "daea6607b7cab43cf510bf09efb7326cb4c4392277c1d20aae949b810eece18a",
+          "assets/scene_43.jpg": "5734c9bbcafbb5c1d789b165550790e401d4916f64aa5deb8f3eaedae6442a52",
+          "assets/scene_44.jpg": "aabfdd2d03fe90bc7aeb455d739434d24fb4540648fadd763c4ce42764b08916",
+          "assets/scene_45.jpg": "0474e1b471187a51fa209481f9228963f10541d33537440b104575579378d536",
+          "assets/scene_46.jpg": "63bdd2625e5f72f7319c256f84873b07d79ec748471c35851fdf0687490b5b23",
+          "assets/scene_47.jpg": "b5f6fd80c38b815a11e80b704f72146e4147b4ad7a1e6824f469a440e72581a9",
+          "assets/scene_48.jpg": "6e5f75721a570e517a3aa4f807ee8e3a1a5ddd97827ecae4ed4367bd16d9014b",
+          "assets/scene_49.jpg": "63c0c83ba7c1d7a9991378df8d56e6dc2d91482fd43612f544ab7959d61292d1",
+          "assets/scene_50.jpg": "a5b46d0d194a3b7878039b1e975030466d66d38786e442b9143f21234217b215",
+          "assets/scene_51.jpg": "d3da6b819fcd03766312b31b24a758c10dddd02fb3e13bb5ecc6adcf487cbd70",
+          "assets/scene_52.jpg": "4949232388a33cd53f4827e461bc1eacca8f484f3674fdc2471eb4c4c5269835",
+          "assets/scene_53.jpg": "0e81d0163e0b6b889db5c866b0c35b482f31a05114b1744cd5023499fbf60eb9",
+          "assets/scene_54.jpg": "145990427e172eb6cdd3c47e9e05b5de6258ef01982b28c870df1c381ac63fe2",
+          "assets/scene_55.jpg": "94b0d3f479155cf1eb98d3844fe4c7e40fd65f665d4ddee480545c56352b03e9",
+          "assets/scene_56.jpg": "bccda1cbabb6c233ab5076dabbcbee0137858a30f683e86101d7eb26c880b42a",
+          "assets/scene_57.jpg": "107283c9adde22c455d023b3df546bf35008095d653ec638f6f6c0e49fedca39",
+          "assets/scene_58.jpg": "7f8f9c13a4dd005db5b04f346ae678fd04fd25dd55d4b0915dc177fd2446ecc0",
+          "assets/scene_59.jpg": "c158dd9bbd137dc69ac59edeffe5eaf3af75cf4af5cf51e342df75a1231958fe"
+        }
+      },
+      "status": "awaiting_confirmation",
+      "confirmed_at": null,
+      "dispatched_at": null,
+      "request_sha256": "f79d0065e756c9587ff0f692634f8334d866b219dc0ce7ba6af181d97af3b2b4",
+      "owner_art": {
+        "zip": {
+          "file_id": "BQACAgQAAxkBAAITnGs005OLrQjI9Q3iJQxE77Kn7sNLAALZIwACJ4mpUbofRHMK9r2bPQQ",
+          "sha256": "7b2fdc075a2c634262deaaa805bdd1df2aab08dce0072402b7bca9a9756178bc"
+        }
+      }
     }
   },
-  "current_request_id": "req-d2128adc9fe0",
+  "current_request_id": "req-e40e1ac3f199",
   "youtube_snapshots": [
     {
       "captured_at": "2026-09-24T13:20:43Z",
@@ -59956,6 +60640,6 @@
       }
     }
   ],
-  "updated_at": "2026-12-27T08:25:17Z",
+  "updated_at": "2026-12-30T09:49:43Z",
   "provider_cooldown_until": "2026-12-26T18:01:34.396510Z"
 }
