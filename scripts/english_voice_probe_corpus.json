@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "purpose": "Listening probe for an English-teaching channel aimed at Arabic speakers. Not a production contract.",
+  "samples": [
+    {"id": "en01-pb-pairs", "lang": "en", "direction": "Slow, very clear coach. Pause briefly between each word so a learner can hear the difference.", "text": "Park. Bark. Pan. Ban. Pat. Bat. Listen again: park, bark."},
+    {"id": "en02-vowels", "lang": "en", "direction": "Slow, very clear coach. Make the vowel length difference obvious.", "text": "Ship. Sheep. Full. Fool. Bit. Beat. Pull. Pool. Say it with me: ship, sheep."},
+    {"id": "en03-clusters", "lang": "en", "direction": "Clear coach. Do not add any vowel inside the consonant clusters.", "text": "Street. Strong. Spring. Split. Three strange splashes."},
+    {"id": "en04-airport", "lang": "en", "direction": "Natural, friendly, moderate speed, like a real traveller at an airport desk.", "text": "Excuse me, which gate is my flight to Muscat? And could I have a window seat, please?"},
+    {"id": "en05-work", "lang": "en", "direction": "Natural, calm and professional, moderate speed.", "text": "Could you send me the report by the end of the day? I'd like to review it before the meeting tomorrow."},
+    {"id": "en06-story", "lang": "en", "direction": "Warm simple storyteller, slow and clear, short pauses between sentences.", "text": "Sara wakes up early. She makes tea. She looks out of the window. The street is quiet. It is going to be a good day."},
+    {"id": "mx01-explain-then-phrase", "lang": "mixed", "direction": "Arabic explanation in a warm natural voice, then the English phrase spoken slowly, clearly and with a genuine English accent.", "text": "عندما تريد أن تطلب شيئًا بأدب في المطعم، قل: Could I have the menu, please? كرّرها معي: Could I have the menu, please?"},
+    {"id": "mx02-mistake", "lang": "mixed", "direction": "Arabic explanation in a warm natural voice. Each English word must sound English, never Arabic-accented.", "text": "الخطأ الشائع: كثيرون ينطقون كلمة Park بحرف الباء، فتصبح Bark. الفرق بين الحرفين هو أن الباء تخرج بهواء قوي: Park، Park."}
+  ]
+}

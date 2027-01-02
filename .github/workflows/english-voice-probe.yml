@@ -1,0 +1,52 @@
+name: English Voice Probe (manual listening test)
+
+on:
+  workflow_dispatch:
+    inputs:
+      voices:
+        description: "Comma-separated approved voices"
+        default: "Charon,Orus,Algenib,Iapetus"
+      model:
+        description: "Gemini 3.8 TTS model"
+        default: "gemini-3.8-flash-tts"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Generate English and mixed Arabic/English samples per voice
+        run: python scripts/english_voice_probe.py --output english-probe --voices "${{ inputs.voices }}" --model "${{ inputs.model }}"
+      - name: Zip and send to private Telegram
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip -qr english-probe.zip english-probe
+          if [[ -n "${TELEGRAM_BOT_TOKEN}" && -n "${TELEGRAM_CHAT_ID}" ]]; then
+            curl -fsS --max-time 100 -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+              -F "chat_id=${TELEGRAM_CHAT_ID}" \
+              -F "caption=تجربة أصوات الإنجليزي — للاستماع فقط" \
+              -F "document=@english-probe.zip" > /dev/null
+          fi
+      - name: Upload samples
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: english-voice-probe
+          path: english-probe/
+          retention-days: 7
+          if-no-files-found: warn
